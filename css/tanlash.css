@@ -1,4 +1,4 @@
-/* Mahsulot tanlash, tekshirish, mijoz tanlash va to'lov usuli (js/23-tanlash.js) */
+/* Mahsulot tanlash, tekshirish, mijoz tanlash (js/23-tanlash.js) */
 /* ===== Yangi tanlash oynasi ===== */
 .np{position:fixed;inset:0;padding-top:var(--app-safe-top,0px);z-index:400;background:var(--bg-primary);display:none;justify-content:center;color:var(--text-primary)}
 .np.on{display:flex}
@@ -7,7 +7,7 @@
 .np header div{flex:1;min-width:0}.np header b{display:block;font-size:1.05rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .np small{color:#6b6b73;font-size:.8rem}
 .np button{font-family:inherit;cursor:pointer;border:0;color:inherit}
-.np button:focus-visible,.np input:focus-visible,.nc button:focus-visible,.npay button:focus-visible{outline:3px solid #53b1fd;outline-offset:1px}
+.np button:focus-visible,.np input:focus-visible,.nc button:focus-visible{outline:3px solid #53b1fd;outline-offset:1px}
 .np .x{width:44px;height:44px;border-radius:12px;background:transparent;font-size:1.5rem;line-height:1}
 .np .q{margin:4px 16px 0;height:46px;border:1px solid var(--border);border-radius:12px;background:var(--bg-input);padding:0 14px;font:500 16px 'DM Sans',sans-serif;color:inherit;flex:none}
 .np .tb{display:flex;gap:6px;padding:10px 16px;overflow-x:auto;scrollbar-width:none;flex:none}
@@ -62,7 +62,5 @@
 /* Mijoz tanlash */
 .nc{display:grid;gap:8px}.nc button{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:58px;padding:8px 16px;border:0;border-radius:14px;background:var(--bg-tertiary);font:600 1rem 'DM Sans',sans-serif;text-align:left;color:var(--text-primary);cursor:pointer}
 .nc small{font-weight:600;color:#6b6b73;font-size:.82rem;text-align:right}.nc .d{color:#c4261c}
-.npay{display:grid;grid-template-columns:1fr 1fr;gap:8px}.npay button{height:48px;border-radius:12px;border:1.5px solid #c7c7cf;background:var(--bg-card);font:700 .95rem 'DM Sans',sans-serif;color:var(--text-primary);cursor:pointer}
-.npay button.on{border-color:var(--accent);background:var(--accent);color:#fff}
 .nrow{display:flex;align-items:center;gap:6px}.nson{font-size:1.15rem;margin-right:4px}.nq{background:var(--bg-tertiary)!important;color:#3c3c43!important}
 .ndel{width:42px;height:42px;border:0;border-radius:12px;background:var(--danger-light);color:#c4261c;cursor:pointer;display:flex;align-items:center;justify-content:center}

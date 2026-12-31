@@ -179,22 +179,12 @@ function renderCustomerDetail(c, spiskalar, debt, payments, correctTotalSpent) {
 }
 
 // ===================== QARZ TO'LOV =====================
-// To'lov usuli: naqd yoki karta. Izohning boshiga yoziladi.
-var paymentMethod = '';
-function setPaymentMethod(m) {
-  paymentMethod = m;
-  document.querySelectorAll('#payment-method button').forEach(function(b) { b.className = b.dataset.usul === m ? 'on' : ''; b.setAttribute('aria-pressed', b.dataset.usul === m); });
-}
 function openPaymentSheet(customerId, customerName, currentDebt) {
   payRequestId = newRequestId();
   document.getElementById('payment-customer-id').value = customerId;
   document.getElementById('payment-sheet-title').textContent = customerName + ': ' + t('customer_pay_btn');
   document.getElementById('payment-amount').value = '';
   document.getElementById('payment-note').value = '';
-  document.getElementById('payment-note').placeholder = t('payment_note_ph2');
-  setPaymentMethod('');
-  document.querySelector('[data-usul="Naqd"]').textContent = t('pay_cash');
-  document.querySelector('[data-usul="Karta"]').textContent = t('pay_card');
 
   // Qarz info
   document.getElementById('payment-debt-info').innerHTML =
@@ -226,8 +216,6 @@ async function savePayment() {
   var note = document.getElementById('payment-note').value.trim();
 
   if (!amount || amount <= 0) { showToast(t('payment_amount_err'), 'error'); return; }
-  if (!paymentMethod) { showToast(t('payment_method_err'), 'error'); return; }
-  note = paymentMethod + (note ? ', ' + note : '');
 
   var btn = btnStart('payment-save-btn', t('saving'));
   if (!btn) return;
