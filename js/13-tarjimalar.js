@@ -73,7 +73,9 @@ var LANGS = {
     payment_note_label: 'IZOH (IXTIYORIY)', payment_note_ph: 'Naqd, karta...',
     payment_btn: "To'lovni saqlash", payment_amount_err: "To'lov summasini kiriting",
     payment_saved: "To'lov saqlandi",
-    debt_title: 'Qarz boshqaruvi', debt_add_tab: "+ Qarz qo'shish",
+    debt_manage_title: 'Qarz boshqaruvi', customer_debt_title: 'Mijozning qarzi', customer_pay_btn: "To'lov olish", customer_delete_btn: "Mijozni o'chirish",
+    pay_cash: 'Naqd', pay_card: 'Karta', pay_all: 'Hammasi', payment_method_err: 'Naqd yoki kartani tanlang', payment_note_ph2: "Qo'shimcha izoh",
+    debt_add_tab: "+ Qarz qo'shish",
     debt_reduce_tab: '− Kamaytirish', debt_zero_tab: '✓ Nolga',
     debt_amount_add_label: "QO'SHILAYOTGAN SUMMA (SO'M)",
     debt_amount_reduce_label: "KAMAYTIRILAYOTGAN SUMMA (SO'M)",
@@ -558,7 +560,9 @@ var LANGS = {
     payment_note_label: 'ПРИМЕЧАНИЕ (НЕОБЯЗАТЕЛЬНО)', payment_note_ph: 'Наличные, карта...',
     payment_btn: 'Сохранить платёж', payment_amount_err: 'Введите сумму оплаты',
     payment_saved: 'Платёж сохранён',
-    debt_title: 'Управление долгом', debt_add_tab: '+ Добавить долг',
+    debt_manage_title: 'Управление долгом', customer_debt_title: 'Долг клиента', customer_pay_btn: 'Принять оплату', customer_delete_btn: 'Удалить клиента',
+    pay_cash: 'Наличные', pay_card: 'Карта', pay_all: 'Весь долг', payment_method_err: 'Выберите: наличные или карта', payment_note_ph2: 'Доп. комментарий',
+    debt_add_tab: '+ Добавить долг',
     debt_reduce_tab: '− Уменьшить', debt_zero_tab: '✓ Обнулить',
     debt_amount_add_label: 'ДОБАВЛЯЕМАЯ СУММА (СУМ)',
     debt_amount_reduce_label: 'УМЕНЬШАЕМАЯ СУММА (СУМ)',
@@ -1065,24 +1069,6 @@ function applyLang() {
   if (ftabs[1]) ftabs[1].textContent = d.spiska_open;
   if (ftabs[2]) ftabs[2].textContent = d.spiska_closed;
 
-  // === NEW SPISKA SHEET ===
-  applySheet('new-spiska-sheet', '.sheet-title', d.new_spiska_title);
-  applySheetLabel('new-spiska-sheet', 0, d.new_spiska_customer_label);
-  applySheetLabel('new-spiska-sheet', 1, d.new_spiska_note_label);
-  var nsSel = document.getElementById('new-spiska-customer');
-  if (nsSel && nsSel.options[0]) nsSel.options[0].text = d.new_spiska_customer_ph;
-  var nsNote = document.getElementById('new-spiska-note');
-  if (nsNote) nsNote.placeholder = d.new_spiska_note_ph;
-  applySheetBtnText('new-spiska-sheet', '.btn-primary', d.new_spiska_btn);
-
-  // === ADD ITEM SHEET ===
-  applySheet('add-item-sheet', '.sheet-title', d.add_item_title);
-  applySheetLabel('add-item-sheet', 0, d.add_item_search_label);
-  applySheetLabel('add-item-sheet', 1, d.add_item_qty_label);
-  var aiSrch = document.getElementById('item-product-search');
-  if (aiSrch) aiSrch.placeholder = d.add_item_search_ph;
-  applySheetBtnText('add-item-sheet', '.btn-primary', d.add_item_btn);
-
   // === CUSTOMER SHEET ===
   applySheetLabel('customer-sheet', 0, d.customer_name_label);
   applySheetLabel('customer-sheet', 1, d.customer_phone_label);
@@ -1122,7 +1108,7 @@ function applyLang() {
 
   // === DEBT MANAGE SHEET ===
   var dmT = document.getElementById('debt-manage-title');
-  if (dmT) dmT.textContent = d.debt_title;
+  if (dmT) dmT.textContent = d.debt_manage_title;
   var dAdd = document.getElementById('debt-tab-add');
   if (dAdd) dAdd.textContent = d.debt_add_tab;
   var dRed = document.getElementById('debt-tab-reduce');

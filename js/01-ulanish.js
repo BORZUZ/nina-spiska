@@ -91,5 +91,4 @@ let currentSpiskaData = null;
 let allProducts = [];
 let allCategories = [];
 let currentProductCatFilter = 'all';
-let currentItemCatFilter = 'all';
 

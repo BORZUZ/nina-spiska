@@ -20,7 +20,8 @@ function yuklanmadi() {
 <link rel="preconnect" href="https://khxdzqrxrbrzvqntyjzw.supabase.co" crossorigin>
 <link media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <script defer src="vendor/supabase-2.121.0.js" onerror="yuklanmadi()"></script>
-<link rel="stylesheet" href="css/style.css?v=20270101-3">
+<link rel="stylesheet" href="css/style.css?v=20270101-4">
+<link rel="stylesheet" href="css/tanlash.css?v=20270101-4">
 <script>
 // Oldin kirgan odamga kirish oynasi bir zum ham ko'rinmaydi
 if (localStorage.getItem('nina_admin') && localStorage.getItem('nina_session')) document.documentElement.classList.add('kirgan');
@@ -1501,6 +1502,10 @@ if (localStorage.getItem('nina_admin') && localStorage.getItem('nina_session')) 
       <input type="number" class="form-input" id="payment-amount" placeholder="0" min="0">
       <div class="pay-amount-row" style="margin-top:8px" id="pay-quick-btns"></div>
     </div>
+    <div class="npay form-group" id="payment-method">
+      <button type="button" data-usul="Naqd" onclick="setPaymentMethod('Naqd')">Naqd</button>
+      <button type="button" data-usul="Karta" onclick="setPaymentMethod('Karta')">Karta</button>
+    </div>
     <div class="form-group">
       <label class="form-label">IZOH (IXTIYORIY)</label>
       <input type="text" class="form-input" id="payment-note" placeholder="Naqd, karta...">
@@ -1516,51 +1521,8 @@ if (localStorage.getItem('nina_admin') && localStorage.getItem('nina_session')) 
 <div class="sheet-overlay" id="new-spiska-sheet">
   <div class="sheet">
     <div class="sheet-handle"></div>
-    <h3 class="sheet-title">Yangi Spiska Yaratish</h3>
-    <div class="form-group">
-      <label class="form-label">MIJOZ *</label>
-      <select class="form-select" id="new-spiska-customer">
-        <option value="">— Mijoz tanlang —</option>
-      </select>
-    </div>
-    <div class="form-group">
-      <label class="form-label">IZOH (IXTIYORIY)</label>
-      <input type="text" class="form-input" id="new-spiska-note" placeholder="Qo'shimcha izoh...">
-    </div>
-    <button class="btn btn-primary btn-full" id="new-spiska-btn" onclick="createNewSpiska()" style="height:48px">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-      Spiska yaratish
-    </button>
-  </div>
-</div>
-
-<!-- ADD ITEM SHEET -->
-<div class="sheet-overlay" id="add-item-sheet">
-  <div class="sheet">
-    <div class="sheet-handle"></div>
-    <h3 class="sheet-title">Mahsulot Qo'shish</h3>
-    <div class="form-group">
-      <label class="form-label">MAHSULOT QIDIRISH</label>
-      <div class="search-wrap" style="margin-bottom:8px">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <input class="search-input" id="item-product-search" placeholder="Nom yoki kod..." oninput="filterProductsInSheet(this.value)">
-      </div>
-      <div id="item-cat-pills" class="cat-pills-wrap" style="margin-bottom:6px"></div>
-      <div class="product-select-list" id="product-select-list"></div>
-      <input type="hidden" id="selected-product-id">
-      <div id="selected-product-preview" class="selected-product-preview hidden">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-        <span id="selected-product-text"></span>
-      </div>
-    </div>
-    <div class="form-group">
-      <label class="form-label">MIQDOR</label>
-      <input type="number" class="form-input" id="item-quantity" value="1" min="0.01" step="0.01">
-    </div>
-    <button class="btn btn-primary btn-full" id="add-item-btn" onclick="addItemToSpiska()" style="height:48px">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-      Qo'shish
-    </button>
+    <h3 class="sheet-title" id="new-spiska-title">Kimga spiska?</h3>
+    <div class="nc" id="new-spiska-customers"></div>
   </div>
 </div>
 
@@ -1841,28 +1803,29 @@ if (localStorage.getItem('nina_admin') && localStorage.getItem('nina_session')) 
 </div>
 
 <!-- ============== SCRIPTS ============== -->
-<script defer src="js/01-ulanish.js?v=20270101-3" onerror="yuklanmadi()"></script>
-<script defer src="js/02-yordamchi.js?v=20270101-3" onerror="yuklanmadi()"></script>
-<script defer src="js/03-kirish.js?v=20270101-3" onerror="yuklanmadi()"></script>
-<script defer src="js/04-navigatsiya.js?v=20270101-3" onerror="yuklanmadi()"></script>
-<script defer src="js/05-telegram-audit.js?v=20270101-3" onerror="yuklanmadi()"></script>
-<script defer src="js/06-spiska.js?v=20270101-3" onerror="yuklanmadi()"></script>
-<script defer src="js/07-mijozlar.js?v=20270101-3" onerror="yuklanmadi()"></script>
-<script defer src="js/08-adminlar.js?v=20270101-3" onerror="yuklanmadi()"></script>
-<script defer src="js/09-mijoz-sahifasi.js?v=20270101-3" onerror="yuklanmadi()"></script>
-<script defer src="js/10-statistika.js?v=20270101-3" onerror="yuklanmadi()"></script>
-<script defer src="js/11-mahsulotlar.js?v=20270101-3" onerror="yuklanmadi()"></script>
-<script defer src="js/12-sozlamalar.js?v=20270101-3" onerror="yuklanmadi()"></script>
-<script defer src="js/13-tarjimalar.js?v=20270101-3" onerror="yuklanmadi()"></script>
-<script defer src="js/14-yoriqnoma.js?v=20270101-3" onerror="yuklanmadi()"></script>
-<script defer src="js/15-ishga-tushirish.js?v=20270101-3" onerror="yuklanmadi()"></script>
-<script defer src="js/16-xarajatlar.js?v=20270101-3" onerror="yuklanmadi()"></script>
-<script defer src="js/17-audit-sahifasi.js?v=20270101-3" onerror="yuklanmadi()"></script>
-<script defer src="js/18-tolov-cheki.js?v=20270101-3" onerror="yuklanmadi()"></script>
-<script defer src="js/19-oyna-effektlar.js?v=20270101-3" onerror="yuklanmadi()"></script>
-<script defer src="js/20-ombor.js?v=20270101-3" onerror="yuklanmadi()"></script>
-<script defer src="js/21-boglanishlar.js?v=20270101-3" onerror="yuklanmadi()"></script>
-<script defer src="js/22-zaxira.js?v=20270101-3" onerror="yuklanmadi()"></script>
+<script defer src="js/01-ulanish.js?v=20270101-4" onerror="yuklanmadi()"></script>
+<script defer src="js/02-yordamchi.js?v=20270101-4" onerror="yuklanmadi()"></script>
+<script defer src="js/03-kirish.js?v=20270101-4" onerror="yuklanmadi()"></script>
+<script defer src="js/04-navigatsiya.js?v=20270101-4" onerror="yuklanmadi()"></script>
+<script defer src="js/05-telegram-audit.js?v=20270101-4" onerror="yuklanmadi()"></script>
+<script defer src="js/06-spiska.js?v=20270101-4" onerror="yuklanmadi()"></script>
+<script defer src="js/07-mijozlar.js?v=20270101-4" onerror="yuklanmadi()"></script>
+<script defer src="js/08-adminlar.js?v=20270101-4" onerror="yuklanmadi()"></script>
+<script defer src="js/09-mijoz-sahifasi.js?v=20270101-4" onerror="yuklanmadi()"></script>
+<script defer src="js/10-statistika.js?v=20270101-4" onerror="yuklanmadi()"></script>
+<script defer src="js/11-mahsulotlar.js?v=20270101-4" onerror="yuklanmadi()"></script>
+<script defer src="js/12-sozlamalar.js?v=20270101-4" onerror="yuklanmadi()"></script>
+<script defer src="js/13-tarjimalar.js?v=20270101-4" onerror="yuklanmadi()"></script>
+<script defer src="js/14-yoriqnoma.js?v=20270101-4" onerror="yuklanmadi()"></script>
+<script defer src="js/15-ishga-tushirish.js?v=20270101-4" onerror="yuklanmadi()"></script>
+<script defer src="js/16-xarajatlar.js?v=20270101-4" onerror="yuklanmadi()"></script>
+<script defer src="js/17-audit-sahifasi.js?v=20270101-4" onerror="yuklanmadi()"></script>
+<script defer src="js/18-tolov-cheki.js?v=20270101-4" onerror="yuklanmadi()"></script>
+<script defer src="js/19-oyna-effektlar.js?v=20270101-4" onerror="yuklanmadi()"></script>
+<script defer src="js/20-ombor.js?v=20270101-4" onerror="yuklanmadi()"></script>
+<script defer src="js/21-boglanishlar.js?v=20270101-4" onerror="yuklanmadi()"></script>
+<script defer src="js/22-zaxira.js?v=20270101-4" onerror="yuklanmadi()"></script>
+<script defer src="js/23-tanlash.js?v=20270101-4" onerror="yuklanmadi()"></script>
 
 <!-- ============ CUSTOM CONFIRM MODAL ============ -->
 <div id="custom-confirm-overlay">

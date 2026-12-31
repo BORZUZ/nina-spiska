@@ -1,0 +1,68 @@
+/* Mahsulot tanlash, tekshirish, mijoz tanlash va to'lov usuli (js/23-tanlash.js) */
+/* ===== Yangi tanlash oynasi ===== */
+.np{position:fixed;inset:0;padding-top:var(--app-safe-top,0px);z-index:400;background:var(--bg-primary);display:none;justify-content:center;color:var(--text-primary)}
+.np.on{display:flex}
+.np .in{position:relative;width:100%;max-width:560px;background:var(--bg-card);display:flex;flex-direction:column;min-height:0}
+.np header{display:flex;align-items:center;gap:8px;padding:8px 8px 4px 16px}
+.np header div{flex:1;min-width:0}.np header b{display:block;font-size:1.05rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.np small{color:#6b6b73;font-size:.8rem}
+.np button{font-family:inherit;cursor:pointer;border:0;color:inherit}
+.np button:focus-visible,.np input:focus-visible,.nc button:focus-visible,.npay button:focus-visible{outline:3px solid #53b1fd;outline-offset:1px}
+.np .x{width:44px;height:44px;border-radius:12px;background:transparent;font-size:1.5rem;line-height:1}
+.np .q{margin:4px 16px 0;height:46px;border:1px solid var(--border);border-radius:12px;background:var(--bg-input);padding:0 14px;font:500 16px 'DM Sans',sans-serif;color:inherit;flex:none}
+.np .tb{display:flex;gap:6px;padding:10px 16px;overflow-x:auto;scrollbar-width:none;flex:none}
+.np .tb button{height:38px;padding:0 13px;border-radius:19px;background:var(--bg-tertiary);font-size:.86rem;font-weight:600;white-space:nowrap;flex:none}
+.np .tb button.on{background:var(--accent);color:#fff}
+.np .ls{flex:1;overflow-y:auto;min-height:0;border-top:1px solid var(--border)}
+.np .r{display:flex;align-items:center;gap:12px;padding:7px 16px;border-bottom:1px solid var(--border);cursor:pointer}
+.np .r>div{flex:1;min-width:0}.np .r b{display:block;font-size:.95rem;font-weight:600;overflow-wrap:anywhere}
+.np .r.on{background:var(--accent-light)}
+.np .r input{width:82px;height:46px;text-align:center;font:700 18px 'DM Sans',sans-serif;border:1.5px solid #c7c7cf;border-radius:12px;background:var(--bg-card);color:var(--text-primary)}
+.np .r.on input{border-color:var(--accent);color:var(--accent-hover)}
+.np .none{padding:40px 20px;text-align:center;color:#6b6b73}
+.np footer{display:flex;align-items:center;gap:12px;padding:10px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--border);background:var(--bg-card)}
+.np footer div{flex:1;min-width:0}.np footer b{display:block;font-size:1.2rem;font-weight:800;white-space:nowrap}
+.np .ok{height:50px;padding:0 24px;border-radius:14px;background:#1f8f3f;color:#fff!important;font-size:1rem;font-weight:700}
+.np .ok:disabled{opacity:.6}
+/* Raqamli oyna */
+.np .pad{position:absolute;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:2}
+.np .pad.on{display:flex}
+.np .pd{width:100%;max-width:440px;background:var(--bg-card);border-radius:24px 24px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+.np .pd .hd{display:flex;gap:8px;align-items:center}.np .pd .hd div{flex:1;min-width:0}
+.np .pd .hd b{display:block;font-size:1.05rem}
+.np .num{font-size:2.6rem;font-weight:800;text-align:center;line-height:1.1;margin:4px 0}.np .num.z{color:#a0a0a8}
+.np .sm{text-align:center;margin-bottom:10px;font-weight:600}
+.np .fast{display:flex;gap:6px;margin-bottom:8px}.np .fast button{flex:1;height:42px;border-radius:12px;background:var(--accent-light);color:var(--accent-hover);font-weight:700;font-size:.95rem;padding:0 2px;white-space:nowrap}
+.np .ks{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
+.np .ks button{height:52px;border-radius:14px;background:var(--bg-tertiary);font-size:1.35rem;font-weight:700}
+.np .pd .ok{width:100%;background:var(--accent)}
+@media(max-height:720px){.np .ks button{height:44px}.np .num{font-size:2rem}}
+.np section{flex:1;display:flex;flex-direction:column;min-height:0}
+.np .r.on{background:#e9f7ee}.np .qulf{min-width:82px;height:46px;padding:0 10px;border-radius:12px;background:#1f8f3f;color:#fff;font-size:1.05rem;font-weight:700}
+/* Qo'shilganlar */
+.np aside{flex:none;border-top:2px solid #1f8f3f;background:var(--bg-card);display:flex;flex-direction:column;min-height:0;height:138px}
+.np aside.keng{height:62%}
+.np aside h3{display:flex;justify-content:space-between;align-items:center;margin:0;padding:0 16px;height:44px;font-size:.95rem;flex:none}
+.np aside .ko{height:44px;background:transparent;color:var(--accent-hover);font-weight:700;font-size:.88rem}
+.np .qs{overflow-y:auto;flex:1}.np .qs p{margin:6px 16px;color:#6b6b73}
+.np .qs button{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:4px 16px;background:transparent;border-top:1px solid var(--border);text-align:left;font-size:.93rem}
+.np i{font-style:normal;color:#6b6b73;min-width:24px;font-size:.85rem}.np .qs span{flex:1;min-width:0}.np .qs b{font-size:1.05rem}.np .qs .kut{opacity:.6}
+@media(min-width:760px){.np .in{max-width:1080px;display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-rows:minmax(0,1fr) auto}
+.np aside,.np aside.keng{height:auto;border-top:0;border-left:1px solid var(--border)}.np aside .ko{display:none}.np footer{grid-column:1/-1}
+.np.tk .in{display:flex;max-width:620px}}
+.np.faqat{background:transparent}
+.np .pd .ok:disabled{background:#8a8a93;opacity:1}
+/* Tekshirish */
+.np .tq{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:4px 16px;border-bottom:1px solid var(--border);background:transparent;text-align:left;font-size:.95rem;font-weight:600}
+.np .tq span{flex:1;min-width:0}.np .tq small{display:block;font-weight:500}.np .tq>b{font-size:1.25rem}
+.np .tq.g{background:#fff1d6}.np .tq.g small{color:#8a4b00;font-weight:700}
+.np .tq[aria-pressed=true]{background:#e9f7ee}.np .tq[aria-pressed=true] i{color:#1f8f3f;font-size:1.2rem;font-weight:800}
+.np .or{height:50px;padding:0 14px;border-radius:14px;background:var(--bg-tertiary);font-weight:700;font-size:.95rem}
+.np.tk .ok{padding:0 16px}.np.tk footer b{font-size:1.02rem}
+/* Mijoz tanlash */
+.nc{display:grid;gap:8px}.nc button{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:58px;padding:8px 16px;border:0;border-radius:14px;background:var(--bg-tertiary);font:600 1rem 'DM Sans',sans-serif;text-align:left;color:var(--text-primary);cursor:pointer}
+.nc small{font-weight:600;color:#6b6b73;font-size:.82rem;text-align:right}.nc .d{color:#c4261c}
+.npay{display:grid;grid-template-columns:1fr 1fr;gap:8px}.npay button{height:48px;border-radius:12px;border:1.5px solid #c7c7cf;background:var(--bg-card);font:700 .95rem 'DM Sans',sans-serif;color:var(--text-primary);cursor:pointer}
+.npay button.on{border-color:var(--accent);background:var(--accent);color:#fff}
+.nrow{display:flex;align-items:center;gap:6px}.nson{font-size:1.15rem;margin-right:4px}.nq{background:var(--bg-tertiary)!important;color:#3c3c43!important}
+.ndel{width:42px;height:42px;border:0;border-radius:12px;background:var(--danger-light);color:#c4261c;cursor:pointer;display:flex;align-items:center;justify-content:center}

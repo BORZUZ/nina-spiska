@@ -749,7 +749,7 @@ async function deleteCustomer(id) {
   var oldData = oldRes.data || {};
   // Balansni nolga tushirish (tarixga yozib) va o'chirish — bitta amal
   var delRes = await db.rpc('delete_customer', { p_customer_id: id, p_expected_balance: balance, p_note: t('delete_customer_writeoff_note') });
-  if (delRes.error) { showToast(errText(delRes.error), 'error'); loadCustomers(); return; }
+  if (delRes.error) { showToast(errText(delRes.error), 'error'); loadCustomerDetail(id); return; }
   if (balance !== 0) {
     logAudit('debt', 'update', oldData.full_name || '—', {
       entityId: id,
@@ -761,6 +761,6 @@ async function deleteCustomer(id) {
   showToast(t('customer_deleted'));
   // AUDIT
   logAudit('customer', 'delete', oldData.full_name || '—', { entityId: id });
-  loadCustomers();
+  navigate('customers');
 }
 

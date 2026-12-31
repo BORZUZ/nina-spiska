@@ -1,38 +1,38 @@
 // ===================== NEW SPISKA =====================
 async function openNewSpiskaSheet() {
-  // Oyna darrov ochiladi, ro'yxat esa orqa fonda yangilanadi (tanlangan mijoz saqlanib qoladi)
-  document.getElementById('new-spiska-note').value = '';
-  fillCustomerSelect(allCustomersCache, '');
+  // Oyna darrov ochiladi, ro'yxat va qarzlar orqa fonda keladi
+  document.getElementById('new-spiska-title').textContent = tn('who');
+  renderNewSpiskaCustomers(null);
   showSheet('new-spiska-sheet');
   try {
-    await fetchActiveCustomers();
-    fillCustomerSelect(allCustomersCache, document.getElementById('new-spiska-customer').value);
+    var both = await Promise.all([db.from('customer_debts').select('customer_id,balance'), fetchActiveCustomers()]);
+    var debts = {};
+    must(both[0]).data.forEach(function(d) { debts[d.customer_id] = Number(d.balance) || 0; });
+    renderNewSpiskaCustomers(debts);
   } catch(e) { showToast(errText(e), 'error'); }
 }
-function fillCustomerSelect(customers, selected) {
-  var sel = document.getElementById('new-spiska-customer');
-  sel.innerHTML = '<option value="">' + (customers.length ? '— Mijoz tanlang —' : t('loading')) + '</option>' +
-    customers.map(function(c) {
-      return '<option value="' + c.id + '">' + htmlEscape(c.full_name) + '</option>';
-    }).join('');
-  sel.value = selected;
-  if (sel.selectedIndex < 0) sel.value = '';
+function renderNewSpiskaCustomers(debts) {
+  var el = document.getElementById('new-spiska-customers');
+  if (!allCustomersCache.length) { el.innerHTML = debts ? '<p>' + t('customer_empty_title') + '</p>' : '<div class="loading-spinner"><div class="spinner"></div></div>'; return; }
+  var html = allCustomersCache.map(function(c) {
+    var d = debts ? debts[c.id] || 0 : null;
+    return '<button data-id="' + c.id + '" onclick="createNewSpiska(\'' + c.id + '\')"><span>' + htmlEscape(c.full_name) + '</span>' +
+      '<small class="' + (d > 0 ? 'd' : '') + '">' + (d === null ? '' : d > 0 ? tn('debt', fmt(d)) : d < 0 ? tn('credit', fmt(-d)) : tn('noDebt')) + '</small></button>';
+  }).join('');
+  el.innerHTML = html;
 }
 
-async function createNewSpiska() {
-  var cid = document.getElementById('new-spiska-customer').value;
-  var note = document.getElementById('new-spiska-note').value;
-  if (!cid) { showToast(t('new_spiska_select_err'), 'error'); return; }
-  var btn = btnStart('new-spiska-btn', t('saving'));
-  if (!btn) return;
+var newSpiskaBusy = false;
+async function createNewSpiska(cid) {
+  if (!cid || newSpiskaBusy) return;
+  newSpiskaBusy = true;
   try {
     var res = await db.from('spiska').insert({
       customer_id: cid, admin_id: currentAdmin.id,
-      note: note||null, status: 'open', total_amount: 0
+      note: null, status: 'open', total_amount: 0
     }).select().single();
     if (res.error) throw res.error;
     hideSheet('new-spiska-sheet');
-    showToast(t('spiska_created_toast'));
 
     // Telegram xabar
     var cust = allCustomersCache.filter(function(c) { return c.id === cid; })[0] || {};
@@ -45,13 +45,13 @@ async function createNewSpiska() {
       '📞 <b>' + t('tg_phone') + ':</b> ' + tgEscape(custPhone) + '\n' +
       '👨‍💼 <b>' + t('tg_admin') + ':</b> ' + tgEscape(adminName) + '\n' +
       '📅 <b>' + t('tg_date') + ':</b> ' + fmtDate(new Date().toISOString()) + '\n' +
-      (note ? '📝 <b>' + t('tg_note') + ':</b> ' + tgEscape(note) + '\n' : '') +
       '\n<i>' + t('tg_system') + '</i>';
     sendTelegramMessage(tgMsg);
 
-    loadSpiskaDetail(res.data.id);
-  } catch(e) { showToast(e.message, 'error'); btnEnd(btn); }
-  finally { btnEnd(btn); }
+    await loadSpiskaDetail(res.data.id);
+    if (currentSpiskaData && currentSpiskaData.id === res.data.id) openAddItemSheet();
+  } catch(e) { showToast(errText(e), 'error'); }
+  finally { newSpiskaBusy = false; }
 }
 
 // ===================== SPISKA DETAIL =====================
@@ -148,22 +148,21 @@ function previewCodeChip(item) {
 }
 
 function renderSpiskaItemRow(item, idx, isOpen) {
-  var removeBtn = isOpen
-    ? '<button onclick="removeItem(\'' + item.id + '\')" style="width:24px;height:24px;border:none;background:transparent;color:var(--text-muted);opacity:.4;cursor:pointer;display:flex;align-items:center;justify-content:center;border-radius:6px;transition:all .15s" onmouseover="this.style.opacity=1;this.style.background=\'var(--danger-light)\';this.style.color=\'var(--danger)\'" onmouseout="this.style.opacity=.4;this.style.background=\'transparent\';this.style.color=\'var(--text-muted)\'" title="O\'chirish">' +
-        '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>' +
-      '</button>'
+  // Son oddiy yozuv: bilmasdan bosilsa o'zgarmaydi. Faqat qalamcha orqali, tasdiq bilan.
+  var buttons = isOpen
+    ? '<button class="ndel nq" onclick="editSpiskaItem(\'' + item.product_id + '\')" aria-label="' + tn('editQty') + '" title="' + tn('editQty') + '">' +
+        '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg></button>' +
+      '<button class="ndel" onclick="removeItem(\'' + item.id + '\')" aria-label="' + tn('remove') + '" title="' + tn('remove') + '">' +
+        '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14H5V6"/><path d="M9 6V3h6v3"/></svg></button>'
     : '';
-  return '<div class="spiska-item-row">' +
+  return '<div class="spiska-item-row nrow">' +
     '<div class="spiska-item-num">' + idx + '</div>' +
     '<div style="flex:1;min-width:0">' +
       '<div class="spiska-item-name">' + htmlEscape(item.product_name) + '</div>' +
       spiskaCodeChip(item) +
-      '<div class="spiska-item-detail">' + item.quantity + ' × ' + fmt(item.unit_price) + " so'm</div>" +
+      '<div class="spiska-item-detail">' + fmt(item.unit_price) + ' · ' + tn('sum') + ' ' + fmt(item.total_price) + '</div>' +
     '</div>' +
-    '<div style="display:flex;align-items:center;gap:6px;flex-shrink:0">' +
-      '<div style="font-weight:700;color:var(--accent);font-family:JetBrains Mono,monospace;font-size:.85rem">' + fmt(item.total_price) + '</div>' +
-      removeBtn +
-    '</div>' +
+    '<b class="nson">' + fmt(item.quantity) + '</b>' + buttons +
   '</div>';
 }
 
@@ -284,7 +283,7 @@ function renderSpiskaDetail(s) {
             ' ' + t('spiska_add_item') +
           '</button>' +
           // 2) Yakunlash — yashil, asosiy maqsad
-          '<button class="btn btn-success btn-full" onclick="confirmCloseSpiska(\'' + s.id + '\',this)"' + (items.length ? '' : ' disabled') + ' style="height:50px;font-size:.88rem;font-weight:700;border-radius:var(--radius-md);box-shadow:0 1px 2px rgba(16,185,129,.15);gap:6px">' +
+          '<button class="btn btn-success btn-full" onclick="openSpiskaCheck(\'' + s.id + '\')"' + (items.length ? '' : ' disabled') + ' style="height:50px;font-size:.88rem;font-weight:700;border-radius:var(--radius-md);box-shadow:0 1px 2px rgba(16,185,129,.15);gap:6px">' +
             '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' +
             ' ' + t('spiska_close_btn') +
           '</button>' +
@@ -812,9 +811,10 @@ async function saveSpiskaDebt(forceZero) {
   } finally { btnEnd(btn); }
 }
 
-async function confirmCloseSpiska(sid, btnEl) {
-  var ok = await showConfirm(t('confirm_close_spiska_title'), t('confirm_close_spiska_msg'), t('confirm_close_yes'), false);
-  if (!ok) return;
+// Javob: 'bekor' (odam bekor qildi), true (yopildi), false (xato)
+async function confirmCloseSpiska(sid, btnEl, msg) {
+  var ok = await showConfirm(t('confirm_close_spiska_title'), msg || t('confirm_close_spiska_msg'), t('confirm_close_yes'), false);
+  if (!ok) return 'bekor';
   // Tugmani bloklash
   if (btnEl) { btnEl.disabled = true; btnEl.style.opacity = '0.5'; }
   try {
@@ -898,10 +898,12 @@ async function confirmCloseSpiska(sid, btnEl) {
     }
 
     loadSpiskaDetail(sid);
+    return true;
   } catch(e) {
     showToast(errText(e), 'error');
     if (/already_closed|total_changed|spiska_not_found/.test(e.message || '')) loadSpiskaDetail(sid);
     if (btnEl) { btnEl.disabled = false; btnEl.style.opacity = ''; }
+    return false;
   }
 }
 
@@ -958,70 +960,6 @@ async function removeItem(itemId) {
   } catch(e) { showToast(errText(e), 'error'); }
 }
 
-// ===================== ADD ITEM TO SPISKA =====================
-async function openAddItemSheet() {
-  currentItemCatFilter = 'all';
-  renderProductCatPills(document.getElementById('item-cat-pills'), allProducts, 'item');
-  if (allProducts.length) renderProductSelectList(allProducts);
-  else document.getElementById('product-select-list').innerHTML = '<div class="loading-spinner"><div class="spinner"></div></div>';
-  document.getElementById('item-product-search').value = '';
-  document.getElementById('selected-product-id').value = '';
-  var qtyInput = document.getElementById('item-quantity');
-  qtyInput.value = '1';
-  qtyInput.dataset.rawValue = '1';
-  document.getElementById('selected-product-preview').classList.add('hidden');
-  showSheet('add-item-sheet');
-
-  // Yangi mahsulot yoki narx o'zgargan bo'lsa, ro'yxat orqa fonda yangilanadi. Saqlashda narx baribir bazadan olinadi
-  try {
-    await fetchActiveProducts();
-    renderProductCatPills(document.getElementById('item-cat-pills'), allProducts, 'item');
-    if (!document.getElementById('selected-product-id').value) filterProductsInSheet(document.getElementById('item-product-search').value);
-  } catch(e) { showToast(errText(e), 'error'); }
-}
-
-function filterProductsInSheet(q) {
-  var filtered = allProducts;
-  if (currentItemCatFilter !== 'all') {
-    filtered = filtered.filter(function(p) {
-      if (currentItemCatFilter === 'none') return !p.category_id;
-      return p.category_id === currentItemCatFilter;
-    });
-  }
-  if (q && q.trim()) {
-    var ql = q.toLowerCase();
-    filtered = filtered.filter(function(p) {
-      return p.name.toLowerCase().indexOf(ql) >= 0 || p.code.toLowerCase().indexOf(ql) >= 0;
-    });
-  }
-  renderProductSelectList(filtered);
-}
-
-function renderProductSelectList(products) {
-  var el = document.getElementById('product-select-list');
-  if (!products.length) {
-    el.innerHTML = '<div style="padding:16px;text-align:center;color:var(--text-muted);font-size:.82rem">' + t('search_not_found_title') + '</div>';
-    return;
-  }
-  el.innerHTML = products.map(function(p) {
-    return '<div class="product-select-item" onclick="selectProduct(\'' + p.id + '\',\'' + p.name.replace(/'/g,"\\'") + '\',' + p.price + ')">' +
-      '<div><div class="product-select-item-name">' + p.name + '</div>' +
-      '<div class="product-select-item-code">' + p.code + '</div></div>' +
-      '<div class="product-select-item-price">' + fmt(p.price) + '</div>' +
-    '</div>';
-  }).join('');
-}
-
-function selectProduct(id, name, price) {
-  document.getElementById('selected-product-id').value = id;
-  document.getElementById('selected-product-id').dataset.price = price;
-  document.getElementById('selected-product-id').dataset.name = name;
-  document.getElementById('selected-product-text').textContent = name + ' — ' + fmt(price) + " so'm";
-  document.getElementById('selected-product-preview').classList.remove('hidden');
-  document.getElementById('item-product-search').value = name;
-  document.getElementById('product-select-list').innerHTML = '';
-}
-
 // ===================== BTN SPINNER YORDAMCHI =====================
 function btnStart(id, text) {
   var btn = document.getElementById(id);
@@ -1037,82 +975,3 @@ function btnEnd(btn, html) {
   btn.disabled = false;
   btn.innerHTML = html || btn._origHtml || '';
 }
-
-async function addItemToSpiska() {
-  var productId = document.getElementById('selected-product-id').value;
-  var quantity = getRawNumber(document.getElementById('item-quantity'));
-  if (!productId) { showToast(t('add_item_select_err'), 'error'); return; }
-  if (!quantity || quantity <= 0) { showToast(t('err_quantity_empty'), 'error'); return; }
-
-  // Tugmani bloklash — qayta bosilmasin
-  var btn = document.getElementById('add-item-btn');
-  if (btn) {
-    if (btn.disabled) return; // allaqachon ketayapti — chiqib ketamiz
-    btn.disabled = true;
-    btn.innerHTML =
-      '<svg style="animation:spin .7s linear infinite" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>' +
-      ' Saqlanmoqda...';
-  }
-
-  try {
-    // Narx va "bu mahsulot spiskada bormi" bir vaqtda so'raladi
-    var both = await Promise.all([
-      db.from('products').select('*').eq('id', productId).single(),
-      db.from('spiska_items').select('*').eq('spiska_id', currentSpiskaId).eq('product_id', productId).maybeSingle()
-    ]);
-    var product = must(both[0]).data;
-    var existing = must(both[1]);
-    var unitPrice = product.sell_price || product.price || 0;
-    var addedName = product.name;
-
-    if (existing.data) {
-      var newQty = (existing.data.quantity || 0) + quantity;
-      var newTotal = unitPrice * newQty;
-      must(await db.from('spiska_items').update({
-        quantity: newQty,
-        unit_price: unitPrice,
-        total_price: newTotal
-      }).eq('id', existing.data.id).select('id').single());
-    } else {
-      must(await db.from('spiska_items').insert({
-        spiska_id: currentSpiskaId, product_id: productId,
-        product_name: product.name, product_code: product.code,
-        unit_price: unitPrice, quantity: quantity, total_price: unitPrice * quantity,
-        category_id: product.category_id || null
-      }));
-    }
-
-    // Spiska jami summasini bazadagi trigger o'zi yangilaydi
-
-    // ✅ SHEET YOPILMASIN — formani tozalab davom etamiz
-    showToast('✓ ' + addedName + ' × ' + Math.round(quantity) + ' ' + t('item_added_suffix'));
-
-    // Formani tozalash — keyingi mahsulot uchun tayyor
-    document.getElementById('selected-product-id').value = '';
-    document.getElementById('selected-product-id').dataset.price = '';
-    document.getElementById('selected-product-id').dataset.name = '';
-    document.getElementById('selected-product-preview').classList.add('hidden');
-    document.getElementById('item-product-search').value = '';
-    var qtyInput = document.getElementById('item-quantity');
-    qtyInput.value = '1';
-    qtyInput.dataset.rawValue = '1';
-    // Mahsulotlar ro'yxatini qayta ko'rsatish
-    renderProductSelectList(allProducts);
-
-    // Orqa fonda spiska detailni yangilash
-    loadSpiskaDetail(currentSpiskaId);
-  } catch(e) {
-    showToast(errText(e), 'error');
-  } finally {
-    // Xato bo'lsa ham tugmani qayta yoqamiz
-    if (btn) {
-      btn.disabled = false;
-      btn.innerHTML =
-        '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>' +
-        ' ' + t('add_item_btn');
-    }
-  }
-}
-
-
-

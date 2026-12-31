@@ -50,10 +50,10 @@ function renderCustomerDetail(c, spiskalar, debt, payments, correctTotalSpent) {
   var debtHtml = debt > 0
     ? '<div class="customer-debt-card">' +
         '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">' +
-          '<div style="font-size:.75rem;font-weight:700;color:var(--danger);text-transform:uppercase;letter-spacing:.05em">' + t('debt_title') + '</div>' +
-          '<button class="btn btn-primary btn-sm" onclick="openPaymentSheet(\'' + c.id + '\',\'' + c.full_name.replace(/'/g,"\\'") + '\',' + debt + ')">' +
+          '<div style="font-size:.75rem;font-weight:700;color:var(--danger);text-transform:uppercase;letter-spacing:.05em">' + t('customer_debt_title') + '</div>' +
+          '<button class="btn btn-primary btn-sm" style="height:44px;padding:0 16px" onclick="openPaymentSheet(\'' + c.id + '\',\'' + c.full_name.replace(/'/g,"\\'") + '\',' + debt + ')">' +
             '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>' +
-            ' ' + t('payment_btn').split(' ')[0] +
+            ' ' + t('customer_pay_btn') +
           '</button>' +
         '</div>' +
         '<div style="font-size:1.6rem;font-weight:800;color:var(--danger);font-family:JetBrains Mono,monospace">' + fmt(debt) + " so'm</div>" +
@@ -172,16 +172,29 @@ function renderCustomerDetail(c, spiskalar, debt, payments, correctTotalSpent) {
 
     // To'lovlar
     '<div class="section-label">' + t('cust_detail_payments') + ' ' + t('sidebar_history') + '</div>' +
-    '<div class="card">' + paymentsHtml + '</div>';
+    '<div class="card">' + paymentsHtml + '</div>' +
+
+    // O'chirish ro'yxatda emas, shu yerda: adashib bosilmasin
+    '<button class="btn btn-ghost btn-full" style="margin-top:24px;height:46px;color:var(--danger)" onclick="deleteCustomer(\'' + c.id + '\')">' + t('customer_delete_btn') + '</button>';
 }
 
 // ===================== QARZ TO'LOV =====================
+// To'lov usuli: naqd yoki karta. Izohning boshiga yoziladi.
+var paymentMethod = '';
+function setPaymentMethod(m) {
+  paymentMethod = m;
+  document.querySelectorAll('#payment-method button').forEach(function(b) { b.className = b.dataset.usul === m ? 'on' : ''; b.setAttribute('aria-pressed', b.dataset.usul === m); });
+}
 function openPaymentSheet(customerId, customerName, currentDebt) {
   payRequestId = newRequestId();
   document.getElementById('payment-customer-id').value = customerId;
-  document.getElementById('payment-sheet-title').textContent = customerName + ' — ' + t('payment_title').split(' ')[0];
+  document.getElementById('payment-sheet-title').textContent = customerName + ': ' + t('customer_pay_btn');
   document.getElementById('payment-amount').value = '';
   document.getElementById('payment-note').value = '';
+  document.getElementById('payment-note').placeholder = t('payment_note_ph2');
+  setPaymentMethod('');
+  document.querySelector('[data-usul="Naqd"]').textContent = t('pay_cash');
+  document.querySelector('[data-usul="Karta"]').textContent = t('pay_card');
 
   // Qarz info
   document.getElementById('payment-debt-info').innerHTML =
@@ -200,10 +213,9 @@ function openPaymentSheet(customerId, customerName, currentDebt) {
   document.getElementById('pay-quick-btns').innerHTML =
     quickAmounts.map(function(a) {
       return '<button class="pay-quick-btn" onclick="var _pi=document.getElementById(\'payment-amount\');_pi.value=' + a + ';_pi.dataset.rawValue=\'' + a + '\'">' +
-        fmt(a) + " so'm" +
+        (a === currentDebt ? t('pay_all') : fmt(a) + " so'm") +
       '</button>';
-    }).join('') +
-    '<span style="font-size:.72rem;color:var(--text-muted);align-self:center">' + t('loading').replace('...','') + '</span>';
+    }).join('');
 
   showSheet('payment-sheet');
 }
@@ -214,6 +226,8 @@ async function savePayment() {
   var note = document.getElementById('payment-note').value.trim();
 
   if (!amount || amount <= 0) { showToast(t('payment_amount_err'), 'error'); return; }
+  if (!paymentMethod) { showToast(t('payment_method_err'), 'error'); return; }
+  note = paymentMethod + (note ? ', ' + note : '');
 
   var btn = btnStart('payment-save-btn', t('saving'));
   if (!btn) return;

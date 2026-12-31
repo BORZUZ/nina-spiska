@@ -24,7 +24,7 @@ function renderProductCatPills(container, products, mode) {
   if (!container || !allCategories.length) { if (container) container.innerHTML = ''; return; }
   var counts = {};
   products.forEach(function(p) { var cid = p.category_id || 'none'; counts[cid] = (counts[cid] || 0) + 1; });
-  var currentFilter = mode === 'product' ? currentProductCatFilter : currentItemCatFilter;
+  var currentFilter = mode === 'warehouse' ? whCatFilter : currentProductCatFilter;
   var html = '<div class="cat-pill' + (currentFilter === 'all' ? ' active' : '') + '" onclick="filterByCat(\'all\',\'' + mode + '\')">' +
     t('cat_all') + ' <span class="cat-pill-count">' + products.length + '</span></div>';
   allCategories.forEach(function(c) {
@@ -47,11 +47,6 @@ function filterByCat(catId, mode) {
     renderProductCatPills(document.getElementById('product-cat-pills'), allProducts, 'product');
     var filtered = catId === 'all' ? allProducts : catId === 'none' ? allProducts.filter(function(p){ return !p.category_id; }) : allProducts.filter(function(p){ return p.category_id === catId; });
     renderProductsGrouped(filtered, document.getElementById('products-list'));
-  } else if (mode === 'item') {
-    currentItemCatFilter = catId;
-    renderProductCatPills(document.getElementById('item-cat-pills'), allProducts, 'item');
-    var q = document.getElementById('item-product-search').value.trim();
-    filterProductsInSheet(q);
   } else if (mode === 'warehouse') {
     whCatFilter = catId;
     renderProductCatPills(document.getElementById('wh-cat-pills'), whAllProducts, 'warehouse');
