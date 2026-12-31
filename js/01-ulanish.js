@@ -1,0 +1,95 @@
+const SURL = 'https://khxdzqrxrbrzvqntyjzw.supabase.co';
+const SKEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtoeGR6cXJ4cmJyenZxbnR5anp3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI5ODYwNjUsImV4cCI6MjA4ODU2MjA2NX0.kYK0gSjd4DKEqx67ikA_n4YxYc2XR5fg1IdMAju-v70';
+const _supabaseLib = window.supabase || (typeof supabase !== 'undefined' ? supabase : null);
+if (!_supabaseLib) { console.error('Supabase yuklanmadi!'); }
+let db = _supabaseLib ? _supabaseLib.createClient(SURL, SKEY) : null;
+var SESSION_KEY = 'nina_session';
+
+// Login qilingandan keyin sessiya tokenini har bir so'rovga qo'shib yuboradigan
+// yangi client bilan almashtiramiz — shu orqali server "bu so'rov haqiqatan
+// kirgan admindan" ekanini biladi.
+function attachSessionToken(token) {
+  if (!token || !_supabaseLib) return;
+  try {
+    db = _supabaseLib.createClient(SURL, SKEY, { global: { headers: { 'x-session-token': token } } });
+  } catch(e) { console.error('Sessiya tokenini bog\'lashda xato:', e); }
+}
+
+// ===================== STATE =====================
+let currentAdmin = JSON.parse(localStorage.getItem('nina_admin') || 'null');
+(function() {
+  var savedToken = localStorage.getItem(SESSION_KEY);
+  if (currentAdmin && savedToken) attachSessionToken(savedToken);
+  else { currentAdmin = null; localStorage.removeItem('nina_admin'); localStorage.removeItem(SESSION_KEY); }
+})();
+
+// Sessiya tugagan bo'lsa kirish oynasiga qaytaramiz. Aks holda baza bo'sh javob
+// beradi va qarzlar "0" bo'lib ko'rinib, chalg'itishi mumkin edi.
+function forceLogin() {
+  localStorage.removeItem('nina_admin');
+  localStorage.removeItem(SESSION_KEY);
+  location.reload();
+}
+async function checkSession() {
+  if (!currentAdmin || !db) return;
+  try {
+    var r = await db.rpc('current_session_admin_id');
+    if (!r.error && r.data !== currentAdmin.id) forceLogin();
+  } catch(e) { /* internet yo'q — keyingi safar tekshiriladi */ }
+}
+document.addEventListener('visibilitychange', function() { if (!document.hidden) checkSession(); });
+
+// Supabase xatoni "throw" qilmaydi, natijada qaytaradi — shu yordamchi uni ushlab beradi
+function must(res) {
+  if (res && res.error) throw res.error;
+  return res;
+}
+var ERR_TEXT = {
+  uz_latin: {
+    already_closed: "Bu spiska allaqachon yopilgan. Sahifa yangilandi.",
+    total_changed: "Spiska boshqa joyda o'zgargan. Yangilandi, summani tekshirib qayta yoping.",
+    balance_changed: "Mijozning qarzi hozirgina o'zgardi. Qaytadan urinib ko'ring.",
+    request_conflict: "Oldingi urinish saqlangan bo'lishi mumkin. Mijoz tarixini tekshiring.",
+    session_required: "Kirish muddati tugagan. Qaytadan kiring.",
+    too_many_attempts: "Juda ko'p urinish bo'ldi. Birozdan keyin qayta urinib ko'ring.",
+    spiska_not_found: "Spiska topilmadi (o'chirilgan bo'lishi mumkin).",
+    spiska_empty: "Spiskada mahsulot yo'q.",
+    network: "Internet uzildi. Amal saqlangan-saqlanmaganini tekshirib, keyin qayta urinib ko'ring."
+  },
+  ru: {
+    already_closed: "Этот список уже закрыт. Страница обновлена.",
+    total_changed: "Список изменён в другом месте. Обновлено, проверьте сумму и закройте снова.",
+    balance_changed: "Долг клиента только что изменился. Попробуйте ещё раз.",
+    request_conflict: "Предыдущая попытка могла сохраниться. Проверьте историю клиента.",
+    session_required: "Срок входа истёк. Войдите снова.",
+    too_many_attempts: "Слишком много попыток. Попробуйте позже.",
+    spiska_not_found: "Список не найден (возможно, удалён).",
+    spiska_empty: "В списке нет товаров.",
+    network: "Нет связи. Проверьте, сохранилась ли операция, и повторите."
+  }
+};
+function errText(e) {
+  var m = (e && e.message) || String(e);
+  var d = ERR_TEXT[localStorage.getItem('nina_lang')] || ERR_TEXT.uz_latin;
+  if (/Failed to fetch|NetworkError|Load failed/i.test(m)) return d.network;
+  for (var k in d) if (m.indexOf(k) >= 0) return d[k];
+  return m;
+}
+function newRequestId() {
+  if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+  var b = crypto.getRandomValues(new Uint8Array(16));
+  b[6] = (b[6] & 15) | 64; b[8] = (b[8] & 63) | 128;
+  var h = Array.from(b, function(x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+  return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20);
+}
+// Bitta to'lov oynasi = bitta raqam: qayta bosilsa ham to'lov ikki marta yozilmaydi
+var payRequestId = null, debtRequestId = null;
+let currentFilter = '';
+let currentSpiskaSearch = '';
+let currentSpiskaId = null;
+let currentSpiskaData = null;
+let allProducts = [];
+let allCategories = [];
+let currentProductCatFilter = 'all';
+let currentItemCatFilter = 'all';
+
