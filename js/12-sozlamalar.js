@@ -32,6 +32,8 @@ function loadSettings() {
     var isMain = isMainAdmin();
     var botItem = document.getElementById('settings-bot-item');
     if (botItem) botItem.style.display = isMain ? 'flex' : 'none';
+    var zaxiraItem = document.getElementById('settings-backup-item');
+    if (zaxiraItem) zaxiraItem.style.display = isMain ? 'flex' : 'none';
     auditItem.style.display = isMain ? 'flex' : 'none';
     // Audit tugmasi tarjimasi
     var aLbl = document.getElementById('s-audit-nav-label');
