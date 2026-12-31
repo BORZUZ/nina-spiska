@@ -5,18 +5,19 @@ async function loadCategories() {
   return allCategories;
 }
 
+async function fetchActiveProducts() {
+  var both = await Promise.all([db.from('products').select('*').eq('is_active',true).order('name'), loadCategories()]);
+  allProducts = must(both[0]).data;
+}
+
 async function loadProducts() {
   var el = document.getElementById('products-list');
   showLoading(el);
-  var results = await Promise.all([
-    db.from('products').select('*').eq('is_active',true).order('name'),
-    loadCategories()
-  ]);
-  var products = results[0].data || [];
-  allProducts = products;
+  try { await fetchActiveProducts(); }
+  catch(e) { el.innerHTML = '<div class="empty-state"><div class="empty-text">' + errText(e) + '</div></div>'; return; }
   currentProductCatFilter = 'all';
-  renderProductCatPills(document.getElementById('product-cat-pills'), products, 'product');
-  renderProductsGrouped(products, el);
+  renderProductCatPills(document.getElementById('product-cat-pills'), allProducts, 'product');
+  renderProductsGrouped(allProducts, el);
 }
 
 function renderProductCatPills(container, products, mode) {
@@ -149,11 +150,12 @@ function renderProductItem(p) {
   '</div>';
 }
 
-var searchProducts = debounce(async function(q) {
-  if (!q.trim()) { loadProducts(); return; }
-  var res = await db.from('products').select('*').eq('is_active',true)
-    .or('name.ilike.%'+q+'%,code.ilike.%'+q+'%').order('name');
-  var list = res.data || [];
+var searchProducts = debounce(function(q) {
+  if (!q.trim()) { filterByCat(currentProductCatFilter, 'product'); return; }
+  var ql = q.trim().toLowerCase();
+  var list = allProducts.filter(function(p) {
+    return p.name.toLowerCase().indexOf(ql) >= 0 || String(p.code || '').toLowerCase().indexOf(ql) >= 0;
+  });
   if (currentProductCatFilter !== 'all') {
     list = list.filter(function(p) {
       if (currentProductCatFilter === 'none') return !p.category_id;
@@ -161,7 +163,7 @@ var searchProducts = debounce(async function(q) {
     });
   }
   renderProductsGrouped(list, document.getElementById('products-list'));
-}, 350);
+}, 100);
 
 function calcProductMargin() {
   var cost = getRawNumber(document.getElementById('product-cost-input')) || 0;

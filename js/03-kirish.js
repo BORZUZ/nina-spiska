@@ -133,7 +133,6 @@ function showMainApp() {
   var currentLang = getLang();
   langRadios.forEach(function(r) { r.checked = (r.value === currentLang); });
 
-  checkSession();
   navigate('dashboard');
 
   // Tour — faqat birinchi kirganida

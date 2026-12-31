@@ -1,14 +1,22 @@
 // ===================== NEW SPISKA =====================
 async function openNewSpiskaSheet() {
-  var res = await db.from('customers').select('*').eq('is_active',true).order('full_name');
-  var customers = res.data || [];
-  var sel = document.getElementById('new-spiska-customer');
-  sel.innerHTML = '<option value="">— Mijoz tanlang —</option>' +
-    customers.map(function(c) {
-      return '<option value="' + c.id + '">' + c.full_name + '</option>';
-    }).join('');
+  // Oyna darrov ochiladi, ro'yxat esa orqa fonda yangilanadi (tanlangan mijoz saqlanib qoladi)
   document.getElementById('new-spiska-note').value = '';
+  fillCustomerSelect(allCustomersCache, '');
   showSheet('new-spiska-sheet');
+  try {
+    await fetchActiveCustomers();
+    fillCustomerSelect(allCustomersCache, document.getElementById('new-spiska-customer').value);
+  } catch(e) { showToast(errText(e), 'error'); }
+}
+function fillCustomerSelect(customers, selected) {
+  var sel = document.getElementById('new-spiska-customer');
+  sel.innerHTML = '<option value="">' + (customers.length ? '— Mijoz tanlang —' : t('loading')) + '</option>' +
+    customers.map(function(c) {
+      return '<option value="' + c.id + '">' + htmlEscape(c.full_name) + '</option>';
+    }).join('');
+  sel.value = selected;
+  if (sel.selectedIndex < 0) sel.value = '';
 }
 
 async function createNewSpiska() {
@@ -27,9 +35,9 @@ async function createNewSpiska() {
     showToast(t('spiska_created_toast'));
 
     // Telegram xabar
-    var custRes = await db.from('customers').select('full_name,phone').eq('id', cid).single();
-    var custName = (custRes.data && custRes.data.full_name) || '—';
-    var custPhone = (custRes.data && custRes.data.phone) || '—';
+    var cust = allCustomersCache.filter(function(c) { return c.id === cid; })[0] || {};
+    var custName = cust.full_name || '—';
+    var custPhone = cust.phone || '—';
     var adminName = (currentAdmin && currentAdmin.full_name) || '—';
     var tgMsg =
       '🆕 <b>' + t('tg_new') + '</b>\n\n' +
@@ -58,22 +66,30 @@ async function loadSpiskaDetail(spiskaId) {
   if (sNavSpiska) sNavSpiska.classList.add('active');
   document.getElementById('page-title').textContent = 'Spiska';
 
+  // Shu spiskaning o'zi yangilanayotgan bo'lsa, ekran o'chib-yonmaydi
   var el = document.getElementById('spiska-detail-content');
-  el.innerHTML = '<div class="loading-spinner"><div class="spinner"></div></div>';
+  if (el.dataset.id !== spiskaId) el.innerHTML = '<div class="loading-spinner"><div class="spinner"></div></div>';
+  else showLoading(el);
 
   try {
     var results = await Promise.all([
       db.from('spiska').select('*, customers(*), admins(full_name)').eq('id', spiskaId).single(),
       db.from('spiska_items').select('*').eq('spiska_id', spiskaId).order('created_at'),
+      allCategories.length ? null : loadCategories(),
     ]);
-    var s = results[0].data;
-    s.items = results[1].data || [];
+    if (currentSpiskaId !== spiskaId) return; // bu orada boshqa spiska ochilgan
+    var s = must(results[0]).data;
+    s.items = must(results[1]).data;
     // Eski yozuvlarda category_id / product_code bo'sh bo'lishi mumkin — mahsulotdan to'ldiramiz
     await enrichSpiskaItems(s.items);
     // extra_debt maydonini olish (agar jadvalda bo'lsa)
     s.extra_debt = s.extra_debt || 0;
+    if (currentSpiskaId !== spiskaId) return;
     renderSpiskaDetail(s);
+    el.dataset.id = spiskaId;
   } catch(e) {
+    if (currentSpiskaId !== spiskaId) return;
+    el.dataset.id = '';
     el.innerHTML = '<div class="empty-state"><div class="empty-text">' + t("err_generic") + '</div></div>';
   }
 }
@@ -87,9 +103,13 @@ async function enrichSpiskaItems(items) {
     if (need.length) {
       var ids = [];
       need.forEach(function(i) { if (ids.indexOf(i.product_id) < 0) ids.push(i.product_id); });
-      var r = await db.from('products').select('id,code,category_id').in('id', ids);
       var map = {};
-      (r.data || []).forEach(function(p) { map[p.id] = p; });
+      allProducts.forEach(function(p) { map[p.id] = p; });
+      ids = ids.filter(function(id) { return !map[id]; });
+      if (ids.length) {
+        var r = await db.from('products').select('id,code,category_id').in('id', ids);
+        (r.data || []).forEach(function(p) { map[p.id] = p; });
+      }
       items.forEach(function(i) {
         var p = map[i.product_id];
         if (!p) return;
@@ -940,14 +960,10 @@ async function removeItem(itemId) {
 
 // ===================== ADD ITEM TO SPISKA =====================
 async function openAddItemSheet() {
-  var results = await Promise.all([
-    db.from('products').select('*').eq('is_active',true).order('name'),
-    loadCategories()
-  ]);
-  allProducts = results[0].data || [];
   currentItemCatFilter = 'all';
   renderProductCatPills(document.getElementById('item-cat-pills'), allProducts, 'item');
-  renderProductSelectList(allProducts);
+  if (allProducts.length) renderProductSelectList(allProducts);
+  else document.getElementById('product-select-list').innerHTML = '<div class="loading-spinner"><div class="spinner"></div></div>';
   document.getElementById('item-product-search').value = '';
   document.getElementById('selected-product-id').value = '';
   var qtyInput = document.getElementById('item-quantity');
@@ -955,6 +971,13 @@ async function openAddItemSheet() {
   qtyInput.dataset.rawValue = '1';
   document.getElementById('selected-product-preview').classList.add('hidden');
   showSheet('add-item-sheet');
+
+  // Yangi mahsulot yoki narx o'zgargan bo'lsa, ro'yxat orqa fonda yangilanadi. Saqlashda narx baribir bazadan olinadi
+  try {
+    await fetchActiveProducts();
+    renderProductCatPills(document.getElementById('item-cat-pills'), allProducts, 'item');
+    if (!document.getElementById('selected-product-id').value) filterProductsInSheet(document.getElementById('item-product-search').value);
+  } catch(e) { showToast(errText(e), 'error'); }
 }
 
 function filterProductsInSheet(q) {
@@ -1032,17 +1055,15 @@ async function addItemToSpiska() {
   }
 
   try {
-    var pr = must(await db.from('products').select('*').eq('id', productId).single());
-    var product = pr.data;
+    // Narx va "bu mahsulot spiskada bormi" bir vaqtda so'raladi
+    var both = await Promise.all([
+      db.from('products').select('*').eq('id', productId).single(),
+      db.from('spiska_items').select('*').eq('spiska_id', currentSpiskaId).eq('product_id', productId).maybeSingle()
+    ]);
+    var product = must(both[0]).data;
+    var existing = must(both[1]);
     var unitPrice = product.sell_price || product.price || 0;
     var addedName = product.name;
-
-    // Spiskada bu mahsulot allaqachon bormi?
-    var existing = must(await db.from('spiska_items')
-      .select('*')
-      .eq('spiska_id', currentSpiskaId)
-      .eq('product_id', productId)
-      .maybeSingle());
 
     if (existing.data) {
       var newQty = (existing.data.quantity || 0) + quantity;

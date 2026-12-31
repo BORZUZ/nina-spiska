@@ -62,6 +62,7 @@ function statsLoadCurrent() {
 
 // ── OVERVIEW ──────────────────────────────────────────
 async function loadStats() {
+  renderMonthlyChart();
   try {
     var range = statsGetDateRange();
     var q = db.from('spiska').select('*, customers(full_name)').eq('status','closed');
@@ -85,7 +86,9 @@ async function loadStats() {
       db.rpc('rpc_sales_summary', { p_from: range.from, p_to: range.to }),
       db.rpc('rpc_product_sales_breakdown', { p_from: range.from, p_to: range.to }),
       db.rpc('rpc_customer_sales_breakdown', { p_from: range.from, p_to: range.to }),
+      db.rpc('rpc_sales_cost', { p_from: range.from, p_to: range.to }),
     ]);
+    parallel1.forEach(must); // bittasi kelmasa, chala hisob ko'rsatilmaydi
 
     var list = parallel1[0].data || [];
     // MUHIM: faqat musbat balanslar (mijozlar bizga qarzi) qo'shiladi.
@@ -108,7 +111,7 @@ async function loadStats() {
     _set('ov-debt', fmt(totalDebt));
 
     // Tan narxi — sotilgan paytdagi narx bo'yicha (keyin o'zgartirilsa ham eski foyda buzilmaydi)
-    var totalCost = Number(must(await db.rpc('rpc_sales_cost', { p_from: range.from, p_to: range.to })).data) || 0;
+    var totalCost = Number(parallel1[6].data) || 0;
     var netProfit = totalRevenue - totalCost - expSum;
     var pct = totalRevenue > 0 ? Math.round((netProfit/totalRevenue)*100) : 0;
 
@@ -132,7 +135,6 @@ async function loadStats() {
       .sort(function(a,b){ return b.qty-a.qty; })
       .slice(0,5);
     renderTopProducts(cachedTopProducts, currentProductSort);
-    renderMonthlyChart();
   } catch(e){ console.error(e); }
 }
 
@@ -140,13 +142,17 @@ async function loadStats() {
 async function loadStatsCustomers() {
   try {
     var range = statsGetDateRange();
-    var allCust = await db.from('customers').select('id,full_name,is_active,created_at');
+    var uch = (await Promise.all([
+      db.from('customers').select('id,full_name,is_active,created_at'),
+      db.from('customer_debts').select('balance').gt('balance', 0),
+      db.rpc('rpc_customer_sales_breakdown', { p_from: range.from, p_to: range.to })
+    ])).map(must);
+    var allCust = uch[0], dr = uch[1], cbRes = uch[2];
     var all = allCust.data || [];
     var total  = all.length;
     var active = all.filter(function(c){ return c.is_active; }).length;
 
     var debtors = 0;
-    var dr = await db.from('customer_debts').select('balance').gt('balance', 0);
     debtors = (dr.data||[]).length;
 
     // Davr ichida yangi mijozlar
@@ -164,7 +170,6 @@ async function loadStatsCustomers() {
     // chunki ba'zi eski yozuvlarda u extra_debt bilan qo'shib hisoblangan bo'lishi
     // mumkin; RPC esa faqat spiska_items.total_price yig'indisini beradi va
     // 1000-qatorlik javob chegarasidan ham xoli).
-    var cbRes = await db.rpc('rpc_customer_sales_breakdown', { p_from: range.from, p_to: range.to });
     var custRows = cbRes.data || [];
     var top5 = custRows
       .filter(function(c){ return c.customer_id; })
@@ -189,7 +194,11 @@ async function loadStatsCustomers() {
 async function loadStatsProducts() {
   try {
     var range = statsGetDateRange();
-    var pRes = await db.from('products').select('id,name,is_active,stock');
+    var ikki = (await Promise.all([
+      db.from('products').select('id,name,is_active,stock'),
+      db.rpc('rpc_product_sales_breakdown', { p_from: range.from, p_to: range.to })
+    ])).map(must);
+    var pRes = ikki[0], pbRes = ikki[1];
     var allP = pRes.data || [];
     _set('sp-total', allP.length);
     _set('sp-active', allP.filter(function(p){ return p.is_active; }).length);
@@ -198,7 +207,6 @@ async function loadStatsProducts() {
     // serverda GROUP BY bilan hisoblanadi — spiska_items ni to'g'ridan-to'g'ri
     // tortib olish shart emas, shuning uchun 1000-qatorlik javob chegarasi
     // bu yerga ta'sir qilmaydi.
-    var pbRes = await db.rpc('rpc_product_sales_breakdown', { p_from: range.from, p_to: range.to });
     var productRows = pbRes.data || [];
 
     var totalQty = productRows.reduce(function(s,p){ return s+(Number(p.qty)||0); }, 0);
@@ -225,7 +233,11 @@ async function loadStatsSpiska() {
     var q = db.from('spiska').select('id,status,created_at,closed_at,customers(full_name)');
     if (range.from) q = q.gte('created_at', range.from);
     if (range.to)   q = q.lte('created_at', range.to);
-    var sr = await q;
+    var ikki = (await Promise.all([
+      q,
+      db.from('customer_debts').select('customer_id, balance, customers(full_name)').gt('balance',0).order('balance',{ascending:false}).limit(5)
+    ])).map(must);
+    var sr = ikki[0], dr = ikki[1];
     var all = sr.data || [];
     var open   = all.filter(function(s){ return s.status==='open'; });
     var closed = all.filter(function(s){ return s.status==='closed'; });
@@ -252,7 +264,6 @@ async function loadStatsSpiska() {
     _set('ss-closed', closed.length);
 
     // Top 5 qarzdor — customer_debts
-    var dr = await db.from('customer_debts').select('customer_id, balance, customers(full_name)').gt('balance',0).order('balance',{ascending:false}).limit(5);
     var top5 = (dr.data||[]).map(function(d){ return {name:(d.customers&&d.customers.full_name)||'—', total:d.balance}; });
     _renderRankList('ss-top5-list', top5, function(c){ return fmt(c.total)+" so'm"; }, 'var(--danger)');
 
@@ -348,11 +359,14 @@ async function loadStatsExpenses() {
 async function loadStatsOurDebts() {
   try {
     // Faqat our_debts dan creditor_name va status kerak (hisob uchun emas)
-    var dr = await db.from('our_debts').select('id,currency,status,creditor_name');
+    var ikki = (await Promise.all([
+      db.from('our_debts').select('id,currency,status,creditor_name'),
+      db.from('debt_transactions').select('debt_id,type,amount,currency,amount_sum')
+    ])).map(must);
+    var dr = ikki[0], tr = ikki[1];
     var all = dr.data || [];
 
     // BARCHA hisob faqat debt_transactions dan
-    var tr = await db.from('debt_transactions').select('debt_id,type,amount,currency,amount_sum');
     var txns = tr.data || [];
 
     // Har bir qarz uchun txns ni guruhlash
@@ -668,11 +682,7 @@ function renderTopProducts(list, sortMode) {
   }).join('');
 }
 
-var searchCustomers = debounce(async function(q) {
-  var el = document.getElementById('customers-list');
-  var res = await db.from('customers').select('*').eq('is_active',true).ilike('full_name','%'+q+'%').order('full_name');
-  renderCustomersList(res.data || [], el);
-}, 350);
+var searchCustomers = debounce(applyCustomerFilter, 100);
 
 function openCustomerSheet(id, name, phone, note) {
   id = id||''; name = name||''; phone = phone||''; note = note||'';

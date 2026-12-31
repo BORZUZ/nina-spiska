@@ -158,17 +158,22 @@ async function refreshBellBadge() {
     var res = await db.from('audit_log')
       .select('id', { count: 'exact', head: true })
       .eq('is_read', false);
-    var count = res.count || 0;
-    var badge = document.getElementById('bell-badge');
-    if (badge) {
-      if (count > 0) {
-        badge.textContent = count > 99 ? '99+' : String(count);
-        badge.style.display = 'flex';
-      } else {
-        badge.style.display = 'none';
-      }
-    }
+    showBellCount(res.count || 0);
   } catch(e) { console.warn('Bell badge xato:', e); }
+}
+function showBellCount(count) {
+  var bell = document.getElementById('bell-btn');
+  if (!bell) return;
+  bell.style.display = isMainAdmin() ? 'flex' : 'none';
+  var badge = document.getElementById('bell-badge');
+  if (badge) {
+    if (count > 0) {
+      badge.textContent = count > 99 ? '99+' : String(count);
+      badge.style.display = 'flex';
+    } else {
+      badge.style.display = 'none';
+    }
+  }
 }
 
 // Bildirishnoma sheet'ini ochish

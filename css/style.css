@@ -1325,3 +1325,6 @@ body{
 .top-rank.silver{background:#F1F5F9;color:#64748B;}
 .top-rank.bronze{background:#FEF0E7;color:#C2410C;}
 
+/* Tezlik: ekrandan tashqaridagi qatorlar chizilmaydi */
+#spiska-list .list-item,#history-list .list-item{content-visibility:auto;contain-intrinsic-size:auto 72px}
+.kirgan #login-page{display:none}

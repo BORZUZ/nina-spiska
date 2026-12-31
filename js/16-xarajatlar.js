@@ -116,7 +116,8 @@ async function loadExpenses() {
     var q = db.from('expenses').select('*').order('created_at', {ascending: false});
     if (range.from) q = q.gte('created_at', range.from);
     if (range.to)   q = q.lte('created_at', range.to);
-    var res = await q;
+    var ikki = await Promise.all([q, db.from('admins_public').select('id,full_name')]);
+    var res = ikki[0], ar = ikki[1];
 
     // Xato tekshiruvi
     if (res.error) throw res.error;
@@ -124,17 +125,8 @@ async function loadExpenses() {
     var list = res.data || [];
 
     // Admin nomlarini alohida yuklaymiz (join ishlatmasdan — ambiguous FK muammosi)
-    var adminIds = [];
-    list.forEach(function(e) {
-      if (e.admin_id && adminIds.indexOf(e.admin_id) < 0) adminIds.push(e.admin_id);
-    });
     var adminMap = {};
-    if (adminIds.length > 0) {
-      var ar = await db.from('admins_public').select('id,full_name').in('id', adminIds);
-      if (!ar.error && ar.data) {
-        ar.data.forEach(function(a) { adminMap[a.id] = a.full_name || '—'; });
-      }
-    }
+    (ar.data || []).forEach(function(a) { adminMap[a.id] = a.full_name || '—'; });
     // Har bir expense ga admin nomini qo'shamiz
     list = list.map(function(e) {
       return Object.assign({}, e, { _adminName: adminMap[e.admin_id] || '—' });
@@ -645,12 +637,11 @@ async function loadOurDebts() {
   showLoading(el);
   try {
     // Barcha qarzlar va barcha tranzaksiyalarni alohida olamiz
-    var debtsRes = await db.from('our_debts')
-      .select('*')
-      .order('created_at', { ascending: false });
-
-    var txnsRes = await db.from('debt_transactions')
-      .select('debt_id, type, amount, currency, amount_sum');
+    var ikki = await Promise.all([
+      db.from('our_debts').select('*').order('created_at', { ascending: false }),
+      db.from('debt_transactions').select('debt_id, type, amount, currency, amount_sum')
+    ]);
+    var debtsRes = ikki[0], txnsRes = must(ikki[1]);
 
     if (debtsRes.error) throw debtsRes.error;
 

@@ -4,7 +4,7 @@ var lastNavData = null;
 
 function navigate(page, data) {
   soundTap(); hapticLight();
-  checkSession();
+  if (page !== 'dashboard') checkSession(); // bosh sahifa sessiyani o'z so'rovida tekshiradi
   currentPage = page;
   lastNavData = data;
   document.querySelectorAll('.page').forEach(function(p) { p.classList.remove('active'); });
@@ -56,8 +56,6 @@ function navigate(page, data) {
 
 // ===================== DASHBOARD =====================
 async function loadDashboard() {
-  // Bell badge yangilash (asosiy admin uchun)
-  refreshBellBadge();
   // Set today's date
   var today = new Date();
   var dateEl = document.getElementById('today-date');
@@ -68,46 +66,35 @@ async function loadDashboard() {
     });
   }
 
-  // Animate stats to 0 first
-  ['stat-open','stat-closed','stat-customers','stat-products'].forEach(function(id) {
-    var el = document.getElementById(id);
-    if (el) { el.textContent = '0'; el.style.opacity = '.4'; }
-  });
+  var ids = ['stat-open','stat-closed','stat-customers','stat-products','stat-total-items'];
+  ids.forEach(function(id) { var el = document.getElementById(id); if (el) el.style.opacity = '.4'; });
 
   try {
-    var r = await Promise.all([
-      db.from('spiska').select('id', {count:'exact',head:true}).eq('status','open'),
-      db.from('spiska').select('id', {count:'exact',head:true}).eq('status','closed'),
-      db.from('customers').select('id', {count:'exact',head:true}).eq('is_active',true),
-      db.from('products').select('id', {count:'exact',head:true}).eq('is_active',true),
-      db.rpc('rpc_sales_summary', { p_from: null, p_to: null }),
-      db.from('spiska').select('*, customers(full_name)').order('created_at',{ascending:false}).limit(5),
-    ]);
+    // Hammasi bitta so'rovda: baza uzoqda, har bir alohida so'rov vaqt oladi
+    var d = must(await db.rpc('rpc_dashboard')).data;
+    if (currentAdmin && d.admin_id !== currentAdmin.id) { forceLogin(); return; }
+    [d.open, d.closed, d.customers, d.products, Math.round(d.qty)].forEach(function(v, i) { animateCount(ids[i], v); });
+    showBellCount(d.unread);
+    renderRecentSpiska(d.recent);
+    prefetchLists();
+  } catch(e) { console.error(e); showToast(errText(e), 'error'); }
+}
 
-    // MUHIM: bu qiymat endi Postgres RPC orqali serverning o'zida SUM() bilan
-    // hisoblanadi (spiska_items qatorlari to'g'ridan-to'g'ri tortib olinmaydi),
-    // shuning uchun Supabase REST'ning standart 1000-qatorlik javob chegarasi
-    // bu yerga umuman ta'sir qilmaydi va son har doim to'g'ri bo'ladi.
-    var salesSummaryRow = (r[4].data && r[4].data[0]) || { qty: 0 };
-    var totalItemsDona = Number(salesSummaryRow.qty) || 0;
-    var vals = [r[0].count||0, r[1].count||0, r[2].count||0, r[3].count||0];
-    var ids = ['stat-open','stat-closed','stat-customers','stat-products'];
-    ids.forEach(function(id, i) {
-      animateCount(id, vals[i]);
-    });
-    animateCount('stat-total-items', Math.round(totalItemsDona));
-
-    renderRecentSpiska(r[5].data || []);
-  } catch(e) { console.error(e); }
+// Bosh sahifa chiqqach, ro'yxatlarni orqa fonda tayyorlab qo'yamiz: sahifa va oynalar darrov ochiladi
+var _prefetched = false;
+function prefetchLists() {
+  if (_prefetched) return;
+  _prefetched = true;
+  loadSpiskaList(); loadCustomers(); loadProducts();
 }
 
 function animateCount(id, target) {
   var el = document.getElementById(id);
   if (!el) return;
   el.style.opacity = '1';
-  if (target === 0) { el.textContent = '0'; return; }
-  var start = 0;
-  var duration = 600;
+  var start = Number(el.textContent) || 0;
+  if (target === start) { el.textContent = target; return; }
+  var duration = 250;
   var startTime = performance.now();
   function update(now) {
     var elapsed = now - startTime;
@@ -132,46 +119,48 @@ function renderRecentSpiska(list) {
 }
 
 // ===================== SPISKA LIST =====================
+var spiskaCache = [];
 async function loadSpiskaList() {
   var el = document.getElementById('spiska-list');
   showLoading(el);
   try {
-    var q = db.from('spiska').select('*, customers(full_name)').order('created_at',{ascending:false});
-    if (currentFilter) q = q.eq('status', currentFilter);
-    var res = await q;
-    var list = res.data || [];
+    // Ochiqlari birinchi keladi: bitta javobga 1000 ta yozuv sig'adi, ochiq spiska hech qachon tushib qolmaydi
+    var res = must(await db.from('spiska').select('*, customers(full_name)')
+      .order('status', {ascending:false}).order('created_at', {ascending:false}));
+    spiskaCache = res.data.sort(function(a, b) { return a.created_at < b.created_at ? 1 : -1; });
+    renderSpiskaList();
+  } catch(e) { el.innerHTML = '<div class="empty-state"><div class="empty-text">' + errText(e) + '</div></div>'; }
+}
 
-    // Qidiruv filtri — mijoz ismi bo'yicha
-    if (currentSpiskaSearch.trim()) {
-      var search = currentSpiskaSearch.trim().toLowerCase();
-      list = list.filter(function(s) {
-        var name = (s.customers && s.customers.full_name) ? s.customers.full_name.toLowerCase() : '';
-        return name.indexOf(search) >= 0;
-      });
-    }
-
-    if (!list.length) {
-      el.innerHTML = renderEmpty(
-        '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>',
-        currentSpiskaSearch ? t('search_not_found_title') : t('spiska_empty_title'),
-        currentSpiskaSearch ? t('search_not_found_spiska_sub', currentSpiskaSearch) : t('spiska_empty_sub')
-      );
-      return;
-    }
-    el.innerHTML = list.map(function(s) { return createSpiskaItem(s); }).join('');
-  } catch(e) { el.innerHTML = '<div class="empty-state"><div class="empty-text">' + t("err_generic") + '</div></div>'; }
+// Filtr va qidiruv telefonning o'zida, bazaga qayta so'rov ketmaydi
+function renderSpiskaList() {
+  var el = document.getElementById('spiska-list');
+  var search = currentSpiskaSearch.trim().toLowerCase();
+  var list = spiskaCache.filter(function(s) {
+    if (currentFilter && s.status !== currentFilter) return false;
+    return !search || ((s.customers && s.customers.full_name) || '').toLowerCase().indexOf(search) >= 0;
+  });
+  if (!list.length) {
+    el.innerHTML = renderEmpty(
+      '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>',
+      currentSpiskaSearch ? t('search_not_found_title') : t('spiska_empty_title'),
+      currentSpiskaSearch ? t('search_not_found_spiska_sub', currentSpiskaSearch) : t('spiska_empty_sub')
+    );
+    return;
+  }
+  el.innerHTML = list.map(function(s) { return createSpiskaItem(s); }).join('');
 }
 
 var searchSpiska = debounce(function(q) {
   currentSpiskaSearch = q;
-  loadSpiskaList();
-}, 300);
+  renderSpiskaList();
+}, 100);
 
 function filterSpiska(btn, status) {
   currentFilter = status;
   document.querySelectorAll('#page-spiska .filter-tab').forEach(function(t) { t.classList.remove('active'); });
   btn.classList.add('active');
-  loadSpiskaList();
+  renderSpiskaList();
 }
 
 function createSpiskaItem(s) {

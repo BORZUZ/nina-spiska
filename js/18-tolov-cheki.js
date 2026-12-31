@@ -248,13 +248,17 @@ async function loadOurDebtDetail(debtId) {
   if (!el) return;
   el.innerHTML = '<div class="loading-spinner"><div class="spinner"></div></div>';
   try {
-    var dr = await db.from('our_debts')
-      .select('id, creditor_name, phone, note, amount, currency, amount_sum, rate, status, created_at, admin_id')
-      .eq('id', debtId).single();
-    var tr = await db.from('debt_transactions')
-      .select('id, debt_id, type, amount, currency, amount_sum, rate, note, created_at, admin_id')
-      .eq('debt_id', debtId)
-      .order('created_at', { ascending: false });
+    var uch = await Promise.all([
+      db.from('our_debts')
+        .select('id, creditor_name, phone, note, amount, currency, amount_sum, rate, status, created_at, admin_id')
+        .eq('id', debtId).single(),
+      db.from('debt_transactions')
+        .select('id, debt_id, type, amount, currency, amount_sum, rate, note, created_at, admin_id')
+        .eq('debt_id', debtId)
+        .order('created_at', { ascending: false }),
+      db.from('admins_public').select('id, full_name')
+    ]);
+    var dr = uch[0], tr = uch[1], allAdmins = uch[2];
 
     if (dr.error) throw dr.error;
     if (tr.error) {
@@ -262,7 +266,6 @@ async function loadOurDebtDetail(debtId) {
     }
 
     // Admin nomlarini alohida olish
-    var allAdmins = await db.from('admins_public').select('id, full_name');
     var adminMap = {};
     (allAdmins.data || []).forEach(function(a){ adminMap[a.id] = a.full_name; });
 

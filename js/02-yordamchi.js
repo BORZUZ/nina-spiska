@@ -163,7 +163,12 @@ function showToast(msg, type) {
   }, 3000);
 }
 
+// Oldingi ro'yxat turgan bo'lsa, uni o'chirmaymiz: xiralashib turadi va yangisi kelishi bilan almashadi
 function showLoading(el) {
+  if (el.children.length && !el.querySelector('.skeleton, .spinner')) {
+    Array.from(el.children).forEach(function(c) { c.style.opacity = '.55'; });
+    return;
+  }
   el.innerHTML = [1,2,3].map(function() {
     return '<div class="skeleton-item"><div class="skeleton skeleton-avatar"></div><div style="flex:1"><div class="skeleton skeleton-line" style="width:60%"></div><div class="skeleton skeleton-line-sm" style="width:40%"></div></div></div>';
   }).join('');

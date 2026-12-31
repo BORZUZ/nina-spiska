@@ -3,14 +3,19 @@ var currentCustomerFilter = 'all';
 var allCustomersCache = [];
 var allDebtsCache = {};
 
+async function fetchActiveCustomers() {
+  allCustomersCache = must(await db.from('customers').select('*').eq('is_active', true).order('full_name')).data;
+}
+
 async function loadCustomers() {
   var el = document.getElementById('customers-list');
   showLoading(el);
 
-  var res = await db.from('customers').select('*').eq('is_active', true).order('full_name');
-  allCustomersCache = res.data || [];
-
-  var dRes = await db.from('customer_debts').select('customer_id,balance');
+  var dRes;
+  try {
+    var both = await Promise.all([db.from('customer_debts').select('customer_id,balance'), fetchActiveCustomers()]);
+    dRes = must(both[0]);
+  } catch(e) { el.innerHTML = '<div class="empty-state"><div class="empty-text">' + errText(e) + '</div></div>'; return; }
   // MUHIM: faqat FAOL (o'chirilmagan) mijozlarning balansini hisobga
   // olamiz. Aks holda, o'chirilgan mijozning eski balansi ro'yxatdan
   // yo'qolib ketgan bo'lsa-da, "Umumiy qarz"/"Bizning qarzimiz"
@@ -64,6 +69,8 @@ function applyCustomerFilter() {
   } else if (currentCustomerFilter === 'clean') {
     list = list.filter(function(c){ return (allDebtsCache[c.id] || 0) === 0; });
   }
+  var search = document.getElementById('customer-search').value.trim().toLowerCase();
+  if (search) list = list.filter(function(c){ return c.full_name.toLowerCase().indexOf(search) >= 0; });
   renderCustomersList(list, el, allDebtsCache);
 }
 

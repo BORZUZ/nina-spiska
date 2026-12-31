@@ -1,0 +1,7 @@
+# ?v=... raqami bilan chaqiriladigan fayllar telefonda saqlanadi, har ochilishda qayta tekshirilmaydi
+/js/*
+  Cache-Control: public, max-age=31536000, immutable
+/css/*
+  Cache-Control: public, max-age=31536000, immutable
+/vendor/*
+  Cache-Control: public, max-age=31536000, immutable
