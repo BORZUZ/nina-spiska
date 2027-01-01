@@ -97,18 +97,20 @@ async function savePayment() {
   if (!btn) return;
   try {
     // Qarzni kamaytirish va to'lovni yozish bazada BITTA amalda bajariladi
-    must(await db.rpc('record_payment', {
+    var yozildi = must(await db.rpc('record_payment', {
       p_customer_id: customerId, p_kind: 'payment', p_amount: amount,
       p_note: note || null, p_request_id: payRequestId
-    }));
+    })).data;
     payRequestId = newRequestId();
 
     hideSheet('payment-sheet');
     showToast(t('payment_saved') + ': ' + fmt(amount) + ' ' + t('som'));
 
     // Telegram xabar
-    var custRes = await db.from('customers').select('full_name').eq('id', customerId).single();
+    var custRes = await db.from('customers').select('full_name, phone').eq('id', customerId).single();
     var custName = (custRes.data && custRes.data.full_name) || '—';
+    // To'lov olingan zahoti cheki ochiladi: mijozga yuborish yoki "Orqaga"
+    if (custRes.data) openReceiptSheet(null, amount, new Date().toISOString(), custName, custRes.data.phone || '', note, yozildi.new_balance);
     sendTelegramMessage(
       '💵 <b>' + t('tg_payment') + '</b>\n\n' +
       '👤 <b>' + t('tg_client') + ':</b> ' + tgEscape(custName) + "\n" +

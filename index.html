@@ -20,9 +20,9 @@ function yuklanmadi() {
 <link rel="preconnect" href="https://khxdzqrxrbrzvqntyjzw.supabase.co" crossorigin>
 <link media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <script defer src="vendor/supabase-2.121.0.js" onerror="yuklanmadi()"></script>
-<link rel="stylesheet" href="css/style.css?v=20270101-7">
-<link rel="stylesheet" href="css/tanlash.css?v=20270101-7">
-<link rel="stylesheet" href="css/korinish.css?v=20270101-7">
+<link rel="stylesheet" href="css/style.css?v=20270101-8">
+<link rel="stylesheet" href="css/tanlash.css?v=20270101-8">
+<link rel="stylesheet" href="css/korinish.css?v=20270101-8">
 <script>
 // Oldin kirgan odamga kirish oynasi bir zum ham ko'rinmaydi
 if (localStorage.getItem('nina_admin') && localStorage.getItem('nina_session')) document.documentElement.classList.add('kirgan');
@@ -618,65 +618,6 @@ if (localStorage.getItem('nina_admin') && localStorage.getItem('nina_session')) 
 </div>
 
 <!-- TO'LOV CHEKI SHEET -->
-<div class="sheet-overlay" id="receipt-sheet">
-  <div class="sheet" style="max-height:85vh;padding:16px">
-    <div class="sheet-handle"></div>
-    <h3 class="sheet-title" id="receipt-sheet-title" style="margin-bottom:12px">To'lov cheki</h3>
-
-    <!-- CHEK KARTA — rasm sifatida olishingiz uchun -->
-    <div id="receipt-card" style="background:#fff;border-radius:14px;border:1px solid #e5e7eb;overflow:hidden;max-width:340px;margin:0 auto 14px;color:#111;font-family:'-apple-system',BlinkMacSystemFont,'Segoe UI',sans-serif">
-      <!-- Banner: status + summa (rangi to'lov/qarz holatiga qarab JS orqali almashadi) -->
-      <div id="receipt-banner" style="background:#EAF3DE;padding:18px 20px 14px;text-align:center;border-bottom:1px solid #d1d5db">
-        <div style="display:inline-flex;align-items:center;justify-content:center;gap:6px;margin-bottom:4px">
-          <div id="receipt-icon-box" style="width:24px;height:24px;border-radius:7px;background:#3B6D11;color:#fff;display:inline-flex;align-items:center;justify-content:center">
-            <svg id="receipt-icon-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
-          </div>
-          <span id="receipt-status-label" style="font-size:11px;font-weight:600;color:#3B6D11;text-transform:uppercase;letter-spacing:.06em">To'lov qabul qilindi</span>
-        </div>
-        <div id="receipt-amount" style="font-size:24px;font-weight:700;color:#173404;font-family:'JetBrains Mono','SF Mono',monospace;margin-top:6px;letter-spacing:-.02em">+ 0 so'm</div>
-        <div id="receipt-remaining-wrap" style="display:none;margin-top:8px;padding-top:8px;border-top:1px dashed rgba(0,0,0,.15)">
-          <span id="receipt-lbl-remaining" style="font-size:11px;color:#6b7280">Qoldiq qarz</span>
-          <span id="receipt-remaining" style="font-size:14px;font-weight:700;color:#B45309;margin-left:6px;font-family:'JetBrains Mono','SF Mono',monospace">0 so'm</span>
-        </div>
-      </div>
-
-      <!-- Asosiy ma'lumotlar -->
-      <div style="padding:16px 20px">
-        <div id="receipt-row-name" style="display:flex;justify-content:space-between;font-size:13px;padding:7px 0;border-bottom:1px dashed #e5e7eb">
-          <span style="color:#6b7280" id="receipt-lbl-name">Mijoz</span>
-          <span id="receipt-name" style="font-weight:600;color:#111">—</span>
-        </div>
-        <div id="receipt-row-phone" style="display:flex;justify-content:space-between;font-size:13px;padding:7px 0;border-bottom:1px dashed #e5e7eb">
-          <span style="color:#6b7280" id="receipt-lbl-phone">Telefon</span>
-          <span id="receipt-phone" style="font-family:'JetBrains Mono','SF Mono',monospace;color:#111">—</span>
-        </div>
-        <div id="receipt-row-date" style="display:flex;justify-content:space-between;font-size:13px;padding:7px 0;border-bottom:1px dashed #e5e7eb">
-          <span style="color:#6b7280" id="receipt-lbl-date">Sana</span>
-          <span id="receipt-date" style="font-family:'JetBrains Mono','SF Mono',monospace;color:#111">—</span>
-        </div>
-        <div id="receipt-row-note" style="display:flex;justify-content:space-between;font-size:13px;padding:7px 0">
-          <span style="color:#6b7280" id="receipt-lbl-note">Izoh</span>
-          <span id="receipt-note" style="color:#111">—</span>
-        </div>
-      </div>
-
-      <!-- Footer olib tashlandi -->
-    </div>
-
-    <!-- Tugmalar -->
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:340px;margin:0 auto">
-      <button id="receipt-img-btn" onclick="copyReceiptAsImage()" class="btn btn-primary" style="height:44px;font-size:.85rem;font-weight:600;gap:6px">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
-        <span id="receipt-img-btn-label">Rasm nusxa</span>
-      </button>
-      <button id="receipt-text-btn" onclick="copyReceiptAsText()" class="btn btn-ghost" style="height:44px;font-size:.85rem;font-weight:600;gap:6px">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-        <span id="receipt-text-btn-label">Matn nusxa</span>
-      </button>
-    </div>
-  </div>
-</div>
-
 <!-- BILDIRISHNOMA SHEET -->
 <!-- BOSH SAHIFA OYNASI: qidiruv, qarzdorlar -->
 <div class="sheet-overlay" id="bosh-oyna">
@@ -823,27 +764,28 @@ if (localStorage.getItem('nina_admin') && localStorage.getItem('nina_session')) 
 </div>
 
 <!-- ============== SCRIPTS ============== -->
-<script defer src="js/01-ulanish.js?v=20270101-7" onerror="yuklanmadi()"></script>
-<script defer src="js/02-yordamchi.js?v=20270101-7" onerror="yuklanmadi()"></script>
-<script defer src="js/03-kirish.js?v=20270101-7" onerror="yuklanmadi()"></script>
-<script defer src="js/04-navigatsiya.js?v=20270101-7" onerror="yuklanmadi()"></script>
-<script defer src="js/05-telegram-audit.js?v=20270101-7" onerror="yuklanmadi()"></script>
-<script defer src="js/06-spiska.js?v=20270101-7" onerror="yuklanmadi()"></script>
-<script defer src="js/07-mijozlar.js?v=20270101-7" onerror="yuklanmadi()"></script>
-<script defer src="js/08-adminlar.js?v=20270101-7" onerror="yuklanmadi()"></script>
-<script defer src="js/09-mijoz-sahifasi.js?v=20270101-7" onerror="yuklanmadi()"></script>
-<script defer src="js/10-statistika.js?v=20270101-7" onerror="yuklanmadi()"></script>
-<script defer src="js/11-mahsulotlar.js?v=20270101-7" onerror="yuklanmadi()"></script>
-<script defer src="js/12-sozlamalar.js?v=20270101-7" onerror="yuklanmadi()"></script>
-<script defer src="js/13-tarjimalar.js?v=20270101-7" onerror="yuklanmadi()"></script>
-<script defer src="js/14-yoriqnoma.js?v=20270101-7" onerror="yuklanmadi()"></script>
-<script defer src="js/15-ishga-tushirish.js?v=20270101-7" onerror="yuklanmadi()"></script>
-<script defer src="js/16-xarajatlar.js?v=20270101-7" onerror="yuklanmadi()"></script>
-<script defer src="js/17-audit-sahifasi.js?v=20270101-7" onerror="yuklanmadi()"></script>
-<script defer src="js/18-tolov-cheki.js?v=20270101-7" onerror="yuklanmadi()"></script>
-<script defer src="js/19-oyna-effektlar.js?v=20270101-7" onerror="yuklanmadi()"></script>
-<script defer src="js/22-zaxira.js?v=20270101-7" onerror="yuklanmadi()"></script>
-<script defer src="js/23-tanlash.js?v=20270101-7" onerror="yuklanmadi()"></script>
+<script defer src="js/01-ulanish.js?v=20270101-8" onerror="yuklanmadi()"></script>
+<script defer src="js/02-yordamchi.js?v=20270101-8" onerror="yuklanmadi()"></script>
+<script defer src="js/03-kirish.js?v=20270101-8" onerror="yuklanmadi()"></script>
+<script defer src="js/04-navigatsiya.js?v=20270101-8" onerror="yuklanmadi()"></script>
+<script defer src="js/05-telegram-audit.js?v=20270101-8" onerror="yuklanmadi()"></script>
+<script defer src="js/06-spiska.js?v=20270101-8" onerror="yuklanmadi()"></script>
+<script defer src="js/07-mijozlar.js?v=20270101-8" onerror="yuklanmadi()"></script>
+<script defer src="js/08-adminlar.js?v=20270101-8" onerror="yuklanmadi()"></script>
+<script defer src="js/09-mijoz-sahifasi.js?v=20270101-8" onerror="yuklanmadi()"></script>
+<script defer src="js/10-statistika.js?v=20270101-8" onerror="yuklanmadi()"></script>
+<script defer src="js/11-mahsulotlar.js?v=20270101-8" onerror="yuklanmadi()"></script>
+<script defer src="js/12-sozlamalar.js?v=20270101-8" onerror="yuklanmadi()"></script>
+<script defer src="js/13-tarjimalar.js?v=20270101-8" onerror="yuklanmadi()"></script>
+<script defer src="js/14-yoriqnoma.js?v=20270101-8" onerror="yuklanmadi()"></script>
+<script defer src="js/15-ishga-tushirish.js?v=20270101-8" onerror="yuklanmadi()"></script>
+<script defer src="js/16-xarajatlar.js?v=20270101-8" onerror="yuklanmadi()"></script>
+<script defer src="js/17-audit-sahifasi.js?v=20270101-8" onerror="yuklanmadi()"></script>
+<script defer src="js/18-tolov-cheki.js?v=20270101-8" onerror="yuklanmadi()"></script>
+<script defer src="js/19-oyna-effektlar.js?v=20270101-8" onerror="yuklanmadi()"></script>
+<script defer src="js/22-zaxira.js?v=20270101-8" onerror="yuklanmadi()"></script>
+<script defer src="js/23-tanlash.js?v=20270101-8" onerror="yuklanmadi()"></script>
+<script defer src="js/24-chek.js?v=20270101-8" onerror="yuklanmadi()"></script>
 
 <!-- ============ CUSTOM CONFIRM MODAL ============ -->
 <div id="custom-confirm-overlay">

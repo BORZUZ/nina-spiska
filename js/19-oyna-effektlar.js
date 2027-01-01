@@ -57,7 +57,7 @@ function hapticSelect()  { try { if (_tgHaptic) _tgHaptic.selectionChanged(); } 
     var arrow = _ptrEl.querySelector('.ptr-arrow');
 
     document.addEventListener('touchstart', function(e) {
-      if (_ptrLoading) return;
+      if (_ptrLoading || document.getElementById('spiska-preview-overlay')) return; // chek ochiq: orqadagi sahifa tortilmaydi
       // Faqat sahifa yuqorida bo'lganda ishlaydi
       var scrollEl = document.scrollingElement || document.documentElement;
       if (scrollEl.scrollTop > 4) return;
