@@ -363,32 +363,6 @@ var LANGS = {
     stats_unpaid: "to'lanmagan",
     settings_listadmin_btn: "Ko'rish",
     settings_listadmin_sub: "Barcha adminlar ro'yxati",
-    // OMBOR (Warehouse)
-    wh_back: 'Orqaga', wh_in_tooltip: 'Kirim', wh_out_tooltip: 'Chiqim',
-    wh_stat_total_label: 'JAMI MAHSULOT', wh_stat_total_sub: 'omborda',
-    wh_stat_stock_label: 'JAMI QOLDIQ', wh_stat_stock_sub: 'dona',
-    wh_stat_low_label: 'KAM QOLGAN', wh_stat_low_sub: 'mahsulot',
-    wh_stat_zero_label: 'TUGAGAN', wh_stat_zero_sub: 'mahsulot',
-    wh_search_ph: 'Mahsulot qidirish (nom yoki kod)...',
-    wh_filter_all: 'Barchasi', wh_filter_low: '⚠️ Kam',
-    wh_filter_zero: 'Tugagan', wh_filter_instock: 'Mavjud',
-    wh_recent_moves: "SO'NGGI HARAKATLAR",
-    wh_empty_title: 'Mahsulot topilmadi', wh_empty_sub: "Qidiruv yoki filtrni o'zgartiring",
-    wh_status_out: 'Tugagan', wh_status_low: 'Kam', wh_status_ok: 'Mavjud',
-    wh_unit_default: 'dona', wh_no_history: "Harakatlar yo'q",
-    wh_hist_in: 'Kirim', wh_hist_spiska: 'Spiska', wh_hist_adjust: 'Tuzatish', wh_hist_out: 'Chiqim',
-    wh_not_found: 'Topilmadi', wh_store_prefix: 'Ombor:', wh_in_store_prefix: 'Omborda:',
-    wh_select_product_err: 'Mahsulot tanlang!', wh_enter_qty_err: 'Miqdorni kiriting!',
-    wh_not_enough_title: 'Omborda yetarli emas!',
-    wh_not_enough_msg: "Omborda {0} dona bor, siz {1} dona chiqim qilmoqchisiz. Davom etilsinmi?",
-    wh_continue_btn: 'Ha, davom et', wh_error_generic: 'Xatolik',
-    wh_in_toast: 'Kirim', wh_out_toast: 'Chiqim',
-    wh_in_sheet_title: '📦 Omborga kirim', wh_out_sheet_title: '📤 Ombordan chiqim',
-    wh_product_label: 'MAHSULOT *', wh_search_name_code_ph: 'Nom yoki kod...',
-    wh_qty_label: 'MIQDOR *', wh_note_label: 'IZOH',
-    wh_in_note_ph: 'Masalan: yetkazib beruvchidan keldi...',
-    wh_out_note_ph: 'Masalan: ishchiga berildi...',
-    wh_in_save_btn: 'Kirim saqlash', wh_out_save_btn: 'Chiqim saqlash',
     item_added_suffix: "qo'shildi",
     product_code_duplicate_err: '⚠️ "{0}" kodi allaqachon "{1}" mahsulotida mavjud!',
     search_not_found_title: 'Topilmadi',
@@ -847,32 +821,6 @@ var LANGS = {
     stats_unpaid: 'не оплачено',
     settings_listadmin_btn: 'Открыть',
     settings_listadmin_sub: 'Список всех администраторов',
-    // СКЛАД (Warehouse)
-    wh_back: 'Назад', wh_in_tooltip: 'Приход', wh_out_tooltip: 'Расход',
-    wh_stat_total_label: 'ВСЕГО ТОВАРОВ', wh_stat_total_sub: 'на складе',
-    wh_stat_stock_label: 'ОБЩИЙ ОСТАТОК', wh_stat_stock_sub: 'шт.',
-    wh_stat_low_label: 'МАЛО ОСТАЛОСЬ', wh_stat_low_sub: 'товаров',
-    wh_stat_zero_label: 'ЗАКОНЧИЛСЯ', wh_stat_zero_sub: 'товаров',
-    wh_search_ph: 'Поиск товара (название или код)...',
-    wh_filter_all: 'Все', wh_filter_low: '⚠️ Мало',
-    wh_filter_zero: 'Закончился', wh_filter_instock: 'В наличии',
-    wh_recent_moves: 'ПОСЛЕДНИЕ ДВИЖЕНИЯ',
-    wh_empty_title: 'Товар не найден', wh_empty_sub: 'Измените поиск или фильтр',
-    wh_status_out: 'Закончился', wh_status_low: 'Мало', wh_status_ok: 'В наличии',
-    wh_unit_default: 'шт.', wh_no_history: 'Движений нет',
-    wh_hist_in: 'Приход', wh_hist_spiska: 'Список', wh_hist_adjust: 'Корректировка', wh_hist_out: 'Расход',
-    wh_not_found: 'Не найдено', wh_store_prefix: 'Склад:', wh_in_store_prefix: 'На складе:',
-    wh_select_product_err: 'Выберите товар!', wh_enter_qty_err: 'Введите количество!',
-    wh_not_enough_title: 'Недостаточно на складе!',
-    wh_not_enough_msg: 'На складе {0} шт., вы хотите списать {1} шт. Продолжить?',
-    wh_continue_btn: 'Да, продолжить', wh_error_generic: 'Ошибка',
-    wh_in_toast: 'Приход', wh_out_toast: 'Расход',
-    wh_in_sheet_title: '📦 Приход на склад', wh_out_sheet_title: '📤 Расход со склада',
-    wh_product_label: 'ТОВАР *', wh_search_name_code_ph: 'Название или код...',
-    wh_qty_label: 'КОЛИЧЕСТВО *', wh_note_label: 'ПРИМЕЧАНИЕ',
-    wh_in_note_ph: 'Например: получено от поставщика...',
-    wh_out_note_ph: 'Например: выдано работнику...',
-    wh_in_save_btn: 'Сохранить приход', wh_out_save_btn: 'Сохранить расход',
     item_added_suffix: 'добавлено',
     product_code_duplicate_err: '⚠️ Код "{0}" уже используется товаром "{1}"!',
     search_not_found_title: 'Не найдено',
@@ -1375,43 +1323,6 @@ function applyLang() {
   if (odPayNote) odPayNote.placeholder = d.debt_pay_note_ph;
   var odPayRate = document.getElementById('od-pay-rate');
   if (odPayRate) odPayRate.placeholder = d.debt_rate_ph;
-
-  // ===== OMBOR (Warehouse) =====
-  sid('wh-back-label', d.wh_back);
-  var whInBtn = document.getElementById('wh-in-tooltip-btn'); if (whInBtn) whInBtn.title = d.wh_in_tooltip;
-  var whOutBtn = document.getElementById('wh-out-tooltip-btn'); if (whOutBtn) whOutBtn.title = d.wh_out_tooltip;
-  sid('wh-stat-total-label', d.wh_stat_total_label);
-  sid('wh-stat-total-sub',   d.wh_stat_total_sub);
-  sid('wh-stat-stock-label', d.wh_stat_stock_label);
-  sid('wh-stat-stock-sub',   d.wh_stat_stock_sub);
-  sid('wh-stat-low-label',   d.wh_stat_low_label);
-  sid('wh-stat-low-sub',     d.wh_stat_low_sub);
-  sid('wh-stat-zero-label',  d.wh_stat_zero_label);
-  sid('wh-stat-zero-sub',    d.wh_stat_zero_sub);
-  var whSearch = document.getElementById('wh-search'); if (whSearch) whSearch.placeholder = d.wh_search_ph;
-  sid('wh-ft-all',     d.wh_filter_all);
-  sid('wh-ft-low',     d.wh_filter_low);
-  sid('wh-ft-zero',    d.wh_filter_zero);
-  sid('wh-ft-instock', d.wh_filter_instock);
-  sid('wh-recent-label', d.wh_recent_moves);
-  sid('wh-in-sheet-title',  d.wh_in_sheet_title);
-  sid('wh-out-sheet-title', d.wh_out_sheet_title);
-  sid('wh-in-product-label',  d.wh_product_label);
-  sid('wh-out-product-label', d.wh_product_label);
-  var whInSearch = document.getElementById('wh-in-search');   if (whInSearch)  whInSearch.placeholder  = d.wh_search_name_code_ph;
-  var whOutSearch = document.getElementById('wh-out-search'); if (whOutSearch) whOutSearch.placeholder = d.wh_search_name_code_ph;
-  sid('wh-in-qty-label',  d.wh_qty_label);
-  sid('wh-out-qty-label', d.wh_qty_label);
-  sid('wh-in-note-label',  d.wh_note_label);
-  sid('wh-out-note-label', d.wh_note_label);
-  var whInNote = document.getElementById('wh-in-note');   if (whInNote)  whInNote.placeholder  = d.wh_in_note_ph;
-  var whOutNote = document.getElementById('wh-out-note'); if (whOutNote) whOutNote.placeholder = d.wh_out_note_ph;
-  sid('wh-in-save-label',  d.wh_in_save_btn);
-  sid('wh-out-save-label', d.wh_out_save_btn);
-  // Ombor sahifasi hozir ochiq bo'lsa, ro'yxat/tarixni yangi tilda qayta chizamiz
-  if (typeof whAllProducts !== 'undefined' && whAllProducts.length && document.getElementById('page-warehouse') && document.getElementById('page-warehouse').classList.contains('active')) {
-    if (typeof applyWhFilter === 'function') applyWhFilter();
-  }
 
   // theme label — dark/light
   var tl = document.getElementById('theme-label');

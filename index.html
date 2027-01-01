@@ -20,8 +20,8 @@ function yuklanmadi() {
 <link rel="preconnect" href="https://khxdzqrxrbrzvqntyjzw.supabase.co" crossorigin>
 <link media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <script defer src="vendor/supabase-2.121.0.js" onerror="yuklanmadi()"></script>
-<link rel="stylesheet" href="css/style.css?v=20270101-4">
-<link rel="stylesheet" href="css/tanlash.css?v=20270101-4">
+<link rel="stylesheet" href="css/style.css?v=20270101-5">
+<link rel="stylesheet" href="css/tanlash.css?v=20270101-5">
 <script>
 // Oldin kirgan odamga kirish oynasi bir zum ham ko'rinmaydi
 if (localStorage.getItem('nina_admin') && localStorage.getItem('nina_session')) document.documentElement.classList.add('kirgan');
@@ -595,25 +595,6 @@ if (localStorage.getItem('nina_admin') && localStorage.getItem('nina_session')) 
             </div>
           </div>
 
-          <!-- 1.5. OMBOR (yashirilgan) -->
-          <div class="settings-section" style="display:none">
-            <div class="settings-section-title">OMBOR</div>
-            <div class="card">
-              <div class="settings-item" onclick="navigate('warehouse')" style="cursor:pointer;border:none">
-                <div class="settings-item-left">
-                  <div class="settings-item-icon" style="background:#ECFDF5;color:#059669">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
-                  </div>
-                  <div>
-                    <div class="settings-item-label">Mahsulot ombori</div>
-                    <div class="settings-item-sublabel">Kirim, chiqim, qoldiq boshqaruvi</div>
-                  </div>
-                </div>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--text-muted)"><path d="m9 18 6-6-6-6"/></svg>
-              </div>
-            </div>
-          </div>
-
           <!-- 2. MOLIYA — Xarajatlar + Qarzlar bir joyda -->
           <div class="settings-section">
             <div class="settings-section-title" id="s-sec-finance">MOLIYA</div>
@@ -1044,88 +1025,6 @@ if (localStorage.getItem('nina_admin') && localStorage.getItem('nina_session')) 
 
           <!-- Ro'yxat -->
           <div id="audit-list" style="display:flex;flex-direction:column;gap:8px"></div>
-        </div>
-      </div>
-
-      <!-- OMBOR SAHIFASI -->
-      <div id="page-warehouse" class="page">
-        <div class="page-content">
-          <div class="section-header">
-            <button class="back-btn" onclick="navigate('settings')" style="margin:0">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
-              <span id="wh-back-label">Orqaga</span>
-            </button>
-            <div style="display:flex;gap:6px">
-              <button class="btn-icon" onclick="openWarehouseInSheet()" title="Kirim" id="wh-in-tooltip-btn">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--success)" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-              </button>
-              <button class="btn-icon" onclick="openWarehouseOutSheet()" title="Chiqim" id="wh-out-tooltip-btn">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--danger)" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/></svg>
-              </button>
-            </div>
-          </div>
-
-          <!-- Stat kartalar -->
-          <div class="stats-grid" style="margin-bottom:14px">
-            <div class="stat-card">
-              <div class="stat-card-icon blue">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/></svg>
-              </div>
-              <div class="stat-label" id="wh-stat-total-label">JAMI MAHSULOT</div>
-              <div class="stat-value" id="wh-stat-total" style="font-size:1.4rem">—</div>
-              <div class="stat-trend" id="wh-stat-total-sub">omborda</div>
-            </div>
-            <div class="stat-card">
-              <div class="stat-card-icon green">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-              </div>
-              <div class="stat-label" id="wh-stat-stock-label">JAMI QOLDIQ</div>
-              <div class="stat-value" id="wh-stat-stock" style="font-size:1.4rem">—</div>
-              <div class="stat-trend" id="wh-stat-stock-sub">dona</div>
-            </div>
-            <div class="stat-card">
-              <div class="stat-card-icon" style="background:var(--danger-light);color:var(--danger)">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-              </div>
-              <div class="stat-label" id="wh-stat-low-label">KAM QOLGAN</div>
-              <div class="stat-value" id="wh-stat-low" style="font-size:1.4rem;color:var(--danger)">—</div>
-              <div class="stat-trend" id="wh-stat-low-sub">mahsulot</div>
-            </div>
-            <div class="stat-card">
-              <div class="stat-card-icon amber">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
-              </div>
-              <div class="stat-label" id="wh-stat-zero-label">TUGAGAN</div>
-              <div class="stat-value" id="wh-stat-zero" style="font-size:1.4rem;color:var(--warning)">—</div>
-              <div class="stat-trend" id="wh-stat-zero-sub">mahsulot</div>
-            </div>
-          </div>
-
-          <!-- Qidiruv -->
-          <div class="search-wrap">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <input class="search-input" id="wh-search" placeholder="Mahsulot qidirish (nom yoki kod)..." oninput="searchWarehouse(this.value)">
-          </div>
-
-          <!-- Filter -->
-          <div class="filter-tabs" style="margin-bottom:14px">
-            <button class="filter-tab active" onclick="filterWarehouse(this,'all')" id="wh-ft-all">Barchasi</button>
-            <button class="filter-tab" onclick="filterWarehouse(this,'low')" style="color:var(--danger)" id="wh-ft-low">⚠️ Kam</button>
-            <button class="filter-tab" onclick="filterWarehouse(this,'zero')" id="wh-ft-zero">Tugagan</button>
-            <button class="filter-tab" onclick="filterWarehouse(this,'instock')" id="wh-ft-instock">Mavjud</button>
-          </div>
-
-          <!-- Kategoriya pills -->
-          <div id="wh-cat-pills" class="cat-pills-wrap" style="margin-bottom:10px"></div>
-
-          <!-- Mahsulotlar ro'yxati -->
-          <div id="warehouse-list" class="list-container"></div>
-
-          <!-- So'nggi harakatlar -->
-          <div style="margin-top:20px">
-            <div class="section-label" id="wh-recent-label">SO'NGGI HARAKATLAR</div>
-            <div id="wh-history" class="list-container"></div>
-          </div>
         </div>
       </div>
 
@@ -1731,97 +1630,29 @@ if (localStorage.getItem('nina_admin') && localStorage.getItem('nina_session')) 
   </div>
 </div>
 
-<!-- WAREHOUSE KIRIM SHEET -->
-<div class="sheet-overlay" id="wh-in-sheet">
-  <div class="sheet">
-    <div class="sheet-handle"></div>
-    <h3 class="sheet-title" style="color:var(--success)" id="wh-in-sheet-title">📦 Omborga kirim</h3>
-    <div class="form-group">
-      <label class="form-label" id="wh-in-product-label">MAHSULOT *</label>
-      <div class="search-wrap" style="margin-bottom:6px">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <input class="search-input" id="wh-in-search" placeholder="Nom yoki kod..." oninput="filterWhProducts('in',this.value)">
-      </div>
-      <div class="product-select-list" id="wh-in-product-list" style="max-height:160px"></div>
-      <input type="hidden" id="wh-in-product-id">
-      <div id="wh-in-selected" class="selected-product-preview hidden">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-        <span id="wh-in-selected-text"></span>
-      </div>
-    </div>
-    <div class="form-group">
-      <label class="form-label" id="wh-in-qty-label">MIQDOR *</label>
-      <input type="number" class="form-input" id="wh-in-qty" value="1" min="0.01" step="0.01">
-    </div>
-    <div class="form-group">
-      <label class="form-label" id="wh-in-note-label">IZOH</label>
-      <input type="text" class="form-input" id="wh-in-note" placeholder="Masalan: yetkazib beruvchidan keldi...">
-    </div>
-    <button class="btn btn-success btn-full" id="wh-in-save-btn" onclick="saveWarehouseMove('in')" style="height:48px">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-      <span id="wh-in-save-label">Kirim saqlash</span>
-    </button>
-  </div>
-</div>
-
-<!-- WAREHOUSE CHIQIM SHEET -->
-<div class="sheet-overlay" id="wh-out-sheet">
-  <div class="sheet">
-    <div class="sheet-handle"></div>
-    <h3 class="sheet-title" style="color:var(--danger)" id="wh-out-sheet-title">📤 Ombordan chiqim</h3>
-    <div class="form-group">
-      <label class="form-label" id="wh-out-product-label">MAHSULOT *</label>
-      <div class="search-wrap" style="margin-bottom:6px">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <input class="search-input" id="wh-out-search" placeholder="Nom yoki kod..." oninput="filterWhProducts('out',this.value)">
-      </div>
-      <div class="product-select-list" id="wh-out-product-list" style="max-height:160px"></div>
-      <input type="hidden" id="wh-out-product-id">
-      <div id="wh-out-selected" class="selected-product-preview hidden">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-        <span id="wh-out-selected-text"></span>
-      </div>
-    </div>
-    <div class="form-group">
-      <label class="form-label" id="wh-out-qty-label">MIQDOR *</label>
-      <input type="number" class="form-input" id="wh-out-qty" value="1" min="0.01" step="0.01">
-      <div class="form-hint" id="wh-out-stock-hint" style="color:var(--accent)"></div>
-    </div>
-    <div class="form-group">
-      <label class="form-label" id="wh-out-note-label">IZOH</label>
-      <input type="text" class="form-input" id="wh-out-note" placeholder="Masalan: ishchiga berildi...">
-    </div>
-    <button class="btn btn-danger btn-full" id="wh-out-save-btn" onclick="saveWarehouseMove('out')" style="height:48px">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/></svg>
-      <span id="wh-out-save-label">Chiqim saqlash</span>
-    </button>
-  </div>
-</div>
-
 <!-- ============== SCRIPTS ============== -->
-<script defer src="js/01-ulanish.js?v=20270101-4" onerror="yuklanmadi()"></script>
-<script defer src="js/02-yordamchi.js?v=20270101-4" onerror="yuklanmadi()"></script>
-<script defer src="js/03-kirish.js?v=20270101-4" onerror="yuklanmadi()"></script>
-<script defer src="js/04-navigatsiya.js?v=20270101-4" onerror="yuklanmadi()"></script>
-<script defer src="js/05-telegram-audit.js?v=20270101-4" onerror="yuklanmadi()"></script>
-<script defer src="js/06-spiska.js?v=20270101-4" onerror="yuklanmadi()"></script>
-<script defer src="js/07-mijozlar.js?v=20270101-4" onerror="yuklanmadi()"></script>
-<script defer src="js/08-adminlar.js?v=20270101-4" onerror="yuklanmadi()"></script>
-<script defer src="js/09-mijoz-sahifasi.js?v=20270101-4" onerror="yuklanmadi()"></script>
-<script defer src="js/10-statistika.js?v=20270101-4" onerror="yuklanmadi()"></script>
-<script defer src="js/11-mahsulotlar.js?v=20270101-4" onerror="yuklanmadi()"></script>
-<script defer src="js/12-sozlamalar.js?v=20270101-4" onerror="yuklanmadi()"></script>
-<script defer src="js/13-tarjimalar.js?v=20270101-4" onerror="yuklanmadi()"></script>
-<script defer src="js/14-yoriqnoma.js?v=20270101-4" onerror="yuklanmadi()"></script>
-<script defer src="js/15-ishga-tushirish.js?v=20270101-4" onerror="yuklanmadi()"></script>
-<script defer src="js/16-xarajatlar.js?v=20270101-4" onerror="yuklanmadi()"></script>
-<script defer src="js/17-audit-sahifasi.js?v=20270101-4" onerror="yuklanmadi()"></script>
-<script defer src="js/18-tolov-cheki.js?v=20270101-4" onerror="yuklanmadi()"></script>
-<script defer src="js/19-oyna-effektlar.js?v=20270101-4" onerror="yuklanmadi()"></script>
-<script defer src="js/20-ombor.js?v=20270101-4" onerror="yuklanmadi()"></script>
-<script defer src="js/21-boglanishlar.js?v=20270101-4" onerror="yuklanmadi()"></script>
-<script defer src="js/22-zaxira.js?v=20270101-4" onerror="yuklanmadi()"></script>
-<script defer src="js/23-tanlash.js?v=20270101-4" onerror="yuklanmadi()"></script>
+<script defer src="js/01-ulanish.js?v=20270101-5" onerror="yuklanmadi()"></script>
+<script defer src="js/02-yordamchi.js?v=20270101-5" onerror="yuklanmadi()"></script>
+<script defer src="js/03-kirish.js?v=20270101-5" onerror="yuklanmadi()"></script>
+<script defer src="js/04-navigatsiya.js?v=20270101-5" onerror="yuklanmadi()"></script>
+<script defer src="js/05-telegram-audit.js?v=20270101-5" onerror="yuklanmadi()"></script>
+<script defer src="js/06-spiska.js?v=20270101-5" onerror="yuklanmadi()"></script>
+<script defer src="js/07-mijozlar.js?v=20270101-5" onerror="yuklanmadi()"></script>
+<script defer src="js/08-adminlar.js?v=20270101-5" onerror="yuklanmadi()"></script>
+<script defer src="js/09-mijoz-sahifasi.js?v=20270101-5" onerror="yuklanmadi()"></script>
+<script defer src="js/10-statistika.js?v=20270101-5" onerror="yuklanmadi()"></script>
+<script defer src="js/11-mahsulotlar.js?v=20270101-5" onerror="yuklanmadi()"></script>
+<script defer src="js/12-sozlamalar.js?v=20270101-5" onerror="yuklanmadi()"></script>
+<script defer src="js/13-tarjimalar.js?v=20270101-5" onerror="yuklanmadi()"></script>
+<script defer src="js/14-yoriqnoma.js?v=20270101-5" onerror="yuklanmadi()"></script>
+<script defer src="js/15-ishga-tushirish.js?v=20270101-5" onerror="yuklanmadi()"></script>
+<script defer src="js/16-xarajatlar.js?v=20270101-5" onerror="yuklanmadi()"></script>
+<script defer src="js/17-audit-sahifasi.js?v=20270101-5" onerror="yuklanmadi()"></script>
+<script defer src="js/18-tolov-cheki.js?v=20270101-5" onerror="yuklanmadi()"></script>
+<script defer src="js/19-oyna-effektlar.js?v=20270101-5" onerror="yuklanmadi()"></script>
+<script defer src="js/21-boglanishlar.js?v=20270101-5" onerror="yuklanmadi()"></script>
+<script defer src="js/22-zaxira.js?v=20270101-5" onerror="yuklanmadi()"></script>
+<script defer src="js/23-tanlash.js?v=20270101-5" onerror="yuklanmadi()"></script>
 
 <!-- ============ CUSTOM CONFIRM MODAL ============ -->
 <div id="custom-confirm-overlay">

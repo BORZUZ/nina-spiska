@@ -1,6 +1,6 @@
 # Nina Spiska
 
-Mijozlar, spiskalar, qarz va to'lovlar, xarajat, ombor va statistika uchun Telegram ilovasi.
+Mijozlar, spiskalar, qarz va to'lovlar, xarajat va statistika uchun Telegram ilovasi.
 
 | Papka / fayl | Vazifasi |
 |---|---|

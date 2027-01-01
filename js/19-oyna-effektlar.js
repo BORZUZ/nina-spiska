@@ -65,7 +65,6 @@ function hapticSelect()  { try { if (_tgHaptic) _tgHaptic.selectionChanged(); } 
     else if (id === 'page-stats') statsLoadCurrent();
     else if (id === 'page-expenses') loadExpenses();
     else if (id === 'page-our-debts') loadOurDebts();
-    else if (id === 'page-warehouse') loadWarehouse();
   }
 
   function _ptrInit() {
