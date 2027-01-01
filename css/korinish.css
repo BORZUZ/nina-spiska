@@ -185,3 +185,6 @@ button,input,select,textarea{font-family:inherit}
 .chk:focus{outline:0}
 /* To'lov turi */
 .usl{display:flex;gap:10px}.usl .tzt{min-height:50px}
+/* Yil va choraklar */
+.tnl select{flex:none;max-width:62%;min-height:44px;border:0;border-radius:14px;padding:0 12px;background:#e8f1ff;color:#0058b8;font-weight:700;font-size:1rem}
+#page-choraklar .q b,#page-choraklar .q small{white-space:normal}#page-choraklar .q>em small.qz{color:#c4261c}#page-choraklar .q>em small.hq{color:#14713a}

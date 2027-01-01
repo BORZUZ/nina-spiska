@@ -20,9 +20,9 @@ function yuklanmadi() {
 <link rel="preconnect" href="https://khxdzqrxrbrzvqntyjzw.supabase.co" crossorigin>
 <link media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <script defer src="vendor/supabase-2.121.0.js" onerror="yuklanmadi()"></script>
-<link rel="stylesheet" href="css/style.css?v=20270101-13">
-<link rel="stylesheet" href="css/tanlash.css?v=20270101-13">
-<link rel="stylesheet" href="css/korinish.css?v=20270101-13">
+<link rel="stylesheet" href="css/style.css?v=20270101-14">
+<link rel="stylesheet" href="css/tanlash.css?v=20270101-14">
+<link rel="stylesheet" href="css/korinish.css?v=20270101-14">
 <script>
 // Oldin kirgan odamga kirish oynasi bir zum ham ko'rinmaydi
 if (localStorage.getItem('nina_admin') && localStorage.getItem('nina_session')) document.documentElement.classList.add('kirgan');
@@ -285,6 +285,9 @@ if (localStorage.getItem('nina_admin') && localStorage.getItem('nina_session')) 
 
       <!-- AUDIT SAHIFASI — faqat asosiy admin uchun -->
       <div id="page-audit" class="page"><div class="bl" id="bl-audit"></div></div>
+
+      <!-- YIL VA CHORAKLAR -->
+      <div id="page-choraklar" class="page"><div class="bl" id="bl-choraklar"></div></div>
 
       <!-- BOTTOM NAV (mobile) -->
       <nav class="pn" id="bottom-nav"></nav>
@@ -700,28 +703,29 @@ if (localStorage.getItem('nina_admin') && localStorage.getItem('nina_session')) 
 </div>
 
 <!-- ============== SCRIPTS ============== -->
-<script defer src="js/01-ulanish.js?v=20270101-13" onerror="yuklanmadi()"></script>
-<script defer src="js/02-yordamchi.js?v=20270101-13" onerror="yuklanmadi()"></script>
-<script defer src="js/03-kirish.js?v=20270101-13" onerror="yuklanmadi()"></script>
-<script defer src="js/04-navigatsiya.js?v=20270101-13" onerror="yuklanmadi()"></script>
-<script defer src="js/05-telegram-audit.js?v=20270101-13" onerror="yuklanmadi()"></script>
-<script defer src="js/06-spiska.js?v=20270101-13" onerror="yuklanmadi()"></script>
-<script defer src="js/07-mijozlar.js?v=20270101-13" onerror="yuklanmadi()"></script>
-<script defer src="js/08-adminlar.js?v=20270101-13" onerror="yuklanmadi()"></script>
-<script defer src="js/09-mijoz-sahifasi.js?v=20270101-13" onerror="yuklanmadi()"></script>
-<script defer src="js/10-statistika.js?v=20270101-13" onerror="yuklanmadi()"></script>
-<script defer src="js/11-mahsulotlar.js?v=20270101-13" onerror="yuklanmadi()"></script>
-<script defer src="js/12-sozlamalar.js?v=20270101-13" onerror="yuklanmadi()"></script>
-<script defer src="js/13-tarjimalar.js?v=20270101-13" onerror="yuklanmadi()"></script>
-<script defer src="js/14-yoriqnoma.js?v=20270101-13" onerror="yuklanmadi()"></script>
-<script defer src="js/15-ishga-tushirish.js?v=20270101-13" onerror="yuklanmadi()"></script>
-<script defer src="js/16-xarajatlar.js?v=20270101-13" onerror="yuklanmadi()"></script>
-<script defer src="js/17-audit-sahifasi.js?v=20270101-13" onerror="yuklanmadi()"></script>
-<script defer src="js/18-tolov-cheki.js?v=20270101-13" onerror="yuklanmadi()"></script>
-<script defer src="js/19-oyna-effektlar.js?v=20270101-13" onerror="yuklanmadi()"></script>
-<script defer src="js/22-zaxira.js?v=20270101-13" onerror="yuklanmadi()"></script>
-<script defer src="js/23-tanlash.js?v=20270101-13" onerror="yuklanmadi()"></script>
-<script defer src="js/24-chek.js?v=20270101-13" onerror="yuklanmadi()"></script>
+<script defer src="js/01-ulanish.js?v=20270101-14" onerror="yuklanmadi()"></script>
+<script defer src="js/02-yordamchi.js?v=20270101-14" onerror="yuklanmadi()"></script>
+<script defer src="js/03-kirish.js?v=20270101-14" onerror="yuklanmadi()"></script>
+<script defer src="js/04-navigatsiya.js?v=20270101-14" onerror="yuklanmadi()"></script>
+<script defer src="js/05-telegram-audit.js?v=20270101-14" onerror="yuklanmadi()"></script>
+<script defer src="js/06-spiska.js?v=20270101-14" onerror="yuklanmadi()"></script>
+<script defer src="js/07-mijozlar.js?v=20270101-14" onerror="yuklanmadi()"></script>
+<script defer src="js/08-adminlar.js?v=20270101-14" onerror="yuklanmadi()"></script>
+<script defer src="js/09-mijoz-sahifasi.js?v=20270101-14" onerror="yuklanmadi()"></script>
+<script defer src="js/10-statistika.js?v=20270101-14" onerror="yuklanmadi()"></script>
+<script defer src="js/11-mahsulotlar.js?v=20270101-14" onerror="yuklanmadi()"></script>
+<script defer src="js/12-sozlamalar.js?v=20270101-14" onerror="yuklanmadi()"></script>
+<script defer src="js/13-tarjimalar.js?v=20270101-14" onerror="yuklanmadi()"></script>
+<script defer src="js/14-yoriqnoma.js?v=20270101-14" onerror="yuklanmadi()"></script>
+<script defer src="js/15-ishga-tushirish.js?v=20270101-14" onerror="yuklanmadi()"></script>
+<script defer src="js/16-xarajatlar.js?v=20270101-14" onerror="yuklanmadi()"></script>
+<script defer src="js/17-audit-sahifasi.js?v=20270101-14" onerror="yuklanmadi()"></script>
+<script defer src="js/18-tolov-cheki.js?v=20270101-14" onerror="yuklanmadi()"></script>
+<script defer src="js/19-oyna-effektlar.js?v=20270101-14" onerror="yuklanmadi()"></script>
+<script defer src="js/22-zaxira.js?v=20270101-14" onerror="yuklanmadi()"></script>
+<script defer src="js/23-tanlash.js?v=20270101-14" onerror="yuklanmadi()"></script>
+<script defer src="js/24-chek.js?v=20270101-14" onerror="yuklanmadi()"></script>
+<script defer src="js/25-choraklar.js?v=20270101-14" onerror="yuklanmadi()"></script>
 
 <!-- ============ CUSTOM CONFIRM MODAL ============ -->
 <div id="custom-confirm-overlay">

@@ -5,7 +5,7 @@ function isMainAdmin() {
 (function() {
   var K = Korinish, h = htmlEscape, el = document.getElementById('bl-audit');
   var U = { l: null, f: 'all', son: 40 };
-  var muhim = function(a) { return a.action === 'delete' || a.action === 'price_change' || a.module === 'debt' && a.action !== 'payment' || a.module === 'admin'; };
+  var muhim = function(a) { return a.action === 'delete' || a.action === 'price_change' || a.module === 'debt' && a.action !== 'payment' || a.module === 'admin' || a.module === 'davr'; };
   // Nima bo'lgani: [belgi, rang, o'zbekcha, ruscha]
   var NIMA = {
     'spiska.update': ['ok', 'tl', 'Spiska yopildi', 'Список закрыт'], 'spiska.delete': ['xa', 'qzb', "Spiska o'chirildi", 'Список удалён'],
@@ -15,11 +15,12 @@ function isMainAdmin() {
     'admin.create': ['ki', 'sar', "Admin qo'shildi", 'Админ добавлен'], 'admin.update': ['ki', 'sar', 'Admin yoqildi', 'Админ включён'], 'admin.delete': ['ki', 'qzb', "Admin to'xtatildi", 'Админ отключён'],
     'our_debt.create': ['hi', 'sar', "Bizning qarz qo'shildi", 'Наш долг добавлен'], 'our_debt.debt': ['hi', 'sar', "Bizning qarz ko'paydi", 'Наш долг вырос'], 'our_debt.payment': ['to', 'tl', "Bizning qarz to'landi", 'Наш долг оплачен'], 'our_debt.delete': ['xa', 'qzb', "Bizning qarz o'chirildi", 'Наш долг удалён'],
     'expense.create': ['ham', 'sar', 'Xarajat yozildi', 'Расход записан'], 'expense.update': ['ham', 'sar', 'Xarajat tuzatildi', 'Расход изменён'], 'expense.delete': ['xa', 'qzb', "Xarajat o'chirildi", 'Расход удалён'],
+    'davr.yop': ['qu', 'tl', 'Chorak yopildi', 'Квартал закрыт'], 'davr.och': ['qu', 'qzb', 'Chorak 1 soatga ochildi', 'Квартал открыт на 1 час'],
     'warehouse.create': ['ma', '', "Ombor o'zgardi", 'Изменение склада'],
     'ai_agent.expense_added': ['to', 'sar', "Botdan xarajat qo'shildi", 'Расход добавлен через бот'], 'ai_agent.payment_recorded': ['to', 'tl', "Botdan to'lov yozildi", 'Оплата записана через бот'],
     'ai_agent.spiska_created': ['bo', '', 'Botdan spiska ochildi', 'Список открыт через бот'], 'ai_agent.spiska_items_added': ['bo', '', "Botdan spiskaga qo'shildi", 'Товары добавлены через бот'], 'ai_agent.spiska_closed': ['ok', 'tl', 'Botdan spiska yopildi', 'Список закрыт через бот']
   };
-  var TUR = { spiska: ['Spiska', 'Списки'], debt: ['Qarz', 'Долги'], product: ['Mahsulot', 'Товары'], customer: ['Mijoz', 'Клиенты'], admin: ['Admin', 'Админы'], expense: ['Xarajat', 'Расходы'], our_debt: ['Bizning qarz', 'Наши долги'], ai_agent: ['Bot', 'Бот'] };
+  var TUR = { spiska: ['Spiska', 'Списки'], debt: ['Qarz', 'Долги'], product: ['Mahsulot', 'Товары'], customer: ['Mijoz', 'Клиенты'], admin: ['Admin', 'Админы'], expense: ['Xarajat', 'Расходы'], our_debt: ['Bizning qarz', 'Наши долги'], davr: ['Chorak', 'Кварталы'], ai_agent: ['Bot', 'Бот'] };
 
   // Yozuvdagi qiymat matn, son yoki botdan kelgan to'plam bo'lishi mumkin
   function qiymat(v) {

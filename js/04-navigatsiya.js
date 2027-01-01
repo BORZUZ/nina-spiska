@@ -16,7 +16,7 @@ function L(uz, ru) { return getLang() === 'ru' ? ru : uz; }
     st: '<path d="M6 20v-6M12 20V4M18 20V10"/>', ta: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l4 2"/>', or: '<path d="m15 5-7 7 7 7"/>', on: '<path d="m9 5 7 7-7 7"/>', tel: '<path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/>',
     mq: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/>', hi: '<path d="M4 7h16M4 12h10M4 17h7"/><path d="m16 18 2 2 4-5"/>', qa: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13 7 4 4"/>', mn: '<circle cx="12" cy="12" r="9"/><path d="M8 12h8"/>', ok: '<path d="m5 12 5 5 9-10"/>',
     ra: '<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/>', nu: '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/>', bo: '<path d="m21 4-18 7 6 3 2 6 3-4 5 4z"/>', za: '<path d="M12 3v12M7 10l5 5 5-5M4 20h16"/>',
-    ham: '<path d="M3 7a2 2 0 0 1 2-2h13v4M3 7v10a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2z"/><path d="M16 14h.01"/>', tu: '<path d="M3 6h7v7H3zM14 6h7v7h-7zM3 17h7M14 17h7"/>', ki: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>', xa: '<path d="M12 3 2 20h20zM12 10v4M12 17h.01"/>'
+    qu: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>', ham: '<path d="M3 7a2 2 0 0 1 2-2h13v4M3 7v10a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2z"/><path d="M16 14h.01"/>', tu: '<path d="M3 6h7v7H3zM14 6h7v7h-7zM3 17h7M14 17h7"/>', ki: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>', xa: '<path d="M12 3 2 20h20zM12 10v4M12 17h.01"/>'
   };
   var ic = function (k) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + I[k] + '</svg>'; };
 
@@ -61,9 +61,9 @@ function L(uz, ru) { return getLang() === 'ru' ? ru : uz; }
 
   // ---------- Yurish: har bir ochilgan sahifa esda turadi, "orqaga" o'sha joyga qaytaradi ----------
   var TAB = ['dashboard', 'spiska', 'customers', 'products'], EGA = { 'customer-detail': 'customers', 'product-detail': 'products', 'spiska-detail': 'spiska' };
-  var YANGI = TAB.concat(Object.keys(EGA), ['stats', 'settings', 'audit', 'expenses']); // tepasida eski sarlavha turmaydigan sahifalar
+  var YANGI = TAB.concat(Object.keys(EGA), ['stats', 'settings', 'audit', 'expenses', 'choraklar']); // tepasida eski sarlavha turmaydigan sahifalar
   var yol = [], hoz = { p: '' }, orqada = false;
-  function nomi(p) { return { dashboard: L('Bosh sahifa', 'Главная'), spiska: L('Spiskalar', 'Списки'), customers: L('Mijozlar', 'Клиенты'), products: L('Mahsulotlar', 'Товары'), stats: L('Statistika', 'Статистика'), settings: L('Sozlamalar', 'Настройки'), audit: L('Amallar', 'Действия'), expenses: L('Xarajatlar', 'Расходы'), 'our-debts': L('Bizning qarzlar', 'Наши долги'), 'customer-detail': L('Mijoz', 'Клиент'), 'product-detail': L('Mahsulot', 'Товар'), 'spiska-detail': L('Spiska', 'Список') }[p] || L('Orqaga', 'Назад'); }
+  function nomi(p) { return { dashboard: L('Bosh sahifa', 'Главная'), spiska: L('Spiskalar', 'Списки'), customers: L('Mijozlar', 'Клиенты'), products: L('Mahsulotlar', 'Товары'), stats: L('Statistika', 'Статистика'), settings: L('Sozlamalar', 'Настройки'), audit: L('Amallar', 'Действия'), expenses: L('Xarajatlar', 'Расходы'), choraklar: L('Yil va choraklar', 'Годы и кварталы'), 'our-debts': L('Bizning qarzlar', 'Наши долги'), 'customer-detail': L('Mijoz', 'Клиент'), 'product-detail': L('Mahsulot', 'Товар'), 'spiska-detail': L('Spiska', 'Список') }[p] || L('Orqaga', 'Назад'); }
   // Sahifani ko'rsatadi va yo'lga yozadi. Bosh bo'limlar yo'lni boshidan boshlaydi
   function och(p, id) {
     currentPage = p; lastNavData = id;
@@ -103,7 +103,7 @@ function L(uz, ru) { return getLang() === 'ru' ? ru : uz; }
     else if (p === 'spiska-detail') loadSpiskaDetail(id);
     else {
       och(p, id);
-      ({ dashboard: loadDashboard, spiska: loadSpiskaList, customers: loadCustomers, products: loadProducts, stats: loadStats, settings: loadSettings, audit: loadAudit, expenses: loadExpenses, 'our-debts': loadOurDebts, 'our-debt-detail': function () { if (id) loadOurDebtDetail(id); } }[p] || function () {})();
+      ({ dashboard: loadDashboard, spiska: loadSpiskaList, customers: loadCustomers, products: loadProducts, stats: loadStats, settings: loadSettings, audit: loadAudit, expenses: loadExpenses, choraklar: loadChoraklar, 'our-debts': loadOurDebts, 'our-debt-detail': function () { if (id) loadOurDebtDetail(id); } }[p] || function () {})();
     }
   };
   // Pastga tortib yangilash va boshqa telefonda o'zgargan ma'lumot uchun
