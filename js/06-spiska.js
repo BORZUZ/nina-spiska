@@ -101,7 +101,7 @@ async function createNewSpiska(cid) {
     yop.forEach(function(s) { var k = K.oyi(s.vaqt), x = oylik[k] = oylik[k] || { n: 0, j: 0 }; x.n++; x.j += Number(s.total_amount); });
     yop.slice(0, S.son).forEach(function(s) {
       var k = K.oyi(s.vaqt);
-      if (k !== oy) { html += (oy ? '</div>' : '') + '<h2 class="oyb">' + K.oyNom(k) + '<small>' + L(oylik[k].n + ' ta', oylik[k].n + ' шт') + ', ' + K.mln(oylik[k].j) + '</small></h2><div class="gr">'; oy = k; }
+      if (k !== oy) { html += (oy ? '</div>' : '') + '<h2 class="oyb">' + K.oyNom(k) + '<small>' + L(oylik[k].n + ' ta', 'списков: ' + oylik[k].n) + ', ' + K.mln(oylik[k].j) + '</small></h2><div class="gr">'; oy = k; }
       html += '<button class="q" data-s="' + s.id + '">' + K.av(ism(s)) + '<span><b>' + h(ism(s)) + '</b><small>' + K.sana(s.vaqt) + ', ' + K.xil(s.xil) + '</small></span><em>' + som(s.total_amount) + '</em></button>';
     });
     if (oy) html += '</div>';
@@ -384,14 +384,14 @@ async function openSpiskaDebtSheet() {
         if (amountLabel) amountLabel.textContent = t('spiska_debt_amount_label_debt');
         quickEl.innerHTML =
           '<div style="width:100%;background:var(--danger-light);border:1px solid rgba(239,68,68,.2);border-radius:var(--radius-md);padding:10px 12px;margin-bottom:4px">' +
-            '<div style="font-size:.68rem;font-weight:700;color:var(--danger);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px">⚠️ MIJOZNING MAVJUD QARZI</div>' +
+            '<div style="font-size:.68rem;font-weight:700;color:var(--danger);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px">⚠️ ' + L('Mijozning qarzi', 'Долг клиента') + '</div>' +
             '<div style="display:flex;justify-content:space-between;align-items:center">' +
-              '<span style="font-size:1.1rem;font-weight:800;color:var(--danger);font-family:JetBrains Mono,monospace">' + fmt(realDebt) + " so'm</span>" +
+              '<span style="font-size:1.1rem;font-weight:800;color:var(--danger);font-family:JetBrains Mono,monospace">' + fmt(realDebt) + ' ' + t('som') + '</span>' +
               '<button class="btn btn-sm" style="background:var(--danger);color:#fff;border:none;border-radius:8px;padding:6px 12px;font-size:.78rem;font-weight:700;cursor:pointer" onclick="var _di=document.getElementById(\'spiska-debt-amount\');_di.value=' + realDebt + ';_di.dataset.rawValue=\'' + realDebt + '\'">' +
-                'Shu summani kiriting' +
+                L('Shu summani kiritish', 'Подставить сумму') +
               '</button>' +
             '</div>' +
-            '<div style="font-size:.72rem;color:var(--danger);margin-top:6px;opacity:.8">⚡ Bu qarz allaqachon tizimda bor — spiskaga qo\'shsangiz, yakunlanganda 2 marta hisoblanmaydi</div>' +
+            '<div style="font-size:.72rem;color:var(--danger);margin-top:6px;opacity:.8">⚡ ' + L("Bu qarz hisobda bor. Spiskaga qo'shilsa ham, ikki marta hisoblanmaydi", 'Этот долг уже учтён. Если добавить его в список, дважды он не посчитается') + '</div>' +
           '</div>';
       } else if (realDebt < 0) {
         if (hintBox) hintBox.innerHTML = t('spiska_debt_hint_credit');
@@ -406,7 +406,7 @@ async function openSpiskaDebtSheet() {
             '<div style="display:flex;justify-content:space-between;align-items:center">' +
               '<div>' +
                 '<div style="font-size:.68rem;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px">🔵 ' + t('customer_credit_full') + '</div>' +
-                '<span style="font-size:1.1rem;font-weight:800;color:var(--accent);font-family:JetBrains Mono,monospace">' + fmt(absCredit) + " so'm</span>" +
+                '<span style="font-size:1.1rem;font-weight:800;color:var(--accent);font-family:JetBrains Mono,monospace">' + fmt(absCredit) + ' ' + t('som') + '</span>' +
               '</div>' +
               (applyAmount > 0
                 ? '<button class="btn btn-sm" style="background:var(--accent);color:#fff;border:none;border-radius:8px;padding:6px 12px;font-size:.78rem;font-weight:700;cursor:pointer" onclick="var _di=document.getElementById(\'spiska-debt-amount\');_di.value=-' + applyAmount + ';_di.dataset.rawValue=\'-' + applyAmount + '\'">' +
@@ -421,7 +421,7 @@ async function openSpiskaDebtSheet() {
         if (amountLabel) amountLabel.textContent = t('spiska_debt_amount_label_debt');
         quickEl.innerHTML =
           '<div style="width:100%;background:var(--success-light);border:1px solid rgba(16,185,129,.2);border-radius:var(--radius-md);padding:8px 12px">' +
-            '<div style="font-size:.78rem;color:var(--success);font-weight:600">✅ Mijozning qarzi yo\'q</div>' +
+            '<div style="font-size:.78rem;color:var(--success);font-weight:600">✅ ' + L("Mijozning qarzi yo'q", 'У клиента нет долга') + '</div>' +
           '</div>';
       }
     }

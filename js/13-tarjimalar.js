@@ -73,7 +73,7 @@ var LANGS = {
     tg_products: 'Mahsulotlar',
     tg_products_total: 'Mahsulotlar jami',
     tg_extra_debt: "Qo'shimcha qarz",
-    tg_extra_credit: "Kredit qo'llanildi",
+    tg_extra_credit: "Haqqi hisobga olindi",
     tg_grand_total: "JAMI TO'LASH",
     tg_note: 'Izoh',
     tg_system: 'Nina Spiska tizimi',
@@ -92,7 +92,7 @@ var LANGS = {
     preview_total_units: 'JAMI DONA', preview_units_label: 'dona mahsulot',
     preview_products_label: 'MAHSULOTLAR',
     preview_prev_debt: 'Oldingi qarz',
-    preview_prev_credit: 'Kredit qo\'llanildi',
+    preview_prev_credit: 'Haqqi hisobga olindi',
     preview_grand: "JAMI TO'LASH",
     preview_note_label: 'IZOH',
     preview_back: 'Orqaga',
@@ -140,7 +140,7 @@ var LANGS = {
     confirm_delete_debt_title: "Qarzni o'chirish",
     confirm_delete_debt_msg: "Bu qarz va uning barcha to'lov tarixi o'chiriladi. Bu amalni bekor qilib bo'lmaydi!",
     confirm_close_spiska_title: 'Spiskani yopish',
-    confirm_close_spiska_msg: "Yopilgan spiska o'zgartirib bo'lmaydi. Davom etasizmi?",
+    confirm_close_spiska_msg: "Yopilgan spiskani o'zgartirib bo'lmaydi. Davom etasizmi?",
     confirm_close_yes: 'Ha, yopish',
     confirm_delete_btn: "O'chirish",
     err_telegram_failed: '⚠️ Telegram xabar yuborilmadi (internet?)',
@@ -210,13 +210,13 @@ var LANGS = {
     delete_customer_writeoff_btn: 'Ha, nolga tushirib davom etish',
     delete_customer_writeoff_note: "Mijoz o'chirilganda balans yozib tashlandi (write-off)",
     spiska_debt_hint_debt: "💡 Bu mijozning <strong>oldingi qarzi</strong> — bu spiskaga qo'shiladi va jami summa avtomatik hisoblanadi",
-    spiska_debt_hint_credit: "🔵 Bu mijozning <strong>mavjud krediti</strong> (biz unga qarzmiz) — shu summani ushbu buyurtmadan ayirib ko'rsatishingiz mumkin, jami to'lov shuncha kamayadi",
+    spiska_debt_hint_credit: "🔵 Bu mijozning <strong>haqqi</strong> (biz unga qarzmiz). Shu summani spiskadan ayirsangiz, jami to'lov shuncha kamayadi",
     spiska_debt_amount_label_debt: "QARZ SUMMASI (SO'M)",
-    spiska_debt_amount_label_credit: "AYRILADIGAN KREDIT SUMMASI (SO'M)",
-    spiska_credit_apply_btn: 'Shu kreditni qo\'llash',
-    spiska_credit_applied_toast: 'Kredit qo\'llanildi',
-    spiska_credit_exceeds_err: "Kredit summasi mahsulotlar summasidan ({0} so'm) katta bo'lishi mumkin emas!",
-    spiska_credit_real_exceeds_err: "Mijozning haqiqiy krediti bor-yo'g'i {0} so'm — undan ortiq kredit qo'llab bo'lmaydi!",
+    spiska_debt_amount_label_credit: "HAQQIDAN AYRILADIGAN SUMMA (SO'M)",
+    spiska_credit_apply_btn: 'Haqqini ayirish',
+    spiska_credit_applied_toast: 'Haqqi hisobga olindi',
+    spiska_credit_exceeds_err: "Mahsulotlar summasidan ({0} so'm) ko'p ayirib bo'lmaydi!",
+    spiska_credit_real_exceeds_err: "Mijozning haqqi {0} so'm, undan ko'p ayirib bo'lmaydi!",
     // Sub-tabs
     // Stats filter
     // Chart toggle buttons
@@ -263,9 +263,9 @@ var LANGS = {
     spiska_back: 'Назад', spiska_customer: 'Клиент', spiska_phone: 'Телефон',
     spiska_deleting: 'Удаление...', spiska_deleted: 'Список успешно удалён!',
     spiska_delete_err: 'Ошибка удаления: ',
-    spiska_closed_toast: 'Список завершён!', spiska_created_toast: 'Список создан',
+    spiska_closed_toast: 'Список закрыт!', spiska_created_toast: 'Список открыт',
     customer_empty_title: 'Нет клиентов', customer_empty_sub: 'Добавьте клиента',
-    customer_credit_sub: 'Излишне оплачено', ft_cust_credit: 'Мы должны',
+    customer_credit_sub: 'Клиент заплатил больше, чем был должен', ft_cust_credit: 'Мы должны',
     customer_sheet_title: 'Новый клиент', customer_sheet_edit: 'Редактировать клиента',
     customer_name_label: 'ИМЯ *', customer_name_ph: 'Полное имя',
     customer_phone_label: 'ТЕЛЕФОН', customer_phone_ph: '+998 XX XXX XX XX',
@@ -274,8 +274,8 @@ var LANGS = {
     customer_saved: 'Клиент сохранён', customer_deleted: 'Клиент удалён',
     payment_title: 'Принять оплату', payment_amount_label: 'СУММА ОПЛАТЫ (СУМ)',
     payment_note_label: 'ПРИМЕЧАНИЕ (НЕОБЯЗАТЕЛЬНО)', payment_note_ph: 'Наличные, карта...',
-    payment_btn: 'Сохранить платёж', payment_amount_err: 'Введите сумму оплаты',
-    payment_saved: 'Платёж сохранён',
+    payment_btn: 'Сохранить оплату', payment_amount_err: 'Введите сумму оплаты',
+    payment_saved: 'Оплата сохранена',
     debt_manage_title: 'Управление долгом', customer_debt_title: 'Долг клиента', customer_pay_btn: 'Принять оплату', customer_delete_btn: 'Удалить клиента',
     debt_add_tab: '+ Добавить долг',
     debt_reduce_tab: '− Уменьшить', debt_zero_tab: '✓ Обнулить',
@@ -306,25 +306,25 @@ var LANGS = {
     settings_add_admin: 'Добавить администратора', settings_list_admins: 'Список администраторов',
     admin_list_title: 'Админы',
     toast_error_retry: 'Попробуйте снова', loading: 'Загрузка...', saving: 'Сохранение...',
-    som: 'сум', pieces: 'шт.',
-    tg_closed: 'СПИСОК ЗАВЕРШЁН',
-    tg_new: 'НОВЫЙ СПИСОК СОЗДАН',
+    som: 'сум', pieces: 'шт',
+    tg_closed: 'СПИСОК ЗАКРЫТ',
+    tg_new: 'ОТКРЫТ НОВЫЙ СПИСОК',
     tg_client: 'Клиент',
     tg_phone: 'Телефон',
-    tg_admin: 'Администратор',
+    tg_admin: 'Админ',
     tg_date: 'Дата',
     tg_products: 'Товары',
     tg_products_total: 'Итого по товарам',
-    tg_extra_debt: 'Доп. долг',
-    tg_extra_credit: 'Кредит применён',
+    tg_extra_debt: 'Прежний долг',
+    tg_extra_credit: 'Зачтена переплата',
     tg_grand_total: 'ИТОГО К ОПЛАТЕ',
     tg_note: 'Примечание',
-    tg_system: 'Nina Spiska система',
+    tg_system: 'Система Nina Spiska',
     tg_debt_changed: 'ДОЛГ ИЗМЕНЁН',
-    tg_prev: 'Предыдущий',
+    tg_prev: 'Прежний долг',
     tg_change: 'Изменение',
     tg_new_debt: 'Новый долг',
-    tg_payment: 'ПЛАТЁЖ ПРИНЯТ',
+    tg_payment: 'ОПЛАТА ПРИНЯТА',
     tg_amount: 'Сумма',
     tg_new_admin: 'НОВЫЙ АДМИНИСТРАТОР ДОБАВЛЕН',
     tg_name: 'Имя',
@@ -334,8 +334,8 @@ var LANGS = {
     preview_price: 'Цена', preview_total: 'Итого',
     preview_total_units: 'ВСЕГО ЕДИНИЦ', preview_units_label: 'ед. товара',
     preview_products_label: 'ТОВАРЫ',
-    preview_prev_debt: 'Предыдущий долг',
-    preview_prev_credit: 'Кредит применён',
+    preview_prev_debt: 'Прежний долг',
+    preview_prev_credit: 'Зачтена переплата',
     preview_grand: 'ИТОГО К ОПЛАТЕ',
     preview_note_label: 'ПРИМЕЧАНИЕ',
     preview_back: 'Назад',
@@ -344,7 +344,7 @@ var LANGS = {
     tg_category: 'Категория',
     debt_open: 'Открытые', debt_closed_status: 'Закрытые',
     debt_all: 'Все',
-    debt_stat_sum: 'Итого долг (сум)', debt_stat_usd: 'Итого долг ($)',
+    debt_stat_sum: 'Всего долг (сум)', debt_stat_usd: 'Всего долг ($)',
     debt_stat_open: 'Открытых долгов', debt_stat_closed: 'Закрытых',
     debt_creditor_label: 'ИМЯ КРЕДИТОРА *',
     debt_creditor_ph: 'Имя или название организации',
@@ -386,8 +386,8 @@ var LANGS = {
     confirm_close_spiska_msg: 'Закрытый список нельзя изменить. Продолжить?',
     confirm_close_yes: 'Да, закрыть',
     confirm_delete_btn: 'Удалить',
-    err_telegram_failed: '⚠️ Telegram сообщение не отправлено (интернет?)',
-    err_telegram_partial: '⚠️ {0}/{1} Telegram сообщений не дошли',
+    err_telegram_failed: '⚠️ Сообщение в Telegram не отправлено. Проверьте интернет',
+    err_telegram_partial: '⚠️ Не дошло сообщений в Telegram: {0} из {1}',
     err_amount_exceeds_debt: 'не может превышать остаток долга ({0})!',
     confirm_remove_item_title: 'Удалить товар',
     confirm_remove_item_msg: 'Этот товар будет удалён из списка. Продолжить?',
@@ -423,7 +423,7 @@ var LANGS = {
     receipt_lbl_note: 'Примечание',
     receipt_img_copy: 'Скопировать изображение',
     receipt_text_copy: 'Скопировать текст',
-    receipt_img_downloaded: '🖼 Изображение загружено',
+    receipt_img_downloaded: '🖼 Картинка сохранена',
     receipt_text_copied: '📋 Текст скопирован',
     debt_no_history: 'Нет платежей',
     debt_empty: 'Нет долгов', debt_empty_sub: 'Добавьте новый долг',
@@ -452,14 +452,14 @@ var LANGS = {
     delete_customer_credit_warn_msg: 'Мы должны этому клиенту {0}. Если вы удалите клиента, этот долг будет закрыт (списан), и это действие нельзя отменить. Продолжить?',
     delete_customer_writeoff_btn: 'Да, списать и продолжить',
     delete_customer_writeoff_note: 'Баланс списан при удалении клиента',
-    spiska_debt_hint_debt: '💡 Это <strong>предыдущий долг</strong> клиента — добавляется в список, итог рассчитывается автоматически',
-    spiska_debt_hint_credit: '🔵 Это <strong>текущий кредит</strong> клиента (мы должны ему) — можно вычесть эту сумму из данного заказа, итоговая оплата уменьшится на неё',
+    spiska_debt_hint_debt: '💡 Это <strong>прежний долг</strong> клиента. Он добавится к списку, а итог посчитается сам',
+    spiska_debt_hint_credit: '🔵 Это <strong>переплата</strong> клиента (мы должны ему). Её можно вычесть из этого списка, тогда итог к оплате станет меньше',
     spiska_debt_amount_label_debt: 'СУММА ДОЛГА (СУМ)',
-    spiska_debt_amount_label_credit: 'СУММА ВЫЧИТАЕМОГО КРЕДИТА (СУМ)',
-    spiska_credit_apply_btn: 'Применить этот кредит',
-    spiska_credit_applied_toast: 'Кредит применён',
-    spiska_credit_exceeds_err: 'Сумма кредита не может превышать сумму товаров ({0} сум)!',
-    spiska_credit_real_exceeds_err: 'У клиента реальный кредит всего {0} сум — нельзя применить больше!',
+    spiska_debt_amount_label_credit: 'СКОЛЬКО ВЫЧЕСТЬ ИЗ ПЕРЕПЛАТЫ (СУМ)',
+    spiska_credit_apply_btn: 'Вычесть переплату',
+    spiska_credit_applied_toast: 'Переплата зачтена',
+    spiska_credit_exceeds_err: 'Вычесть можно не больше суммы товаров ({0} сум)!',
+    spiska_credit_real_exceeds_err: 'Переплата клиента всего {0} сум, больше вычесть нельзя!',
     // Sub-tabs
     // Stats filter
     // Chart toggle buttons
@@ -517,11 +517,11 @@ async function changeLang(lang) {
 
 // Oynalardagi o'zgarmas yozuvlar: index.html da o'zbekcha turadi, ruschasi shu yerdan olinadi
 var OYNA_RU = {
-  'Bekor': 'Отмена', 'Saqlash': 'Сохранить', 'Tasdiqlash': 'Подтвердить', 'IZOH (IXTIYORIY)': 'ЗАМЕТКА (НЕОБЯЗАТЕЛЬНО)',
+  'Bekor': 'Отмена', 'Saqlash': 'Сохранить', 'Tasdiqlash': 'Подтвердить', 'IZOH (IXTIYORIY)': 'ПРИМЕЧАНИЕ (НЕОБЯЗАТЕЛЬНО)',
   'Spiskaga Qarz Qo\'shish': 'Добавить долг в список', '💡 Bu mijozning': '💡 Это', 'oldingi qarzi': 'прежний долг', "— bu spiskaga qo'shiladi va jami summa avtomatik hisoblanadi": 'клиента: он добавится к списку, а итог посчитается сам',
   "QARZ SUMMASI (SO'M)": 'СУММА ДОЛГА (СУМ)', 'Qarzni olib tashlash': 'Убрать долг', "QO'SHILAYOTGAN SUMMA (SO'M)": 'ДОБАВЛЯЕМАЯ СУММА (СУМ)',
   'EGA PAROLI (TASDIQLASH UCHUN) *': 'ПАРОЛЬ ВЛАДЕЛЬЦА (ДЛЯ ПОДТВЕРЖДЕНИЯ) *', 'EGA PAROLI *': 'ПАРОЛЬ ВЛАДЕЛЬЦА *', 'Yordamchi': 'Помощник', 'YANGI TOKEN (BotFather bergan)': 'НОВЫЙ ТОКЕН (от BotFather)', 'Saqlash va ulash': 'Сохранить и подключить',
-  "To'lov cheki": 'Чек об оплате', "To'lov qabul qilindi": 'Оплата принята', 'Qoldiq qarz': 'Остаток долга', 'Mijoz': 'Клиент', 'Telefon': 'Телефон', 'Sana': 'Дата', 'Izoh': 'Заметка', 'Rasm nusxa': 'Картинкой', 'Matn nusxa': 'Текстом',
+  "To'lov cheki": 'Чек об оплате', "To'lov qabul qilindi": 'Оплата принята', 'Qoldiq qarz': 'Остаток долга', 'Mijoz': 'Клиент', 'Telefon': 'Телефон', 'Sana': 'Дата', 'Izoh': 'Примечание', 'Rasm nusxa': 'Картинкой', 'Matn nusxa': 'Текстом',
   "Xavfsizlik uchun: admin qo'shish/tahrirlash faqat ega paroli bilan tasdiqlanadi": 'Для безопасности: добавление и изменение админа подтверждается паролем владельца', 'Ushbu kategoriyaga tegishli mahsulotlarni belgilang': 'Отметьте товары этой категории',
   'Telegram bot tokeni': 'Ключ Telegram-бота', 'Kategoriyalar': 'Категории', "Qo'shish": 'Добавить', 'EMOJI': 'ЭМОДЗИ', 'Bitta emoji tanlang': 'Выберите один эмодзи', 'NOMI *': 'НАЗВАНИЕ *', 'TARTIB RAQAMI': 'ПОРЯДКОВЫЙ НОМЕР', 'MAHSULOTLARNI BIRIKTIRISH': 'ПРИВЯЗАТЬ ТОВАРЫ'
 };
@@ -552,6 +552,9 @@ function applyLang() {
   var lb = document.getElementById('login-btn');
   if (lb) lb.textContent = d.login_btn;
 
+  var phv = document.getElementById('parol-havola'); if (phv) phv.textContent = L('Ega uchun: parol bilan kirish', 'Для владельца: вход по паролю');
+  document.querySelectorAll('.sheet > .yop, .sheet .yop').forEach(function(b) { b.setAttribute('aria-label', L('Yopish', 'Закрыть')); });
+
   // === SIDEBAR ===
   var sls = document.querySelectorAll('.sidebar-section-label');
   if (sls[0]) sls[0].textContent = d.sidebar_main;
@@ -564,6 +567,10 @@ function applyLang() {
   setSidebarItem('snav-stats', d.sidebar_stats);
   setSidebarItem('snav-expenses', L('Xarajatlar', 'Расходы'));
   setSidebarItem('snav-settings', d.sidebar_settings);
+  var lst = document.querySelector('.sidebar-logo-sub'); if (lst) lst.textContent = L('Hisob-kitob', 'Учёт');
+  var lav = document.querySelector('.sidebar-user-role'); if (lav) lav.textContent = isMainAdmin() ? L('Ega', 'Владелец') : L('Admin', 'Админ');
+  sid('od-stat-open-sub', L('ta qarz', 'долгов')); sid('od-stat-closed-sub', L('ta qarz', 'долгов'));
+  var kni = document.getElementById('category-name-input'); if (kni) kni.placeholder = L('Turkum nomi', 'Название категории');
 
   // === CUSTOMER SHEET ===
   applySheetLabel('customer-sheet', 0, d.customer_name_label);

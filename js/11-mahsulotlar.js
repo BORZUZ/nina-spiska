@@ -67,7 +67,7 @@ function calcProductMargin() {
   if (sell > 0 && cost > 0) {
     var profit = sell - cost;
     var pct = Math.round((profit / cost) * 100);
-    if (marginVal) marginVal.textContent = fmt(profit) + " so'm";
+    if (marginVal) marginVal.textContent = fmt(profit) + ' ' + t('som');
     if (marginPct) marginPct.textContent = (pct >= 0 ? '+' : '') + pct + '%';
     if (preview) {
       preview.style.display = 'block';
@@ -233,7 +233,7 @@ async function renderCategoryManageList() {
         '<span class="cat-manage-emoji">' + (c.icon||'📦') + '</span>' +
         '<div class="cat-manage-info">' +
           '<div class="cat-manage-name">' + htmlEscape(c.name) + '</div>' +
-          '<div class="cat-manage-count">' + cnt + ' ' + t('cat_products_count') + '</div>' +
+          '<div class="cat-manage-count">' + L(cnt + ' ta mahsulot', 'Товаров: ' + cnt) + '</div>' +
         '</div>' +
       '</div>' +
       '<div class="cat-manage-actions">' +

@@ -74,12 +74,12 @@ function renderOurDebtDetail(debt, txns) {
   // Ko'rsatish satrlari
   var origStr, paidStr;
   if (debt.currency === 'usd' && totalDebtUsdOrig > 0) {
-    origStr = '$' + totalDebtUsdOrig.toFixed(2) + ' ≈ ' + fmt(totalDebtSum) + " so'm";
+    origStr = '$' + totalDebtUsdOrig.toFixed(2) + ' ≈ ' + fmt(totalDebtSum) + ' ' + t('som');
     var paidUsdDisplay = totalPayUsdOrig > 0 ? '$' + totalPayUsdOrig.toFixed(2) + ' ≈ ' : '';
-    paidStr = paidUsdDisplay + fmt(totalPaySum) + " so'm";
+    paidStr = paidUsdDisplay + fmt(totalPaySum) + ' ' + t('som');
   } else {
-    origStr = totalDebtSum > 0 ? fmt(totalDebtSum) + " so'm" : "0 so'm";
-    paidStr = fmt(totalPaySum) + " so'm";
+    origStr = totalDebtSum > 0 ? fmt(totalDebtSum) + ' ' + t('som') : '0 ' + t('som');
+    paidStr = fmt(totalPaySum) + ' ' + t('som');
   }
 
   // Progress foizi
@@ -117,9 +117,9 @@ function renderOurDebtDetail(debt, txns) {
       var amt;
       if (tx.currency === 'usd' && Number(tx.amount) > 0) {
         amt = sign + '$' + Number(tx.amount).toFixed(2) +
-          (txAmountSum > 0 ? ' ≈ ' + fmt(txAmountSum) + " so'm" : '');
+          (txAmountSum > 0 ? ' ≈ ' + fmt(txAmountSum) + ' ' + t('som') : '');
       } else {
-        amt = sign + fmt(txAmountSum) + " so'm";
+        amt = sign + fmt(txAmountSum) + ' ' + t('som');
       }
 
       var col, bgCol, iconSvg, labelText;
@@ -333,7 +333,7 @@ function calcOdEquiv() {
   var el     = document.getElementById('od-equiv');
   if (amount > 0 && rate > 0) {
     el.style.display = 'block';
-    el.textContent = t('debt_equiv_label') + ': ' + fmt(Math.round(amount * rate)) + " so'm";
+    el.textContent = t('debt_equiv_label') + ': ' + fmt(Math.round(amount * rate)) + ' ' + t('som');
   } else {
     el.style.display = 'none';
   }
@@ -521,7 +521,7 @@ function calcOdPayEquiv() {
   var el     = document.getElementById('od-pay-equiv');
   if (amount > 0 && rate > 0) {
     el.style.display = 'block';
-    el.textContent = t('debt_equiv_label') + ': ' + fmt(Math.round(amount * rate)) + " so'm";
+    el.textContent = t('debt_equiv_label') + ': ' + fmt(Math.round(amount * rate)) + ' ' + t('som');
   } else {
     el.style.display = 'none';
   }

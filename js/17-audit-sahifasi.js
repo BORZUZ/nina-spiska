@@ -26,7 +26,7 @@ function isMainAdmin() {
     if (v == null) return '';
     if (Array.isArray(v)) return K.xil(v.length);
     if (typeof v === 'object') { var s = v.total != null ? v.total : v.amount; return s == null ? '' : fmt(s) + ' ' + t('som'); }
-    return String(v);
+    return K.turkum(String(v).replace(/ ?(so'm|сум)$/, ' ' + t('som')));
   }
   window.loadAudit = async function() {
     if (!U.l) el.innerHTML = K.orqa() + K.kut;
@@ -42,7 +42,7 @@ function isMainAdmin() {
       var k = kunK(a.created_at), n = NIMA[a.module + '.' + a.action] || ['sp', '', a.module + ' ' + a.action, a.module + ' ' + a.action], e = qiymat(a.old_value), y = qiymat(a.new_value);
       if (k !== kun) { html += (kun ? '</div>' : '') + '<h2>' + (k === bugun ? L('Bugun', 'Сегодня') : k === kecha ? L('Kecha', 'Вчера') : K.sana(a.created_at)) + '</h2><div class="gr">'; kun = k; }
       var oz = y ? (e ? h(e) + ' → ' : '') + '<strong class="nb">' + h(y) + '</strong>' : e ? '<strong class="nb">' + h(e) + '</strong>' : '', nom = h(L(n[2], n[3]));
-      html += '<div class="q uq"><i class="ico ' + n[1] + '">' + K.ic(n[0]) + '</i><span><b>' + (h(a.entity_name || '') || nom) + '</b><small>' + nom + (oz ? ': ' + oz : '') + '</small><small>' + h(a.admin_name || '—') + ', ' + K.tosh(a.created_at).toISOString().slice(11, 16) + '</small></span>' + (a.is_read ? '' : '<u class="nq2" role="img" aria-label="' + L('Yangi', 'Новое') + '"></u>') + '</div>';
+      html += '<div class="q uq"><i class="ico ' + n[1] + '">' + K.ic(n[0]) + '</i><span><b>' + (h(/expense/.test(a.module + a.action) ? K.turkum(a.entity_name || '') : a.entity_name || '') || nom) + '</b><small>' + nom + (oz ? ': ' + oz : '') + '</small><small>' + h(a.admin_name || '—') + ', ' + K.tosh(a.created_at).toISOString().slice(11, 16) + '</small></span>' + (a.is_read ? '' : '<u class="nq2" role="img" aria-label="' + L('Yangi', 'Новое') + '"></u>') + '</div>';
     });
     var cp = el.querySelector('.cp'), sx = cp ? cp.scrollLeft : 0;
     el.innerHTML = K.orqa(yangi ? 'uoqi' : '', L("Hammasini o'qidim", 'Всё прочитано')) + '<div class="bt"><div><h1>' + L('Amallar', 'Действия') + '</h1><p>' + (yangi ? L(yangi + ' ta yangi', 'Новых: ' + yangi) : L("Yangisi yo'q", 'Нового нет')) + L(', kim nima qilgani', ', кто что сделал') + '</p></div></div>' +

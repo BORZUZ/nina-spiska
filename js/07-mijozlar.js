@@ -102,7 +102,7 @@ async function deleteCustomer(id) {
 
   if (balance !== 0) {
     var isCredit = balance < 0;
-    var absAmt = fmt(Math.abs(balance)) + " so'm";
+    var absAmt = fmt(Math.abs(balance)) + ' ' + t('som');
     var warnTitle = isCredit ? t('delete_customer_credit_warn_title') : t('delete_customer_debt_warn_title');
     var warnMsg = isCredit ? t('delete_customer_credit_warn_msg', absAmt) : t('delete_customer_debt_warn_msg', absAmt);
     var okWriteoff = await showConfirm(warnTitle, warnMsg, t('delete_customer_writeoff_btn'));
@@ -213,14 +213,14 @@ async function saveDebtChange() {
     var emoji = currentDebtTab === 'add' ? '🔴' : (currentDebtTab === 'zero' ? '✅' : '🟡');
     sendTelegramMessage(
       emoji + ' <b>' + t('tg_debt_changed') + '</b>\n\n' +
-      '👤 <b>Mijoz:</b> ' + tgEscape(custName) + '\n' +
+      '👤 <b>' + t('tg_client') + ':</b> ' + tgEscape(custName) + '\n' +
       '💸 <b>' + t('tg_prev') + ':</b> ' + fmt(currentBalance) + ' ' + t('som') + '\n' +
-      (currentDebtTab !== 'zero' ? '📊 <b>' + t('tg_change') + ':</b> ' + (currentDebtTab === 'add' ? '+' : '-') + fmt(amount) + " so'm\n" : '') +
+      (currentDebtTab !== 'zero' ? '📊 <b>' + t('tg_change') + ':</b> ' + (currentDebtTab === 'add' ? '+' : '-') + fmt(amount) + ' ' + t('som') + '\n' : '') +
       '💰 <b>' + t('tg_new_debt') + ':</b> ' + fmt(newBalance) + ' ' + t('som') + '\n' +
       (note ? '📝 <b>' + t('tg_note') + ':</b> ' + tgEscape(note) + '\n' : '') +
       '👨‍💼 <b>' + t('tg_admin') + ':</b> ' + tgEscape(currentAdmin.full_name || '—') + '\n' +
-      '📅 <b>Sana:</b> ' + fmtDate(new Date().toISOString()) + '\n\n' +
-      '<i>Nina Spiska tizimi</i>'
+      '📅 <b>' + t('tg_date') + ':</b> ' + fmtDate(new Date().toISOString()) + '\n\n' +
+      '<i>' + t('tg_system') + '</i>'
     );
 
     hideSheet('debt-manage-sheet');

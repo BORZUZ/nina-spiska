@@ -44,7 +44,7 @@ function openBotSheet() {
 async function saveBotToken() {
   var token = document.getElementById('bot-token-input').value.trim();
   var pw = document.getElementById('bot-owner-password').value;
-  if (!token || !pw) { showToast('Token va ega parolini kiriting!', 'error'); return; }
+  if (!token || !pw) { showToast(L('Token va ega parolini kiriting!', 'Введите токен и пароль владельца!'), 'error'); return; }
   var btn = btnStart('bot-save-btn', t('saving'));
   if (!btn) return;
   try {
@@ -52,7 +52,7 @@ async function saveBotToken() {
     if (r.error) throw r.error;
     if (!r.data.ok) throw new Error(r.data.error);
     hideSheet('bot-sheet');
-    showToast('✅ @' + r.data.username + ' ulandi');
+    showToast('✅ @' + r.data.username + L(' ulandi', ' подключён'));
   } catch(e) { showToast(errText(e), 'error'); }
   finally { btnEnd(btn); }
 }

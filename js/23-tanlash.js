@@ -8,7 +8,7 @@ var TANLASH_MATN = {
   uz_latin: {
     sub: 'Mahsulot va sonini tanlang', search: 'Nomi yoki kodi', before: 'Oldin olganlari', all: 'Hammasi', none: 'Bunday mahsulot topilmadi',
     other: 'Boshqa', added: "Qo'shilgan", prev: 'oldin {0} ta', addedCount: "Qo'shilganlar: {0}", showAll: "Hammasini ko'rish", fold: "Yig'ish", empty: "Hali mahsulot qo'shilmagan",
-    done: 'Tayyor', saving: 'Saqlanmoqda', totals: '{0} xil, {1} dona', som: "so'm", sum: 'jami', isAdded: "Bu mahsulot qo'shilgan: {0} dona", prevBtn: 'Oldingi: {0}',
+    done: 'Tayyor', saving: 'Saqlanmoqda', totals: '{0}, {1} dona', som: "so'm", sum: 'jami', isAdded: "Bu mahsulot qo'shilgan: {0} dona", prevBtn: 'Oldingi: {0}',
     change: "{0} o'rniga {1} qilish", typeNew: 'Yangi sonini yozing', qty: 'soni', close: 'Yopish', clear: 'Tozalash', back1: "Bittasini o'chirish",
     notSaved: '{0} saqlanmadi. ', checkList: "Saqlanmagan mahsulot bor. Ro'yxatni tekshiring", other_phone: "bu spiska boshqa telefonda o'zgartirilgan. Ro'yxat yangilandi, tekshiring",
     check: 'Tekshirish: {0}', checkSub: "Ko'rgan qatoringizni bosib belgilang: {0} / {1}", checkAll: 'Hamma qator tekshirildi', warn: 'Diqqat: oldin {0} ta olgan', back: 'Orqaga', finish: 'Yakunlash',
@@ -16,9 +16,9 @@ var TANLASH_MATN = {
     editQty: "Sonini o'zgartirish", remove: "O'chirish", gone: "Bu mahsulot ro'yxatdan olib tashlangan, sonini o'zgartirib bo'lmaydi"
   },
   ru: {
-    sub: 'Выберите товар и количество', search: 'Название или код', before: 'Брал раньше', all: 'Все', none: 'Товар не найден',
+    sub: 'Выберите товар и количество', search: 'Название или код', before: 'Брал раньше', all: 'Все', none: 'Такой товар не найден',
     other: 'Другое', added: 'Добавлено', prev: 'раньше {0} шт', addedCount: 'Добавлено: {0}', showAll: 'Показать все', fold: 'Свернуть', empty: 'Товары ещё не добавлены',
-    done: 'Готово', saving: 'Сохраняется', totals: '{0} видов, {1} шт', som: 'сум', sum: 'итого', isAdded: 'Товар уже добавлен: {0} шт', prevBtn: 'Раньше: {0}',
+    done: 'Готово', saving: 'Сохраняется', totals: '{0}, {1} шт', som: 'сум', sum: 'итого', isAdded: 'Товар уже добавлен: {0} шт', prevBtn: 'Раньше: {0}',
     change: 'Заменить {0} на {1}', typeNew: 'Введите новое количество', qty: 'количество', close: 'Закрыть', clear: 'Очистить', back1: 'Удалить цифру',
     notSaved: '{0}: не сохранено. ', checkList: 'Есть несохранённый товар. Проверьте список', other_phone: 'список изменён на другом телефоне. Данные обновлены, проверьте',
     check: 'Проверка: {0}', checkSub: 'Нажимайте на проверенные строки: {0} / {1}', checkAll: 'Все строки проверены', warn: 'Внимание: раньше брал {0} шт', back: 'Назад', finish: 'Завершить',
@@ -216,7 +216,7 @@ function tnJami() {
     var b = e.target.closest('button'); if (!b) return;
     if (b.className === 'ko') { tnKeng = !tnKeng; tnJami(); } else if (h.tayyor) tnRaqam(b.dataset.e);
   };
-  tnOyna.querySelector('footer small').textContent = tn('totals', l.length, fmt(d));
+  tnOyna.querySelector('footer small').textContent = tn('totals', Korinish.xil(l.length), fmt(d));
   tnOyna.querySelector('footer b').textContent = fmt(s) + ' ' + tn('som');
 }
 
@@ -286,7 +286,7 @@ async function openSpiskaCheck(sid) {
   if (currentSpiskaId !== sid) return;
   var l = currentSpiskaData.items, d = 0, s = 0, n = 0, el = tnEl();
   l.forEach(function(i) { d += Number(i.quantity); s += Number(i.total_price); });
-  var jami = tn('totals', l.length, fmt(d)), pul = fmt(s) + ' ' + tn('som');
+  var jami = tn('totals', Korinish.xil(l.length), fmt(d)), pul = fmt(s) + ' ' + tn('som');
   tnHolat = h; el.className = 'np on tk';
   el.innerHTML = '<div class="in" role="dialog" aria-modal="true"><header><div><b>' + htmlEscape(tn('check', (h.s.customers && h.s.customers.full_name) || '—')) + '</b><small></small></div></header><div class="ls"></div>' +
     '<footer><button class="or">' + tn('back') + '</button><div><small>' + jami + '</small><b>' + pul + '</b></div><button class="ok">' + tn('finish') + '</button></footer></div>';

@@ -45,20 +45,20 @@
         return '<button class="' + (X.oy === x.k ? 'hz' : '') + '" data-f="' + x.k + '" aria-pressed="' + (X.oy === x.k) + '" aria-label="' + K.oyNom(x.k) + '"><span>' + (K.yashirinmi() ? '••' : x.v ? (x.v / 1e6).toFixed(x.v < 1e7 ? 1 : 0).replace('.', ',') : '0') + '</span><u style="height:' + Math.round(x.v / eng * 70) + '%"></u>' + x.n + '</button>';
       }).join('') + '</div><p class="izh">' + L("Mln so'mda. Oyni bossangiz, shu oy ochiladi", 'В млн сум. Нажмите на месяц, чтобы открыть его') + '</p>' +
       (tl.length ? '<h2>' + L('Nimaga ketdi', 'На что ушло') + '</h2><div class="gr">' + tl.map(function(n) {
-        return '<button class="q lq" data-kat="' + h(n) + '" aria-pressed="' + (X.kat === n) + '"><span><b>' + h(n) + '</b><u class="lz"><u style="width:' + Math.max(2, Math.round(t1[n] / (t1[tl[0]] || 1) * 100)) + '%"></u></u></span><em>' + som(t1[n]) + '<small>' + Math.round(t1[n] / (jami || 1) * 100) + '%</small></em></button>';
-      }).join('') + '</div>' : '') + '</div><div class="kol"><h2 class="oyb">' + L('Yozuvlar', 'Записи') + '<span class="tozala"></span></h2>' + K.izlash('x-izla', L('Izoh yoki turkum', 'Заметка или категория'), X.izla) + '<div class="ich"></div></div></div>';
+        return '<button class="q lq" data-kat="' + h(n) + '" aria-pressed="' + (X.kat === n) + '"><span><b>' + h(K.turkum(n)) + '</b><u class="lz"><u style="width:' + Math.max(2, Math.round(t1[n] / (t1[tl[0]] || 1) * 100)) + '%"></u></u></span><em>' + som(t1[n]) + '<small>' + Math.round(t1[n] / (jami || 1) * 100) + '%</small></em></button>';
+      }).join('') + '</div>' : '') + '</div><div class="kol"><h2 class="oyb">' + L('Yozuvlar', 'Записи') + '<span class="tozala"></span></h2>' + K.izlash('x-izla', L('Izoh yoki turkum', 'Примечание или категория'), X.izla) + '<div class="ich"></div></div></div>';
     $('x-izla').oninput = function() { X.izla = this.value; X.son = 60; royxat(); };
     royxat();
   }
   function royxat() {
     var iz = qidiruvMatni(X.izla).trim(), kun = '', html = '';
     // Qidirilganda hamma oylar ichidan topiladi
-    var l = (iz ? X.l : oyda(X.oy)).filter(function(x) { return (!X.kat || x.category === X.kat) && (!iz || qidiruvMatni(x.category + ' ' + (x.note || '')).indexOf(iz) >= 0); });
-    el.querySelector('.tozala').innerHTML = X.kat ? '<button data-kat="">' + h(X.kat) + ' ✕</button>' : '';
+    var l = (iz ? X.l : oyda(X.oy)).filter(function(x) { return (!X.kat || x.category === X.kat) && (!iz || qidiruvMatni(x.category + ' ' + K.turkum(x.category) + ' ' + (x.note || '')).indexOf(iz) >= 0); });
+    el.querySelector('.tozala').innerHTML = X.kat ? '<button data-kat="">' + h(K.turkum(X.kat)) + ' ✕</button>' : '';
     var kunJami = {}; l.forEach(function(x) { kunJami[x.spent_on] = (kunJami[x.spent_on] || 0) + Number(x.amount_sum || 0); });
     l.slice(0, X.son).forEach(function(x) {
       if (x.spent_on !== kun) { kun = x.spent_on; html += (html ? '</div>' : '') + '<h2 class="oyb">' + (kun === bugun() ? L('Bugun', 'Сегодня') : kun === bugun(1) ? L('Kecha', 'Вчера') : K.sana(kun)) + '<small>' + som(kunJami[kun]) + '</small></h2><div class="gr">'; }
-      html += '<button class="q" data-x="' + x.id + '"><span><b>' + h(x.category) + '</b>' + (x.note ? '<small>' + h(x.note) + '</small>' : '') + '<small>' + h(X.kim[x.admin_id] || '—') + '</small></span><em>' + som(x.amount_sum) + (x.currency === 'usd' ? '<small>$' + (K.yashirinmi() ? '••' : String(+x.amount)) + '</small>' : '') + '</em></button>';
+      html += '<button class="q" data-x="' + x.id + '"><span><b>' + h(K.turkum(x.category)) + '</b>' + (x.note ? '<small>' + h(x.note) + '</small>' : '') + '<small>' + h(X.kim[x.admin_id] || '—') + '</small></span><em>' + som(x.amount_sum) + (x.currency === 'usd' ? '<small>$' + (K.yashirinmi() ? '••' : String(+x.amount)) + '</small>' : '') + '</em></button>';
     });
     el.querySelector('.ich').innerHTML = html ? html + '</div>' + (l.length > X.son ? '<div class="gr yq"><button class="q yan" data-yana="1">' + L("Yana ko'rsatish", 'Показать ещё') + '</button></div>' : '')
       : '<div class="gr bsh"><span class="bm">' + (iz || X.kat ? L('Bunday yozuv topilmadi', 'Записей не найдено') : L("Hali xarajat yozilmagan", 'Расходов пока нет')) + '</span></div>';
@@ -79,7 +79,7 @@
       '<div class="sg ob" id="xarajat-val" role="group" aria-label="' + L('Valyuta', 'Валюта') + '"><button data-val="sum">' + L("So'm", 'Сум') + '</button><button data-val="usd">' + L('Dollar', 'Доллар') + '</button></div>' +
       '<div class="form-group" id="xarajat-kurs"><label class="form-label" for="expense-rate">' + L("Dollar kursi (so'm)", 'Курс доллара (сум)') + '</label><input type="number" class="form-input" id="expense-rate" placeholder="12800" min="0"></div>' +
       '<div class="form-group"><span class="form-label">' + L('Nimaga?', 'На что?') + '</span><div class="xt" id="xarajat-tur"></div></div>' +
-      '<div class="form-group"><label class="form-label" for="expense-note">' + L("Izoh (bo'lmasa ham bo'ladi)", 'Заметка (необязательно)') + '</label><input type="text" class="form-input" id="expense-note" maxlength="300" placeholder="' + L('Masalan: mato olib kelish', 'Например: доставка ткани') + '"></div>' +
+      '<div class="form-group"><label class="form-label" for="expense-note">' + L("Izoh (bo'lmasa ham bo'ladi)", 'Примечание (необязательно)') + '</label><input type="text" class="form-input" id="expense-note" maxlength="300" placeholder="' + L('Masalan: mato olib kelish', 'Например: доставка ткани') + '"></div>' +
       '<div class="form-group"><span class="form-label">' + L('Qaysi kun?', 'За какой день?') + '</span><div class="xk" id="xarajat-kun"></div></div>' +
       (x ? '<p class="izh">' + L('Yozgan: ', 'Записал: ') + h(X.kim[x.admin_id] || '—') + (x.updated_by ? L(', oxirgi tuzatgan: ', ', изменил: ') + h(X.kim[x.updated_by] || '—') : '') + '</p>' : '') +
       '<button class="btn btn-primary btn-full" id="expense-save-btn">' + L('Saqlash', 'Сохранить') + '</button>' + (x ? '<button class="btn btn-full xoch" id="expense-delete-btn">' + L("Xarajatni o'chirish", 'Удалить расход') + '</button>' : '');
@@ -93,7 +93,7 @@
     X.l.slice(0, 200).forEach(function(x) { bor[x.category] = (bor[x.category] || 0) + 1; });
     turlar.sort(function(a, b) { return (bor[b] || 0) - (bor[a] || 0); });
     if (S.kat && turlar.indexOf(S.kat) < 0) turlar.unshift(S.kat);
-    $('xarajat-tur').innerHTML = turlar.map(function(n) { return '<button data-tur="' + h(n) + '" aria-pressed="' + (n === S.kat) + '">' + h(n) + '</button>'; }).join('') + '<button data-yangi="1">＋ ' + L('Boshqa nom', 'Другая') + '</button>';
+    $('xarajat-tur').innerHTML = turlar.map(function(n) { return '<button data-tur="' + h(n) + '" aria-pressed="' + (n === S.kat) + '">' + h(K.turkum(n)) + '</button>'; }).join('') + '<button data-yangi="1">＋ ' + L('Boshqa nom', 'Другая') + '</button>';
     $('xarajat-kun').innerHTML = [[bugun(), L('Bugun', 'Сегодня')], [bugun(1), L('Kecha', 'Вчера')]].map(function(x) { return '<button data-kun="' + x[0] + '" aria-pressed="' + (S.sana === x[0]) + '">' + x[1] + '</button>'; }).join('') +
       '<input type="date" id="xarajat-sana" max="' + bugun() + '" value="' + S.sana + '" aria-label="' + L('Boshqa kun', 'Другой день') + '">';
     [].forEach.call($('xarajat-val').children, function(b) { b.setAttribute('aria-pressed', b.dataset.val === S.val); });
@@ -126,7 +126,7 @@
       var yoz = function(tekshir) { return db.rpc('save_expense', { p_id: S.id, p_category: S.kat, p_amount: s, p_currency: S.val, p_rate: k, p_note: iz || null, p_date: S.sana, p_request_id: S.kalit, p_check: tekshir }); }, r = await yoz(true);
       // Shu kunda xuddi shunday yozuv bor bo'lsa (boshqa telefondan yoki botdan yozilgani ham), so'ramasdan ikkinchisi yozilmaydi
       if (r.error && /expense_duplicate/.test(r.error.message)) {
-        var nima = S.kat + ', ' + fmt(s) + (S.val === 'usd' ? ' $' : ' ' + t('som'));
+        var nima = K.turkum(S.kat) + ', ' + fmt(s) + (S.val === 'usd' ? ' $' : ' ' + t('som'));
         if (!await showConfirm(L('Bunday xarajat bor', 'Такой расход уже есть'), L(nima + ' shu kunga yozilgan. Bu boshqa xarajatmi?', nima + ': уже записано на этот день. Это другой расход?'), L('Ha, yana yozilsin', 'Да, записать ещё'), false)) return;
         r = await yoz(false);
       }
@@ -138,7 +138,7 @@
   }
   async function ochir() {
     var x = X.l.find(function(y) { return y.id === S.id; });
-    if (!await showConfirm(L("Xarajat o'chirilsinmi?", 'Удалить расход?'), x.category + ', ' + fmt(x.amount_sum) + ' ' + t('som'), L("O'chirish", 'Удалить'))) return;
+    if (!await showConfirm(L("Xarajat o'chirilsinmi?", 'Удалить расход?'), K.turkum(x.category) + ', ' + fmt(x.amount_sum) + ' ' + t('som'), L("O'chirish", 'Удалить'))) return;
     soundDelete(); hapticWarning();
     try { must(await db.rpc('delete_expense', { p_id: S.id })); hideSheet('expense-sheet'); showToast(L("Xarajat o'chirildi", 'Расход удалён')); yangila(); }
     catch(e) { showToast(errText(e), 'error'); }
@@ -147,7 +147,7 @@
 
   // ---------- Turkumlar ----------
   function turlar() {
-    $('xarajat-turlar').innerHTML = '<div class="gr">' + X.tur.map(function(x) { return '<button class="q" data-t2="' + x.id + '"><span><b>' + h(x.name) + '</b>' + (x.is_active ? '' : '<small>' + L('Yashirilgan', 'Скрыта') + '</small>') + (x.in_cost ? '<small>' + L('Tannarx ichida', 'Входит в себестоимость') + '</small>' : '') + '</span>' + K.ic('qa') + '</button>'; }).join('') + '<button class="q yan" data-t2="">' + L("Yangi turkum qo'shish", 'Добавить категорию') + '</button></div>';
+    $('xarajat-turlar').innerHTML = '<div class="gr">' + X.tur.map(function(x) { return '<button class="q" data-t2="' + x.id + '"><span><b>' + h(K.turkum(x.name)) + '</b>' + (x.is_active ? '' : '<small>' + L('Yashirilgan', 'Скрыта') + '</small>') + (x.in_cost ? '<small>' + L('Tannarx ichida', 'Входит в себестоимость') + '</small>' : '') + '</span>' + K.ic('qa') + '</button>'; }).join('') + '<button class="q yan" data-t2="">' + L("Yangi turkum qo'shish", 'Добавить категорию') + '</button></div>';
   }
   function turOyna(x, yozishdan) {
     S.t = x; S.tYoz = yozishdan;
@@ -226,11 +226,11 @@ function odCalcBalance(debt, txns) {
   // Ko'rsatish formati
   var remainStr;
   if (debt && debt.currency === 'usd' && remainUsd > 0) {
-    remainStr = '$' + remainUsd.toFixed(2) + ' ≈ ' + fmt(remain) + " so'm";
+    remainStr = '$' + remainUsd.toFixed(2) + ' ≈ ' + fmt(remain) + ' ' + t('som');
   } else if (remain > 0) {
-    remainStr = fmt(remain) + " so'm";
+    remainStr = fmt(remain) + ' ' + t('som');
   } else {
-    remainStr = "0 so'm";
+    remainStr = '0 ' + t('som');
   }
 
   return {
@@ -333,8 +333,8 @@ async function loadOurDebts() {
         bal.remain    = ds;
         bal.remainUsd = debt.currency === 'usd' ? Number(debt.amount) || 0 : 0;
         bal.remainStr = debt.currency === 'usd'
-          ? '$' + Number(debt.amount).toFixed(2) + ' ≈ ' + fmt(ds) + " so'm"
-          : fmt(ds) + " so'm";
+          ? '$' + Number(debt.amount).toFixed(2) + ' ≈ ' + fmt(ds) + ' ' + t('som')
+          : fmt(ds) + ' ' + t('som');
         bal.debtSum   = ds;
       }
       var isOpen = debt.status === 'open';
@@ -350,7 +350,7 @@ async function loadOurDebts() {
       // Qoldiq bo'lsa qizil, bo'lmasa kulrang
       var hasDebt = bal.remain > 0;
       var amountCol = hasDebt ? '#F97316' : 'var(--text-muted)';
-      var amountText = hasDebt ? bal.remainStr : (fmt(0) + " so'm");
+      var amountText = hasDebt ? bal.remainStr : (fmt(0) + ' ' + t('som'));
 
       return '<div class="list-item" onclick="odOpenDetail(\'' + debt.id + '\')" style="padding:14px 16px;align-items:stretch;gap:14px">' +
         // Avatar

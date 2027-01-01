@@ -44,7 +44,17 @@ function L(uz, ru) { return getLang() === 'ru' ? ru : uz; }
   var kut = '<div class="loading-spinner"><div class="spinner"></div></div>';
   var xato = function (e) { return '<div class="gr bsh"><span class="bm">' + h(errText(e)) + '</span></div>'; };
   var koz = function () { var n = yashir ? L("Summalarni ko'rsatish", 'Показать суммы') : L('Summalarni yashirish', 'Скрыть суммы'); return '<button data-a="koz" aria-label="' + n + '">' + ic(yashir ? 'yo' : 'ko') + '</button>'; };
-  var xil = function (n) { return n + L(' xil', ' вид.'); }, dona = function (n) { return fmt(n) + L(' dona', ' шт'); };
+  // Ruschada son oxiriga qarab so'z o'zgaradi: 1 вид, 2 вида, 5 видов
+  var kop = function (n, bir, ikki, besh) { var y = Math.abs(n) % 100, b = y % 10; return y > 10 && y < 20 || b === 0 || b > 4 ? besh : b === 1 ? bir : ikki; };
+  // Dastur o'zi yozgan izohlar bazada yozilgan paytdagi tilda turadi: ekranda tanlangan tilda chiqadi. Odam yozgan matnga tegilmaydi
+  var IZOH = [[/^(?:Qarz -(.+?) ?so'm kamaydi|(?:Qarz kamaydi|Долг уменьшен): -(.+?) ?(?:so'm|сум))$/, 'Qarz kamaydi: -# so\'m', 'Долг уменьшен: -# сум'], [/^(?:Qarz qo'shish|Добавить долг): \+(.+?) ?(?:so'm|сум)$/, "Qarz qo'shish: +# so'm", 'Добавить долг: +# сум'],
+    [/^(?:Nolga tushirish|Qarz nolga tushirildi|Обнулить)$/, 'Nolga tushirish', 'Обнулить'], [/^(?:To'lov qabul qilindi|Оплата принята)$/, "To'lov qabul qilindi", 'Оплата принята'], [/^(?:Naqd|Наличные)(?=,|$)/, 'Naqd', 'Наличные'],
+    [/^(?:Karta orqali|Картой)(?=,|$)/, 'Karta orqali', 'Картой'], [/^(?:Karta|Карта)(?=,|$)/, 'Karta', 'Карта'], [/^(?:Payme orqali|Через Payme)(?=,|$)/, 'Payme orqali', 'Через Payme'], [/^(?:Click orqali|Через Click)(?=,|$)/, 'Click orqali', 'Через Click']];
+  var izoh = function (s) { s = String(s || ''); for (var i = 0; i < IZOH.length; i++) { var m = s.match(IZOH[i][0]); if (m) { var son = m[1] || m[2] || ''; return s.replace(m[0], function () { return L(IZOH[i][1], IZOH[i][2]).replace('#', function () { return son; }); }); } } return s; };
+  // Dastur bilan kelgan xarajat turkumlari. Foydalanuvchi o'zi ochgan turkum o'zi yozgan nomda turadi
+  var TURKUM = { Material: 'Материал', Maosh: 'Зарплата', Transport: 'Транспорт', Ijara: 'Аренда', Kommunal: 'Коммунальные', Ovqat: 'Питание', "Ta'mirlash": 'Ремонт', Soliq: 'Налоги', Boshqa: 'Другое' };
+  var turkum = function (n) { return L(n, TURKUM[n] || n); };
+  var xil = function (n) { return n + L(' xil', ' ' + kop(n, 'вид', 'вида', 'видов')); }, dona = function (n) { return fmt(n) + L(' dona', ' шт'); };
   var tel = function (p) { return p ? '<a href="tel:' + h(p.replace(/[^\d+]/g, '')) + '">' + ic('tel') + L("Qo'ng'iroq", 'Позвонить') + '</a>' : ''; };
   // Bitta javobga 1000 ta yozuv sig'adi: ko'p bo'lsa bo'lib-bo'lib hammasi olinadi
   async function hammasi(sorov) { for (var l = [], i = 0; ; i += 1000) { var r = must(await sorov().range(i, i + 999)).data; l = l.concat(r); if (r.length < 1000) return l; } }
@@ -173,7 +183,7 @@ function L(uz, ru) { return getLang() === 'ru' ? ru : uz; }
   // Til almashganda: menyu va bo'limlar yangi tilda qaytadan chiziladi
   function til() { K.tilda.forEach(function (f) { f(); }); if (hoz.p) sahifaniYangila(); }
 
-  var K = window.Korinish = { ic: ic, som: som, mln: mln, sana: sana, tosh: tosh, oyi: oyi, oyNom: oyNom, oylar: oylar, oyBoshi: oyBoshi, av: av, tepa: tepa, izlash: izlash, seg: seg, kut: kut, xato: xato, koz: koz, kozda: [], tilda: [], xil: xil, dona: dona, tel: tel, tgOrqa: tgOrqa, tgOrqaBosildi: tgOrqaBosildi, holat: holat, hammasi: hammasi, och: och, orqa: orqa, A: A, til: til, menyu: menyu, spiskaFiltr: null, ochiqmi: function (p) { return hoz.p === p; }, yashirinmi: function () { return yashir; } };
+  var K = window.Korinish = { ic: ic, som: som, mln: mln, sana: sana, tosh: tosh, oyi: oyi, oyNom: oyNom, oylar: oylar, oyBoshi: oyBoshi, av: av, tepa: tepa, izlash: izlash, seg: seg, kut: kut, xato: xato, koz: koz, kozda: [], tilda: [], xil: xil, kop: kop, izoh: izoh, turkum: turkum, dona: dona, tel: tel, tgOrqa: tgOrqa, tgOrqaBosildi: tgOrqaBosildi, holat: holat, hammasi: hammasi, och: och, orqa: orqa, A: A, til: til, menyu: menyu, spiskaFiltr: null, ochiqmi: function (p) { return hoz.p === p; }, yashirinmi: function () { return yashir; } };
 })();
 
 // Spiskaning haqiqiy vaqti. Bazada spiska.created_at Toshkent vaqti UTC deb yozilgan (5 soat oldinda), closed_at esa to'g'ri

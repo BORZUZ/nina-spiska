@@ -36,7 +36,7 @@
       '<div class="kol">' + K.seg([['s', L('Spiskalar', 'Списки'), M.s.length], ['t', L("To'lovlar", 'Оплаты'), M.t.length]], M.tab, L('Tarix', 'История')) + '<div class="gr">' + (kor.map(function(x, i) {
         if (M.tab === 's') return '<button class="q" data-s="' + x.id + '"><span><b>' + K.sana(x.vaqt) + '</b><small>' + K.xil(x.spiska_items.length) + (x.status === 'open' ? ', <strong>' + L('ochiq', 'открыт') + '</strong>' : '') + '</small></span><em>' + som(x.total_amount) + '</em></button>';
         var a = Number(x.amount); // manfiy summa: qo'lda qarz qo'shilgan
-        return '<button class="q" data-chek="' + i + '"><span><b>' + K.sana(x.created_at) + '</b><small>' + (a < 0 ? L("Qarz qo'shildi", 'Долг добавлен') : L("To'lov", 'Оплата')) + (x.note ? ', ' + h(x.note) : '') + '</small></span><em class="' + (a < 0 ? 'qz' : 'hq') + '">' + (a < 0 ? '−' : '+') + som(Math.abs(a)) + '</em></button>';
+        return '<button class="q" data-chek="' + i + '"><span><b>' + K.sana(x.created_at) + '</b><small>' + (a < 0 ? L("Qarz qo'shildi", 'Долг добавлен') : L("To'lov", 'Оплата')) + (x.note ? ', ' + h(K.izoh(x.note)) : '') + '</small></span><em class="' + (a < 0 ? 'qz' : 'hq') + '">' + (a < 0 ? '−' : '+') + som(Math.abs(a)) + '</em></button>';
       }).join('') || '<span class="bm">' + L("Hali yozuv yo'q", 'Записей ещё нет') + '</span>') + (l.length > kor.length ? '<button class="q yan" data-hamma="1">' + L('Yana ' + (l.length - kor.length) + " tasini ko'rsatish", 'Показать ещё ' + (l.length - kor.length)) + '</button>' : '') + '</div>' +
       '<div class="gr xv"><button class="q" data-a="mochir">' + L("Mijozni o'chirish", 'Удалить клиента') + '</button></div></div></div>';
   }
@@ -53,7 +53,7 @@
   });
   el.addEventListener('click', function(e) {
     var b = e.target.closest('[data-f],[data-hamma],[data-chek]'); if (!b || !M) return;
-    if (b.dataset.chek) { var x = M.t[+b.dataset.chek]; openReceiptSheet(x.id, Number(x.amount), x.created_at, M.c.full_name, M.c.phone || '', x.note || '', x.balance_after == null ? null : x.balance_after); return; }
+    if (b.dataset.chek) { var x = M.t[+b.dataset.chek]; openReceiptSheet(x.id, Number(x.amount), x.created_at, M.c.full_name, M.c.phone || '', K.izoh(x.note), x.balance_after == null ? null : x.balance_after); return; }
     if (b.dataset.f) { M.tab = b.dataset.f; M.hamma = false; } else M.hamma = true;
     chiz();
   });

@@ -61,7 +61,8 @@ var ERR_TEXT = {
     name_taken: "Bunday turkum bor.",
     bad_date: "Bu kunga yozib bo'lmaydi. Kunni tekshiring.",
     not_found: "Yozuv topilmadi (o'chirilgan bo'lishi mumkin).",
-    network: "Internet uzildi. Amal saqlangan-saqlanmaganini tekshirib, keyin qayta urinib ko'ring."
+    network: "Internet uzildi. Amal saqlangan-saqlanmaganini tekshirib, keyin qayta urinib ko'ring.",
+    "non-2xx": "Server javob bermadi. Birozdan keyin qayta urinib ko'ring."
   },
   ru: {
     already_closed: "Этот список уже закрыт. Страница обновлена.",
@@ -79,7 +80,15 @@ var ERR_TEXT = {
     name_taken: "Такая категория уже есть.",
     bad_date: "На этот день записать нельзя. Проверьте дату.",
     not_found: "Запись не найдена (возможно, удалена).",
-    network: "Нет связи. Проверьте, сохранилась ли операция, и повторите."
+    network: "Нет связи. Проверьте, сохранилась ли операция, и повторите.",
+    "non-2xx": "Сервер не ответил. Попробуйте чуть позже.",
+    "Faqat ega o'zgartira oladi": "Изменить может только владелец.",
+    "Token ko'rinishi noto'g'ri": "Токен указан неверно.",
+    "Ega paroli noto'g'ri": "Неверный пароль владельца.",
+    "Telegram bu tokenni qabul qilmadi": "Telegram не принял этот токен.",
+    "Bu bot boshqa xizmatga ulangan": "Этот бот подключён к другому сервису.",
+    "Token saqlandi, lekin AI bot ulanmadi": "Токен сохранён, но ИИ-бот не подключился. Попробуйте снова.",
+    "Saqlanmadi": "Не сохранено."
   }
 };
 function errText(e) {
