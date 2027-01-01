@@ -104,22 +104,11 @@ async function savePayment() {
     payRequestId = newRequestId();
 
     hideSheet('payment-sheet');
-    showToast(t('payment_saved') + ': ' + fmt(amount) + ' ' + t('som'));
 
-    // Telegram xabar
     var custRes = await db.from('customers').select('full_name, phone').eq('id', customerId).single();
     var custName = (custRes.data && custRes.data.full_name) || '—';
-    // To'lov olingan zahoti cheki ochiladi: mijozga yuborish yoki "Orqaga"
-    if (custRes.data) openReceiptSheet(null, amount, new Date().toISOString(), custName, custRes.data.phone || '', note, yozildi.new_balance);
-    sendTelegramMessage(
-      '💵 <b>' + t('tg_payment') + '</b>\n\n' +
-      '👤 <b>' + t('tg_client') + ':</b> ' + tgEscape(custName) + "\n" +
-      '💰 <b>' + t('tg_amount') + ':</b> ' + fmt(amount) + ' ' + t('som') + '\n' +
-      (note ? '📝 <b>' + t('tg_note') + ':</b> ' + tgEscape(note) + '\n' : '') +
-      '👨‍💼 <b>' + t('tg_admin') + ':</b> ' + tgEscape(currentAdmin.full_name || '—') + "\n" +
-      '📅 <b>' + t('tg_date') + ':</b> ' + fmtDate(new Date().toISOString()) + "\n\n" +
-      "<i>Nina Spiska tizimi</i>"
-    );
+    // To'lov olingan zahoti cheki ochiladi, rasmi va matni botga o'zi ketadi
+    openReceiptSheet(null, amount, new Date().toISOString(), custName, (custRes.data && custRes.data.phone) || '', note, yozildi.new_balance, true);
 
     // Qaysi sahifadan to'lov olingan bo'lsa, o'sha sahifa yangilanadi
     sahifaniYangila();

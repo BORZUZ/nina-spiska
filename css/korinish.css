@@ -175,3 +175,11 @@ button,input,select,textarea{font-family:inherit}
 @media(max-width:480px){.chk .chk-p button:not(.c1){flex-direction:column;gap:1px;min-width:68px;padding:0 8px;font-size:.74rem;border-radius:18px}}
 :root .toast{z-index:9500;white-space:normal}
 @media(max-width:360px){.chk .chk-p .c1{padding:0 8px;font-size:.86rem}.chk .chk-p button:not(.c1){min-width:60px;padding:0 4px}}
+/* Chek botga ketgan-ketmagani: katta va aniq */
+.chk-b{flex:none;display:flex;align-items:center;justify-content:center;gap:10px;min-height:58px;padding:8px 14px;background:#e0edff;color:#0a4fb4;font-size:1.08rem;text-align:center}
+.chk-b b{font-weight:800;line-height:1.2}.chk-b>svg{width:28px;height:28px;stroke-width:3}.chk-b .spinner{width:24px;height:24px;margin:0;flex:none}
+.chk-b.bosh{padding:0;min-height:52px}.chk-b.bosh button{flex:1;min-height:52px;display:flex;align-items:center;justify-content:center;gap:8px;color:#0058b8;font-weight:700;font-size:1rem}
+.chk-b.ok{background:#14713a;color:#fff}.chk-b.qisman,.chk-b.matn{background:#fdeedd;color:#8a3f00}.chk-b.xato{background:#c4261c;color:#fff}
+.chk .chk-b:not(.bosh) button{flex:none;min-height:42px;padding:0 15px;border-radius:21px;background:#fff;color:#15151a;font-weight:700;font-size:.92rem}
+.bl .oyb.rng{border-radius:14px;padding:10px 14px}.bl .oyb.rng small{color:inherit;opacity:1;font-weight:700}
+.chk:focus{outline:0}

@@ -218,7 +218,7 @@ function spiskaItemCode(item) {
 
   // Turkumlar bo'yicha. Son oddiy yozuv: faqat "O'zgartirish" ichidagi qalamcha orqali, tasdiq bilan o'zgaradi
   function royxat() {
-    var l = currentSpiskaData.items, n = 0, gr = { yoq: [] }, iz = qidiruvMatni(D.izla).trim();
+    var l = currentSpiskaData.items, n = 0, ri = 0, gr = { yoq: [] }, iz = qidiruvMatni(D.izla).trim();
     allCategories.forEach(function(c) { gr[c.id] = []; });
     l.forEach(function(i) { (gr[i.category_id] || gr.yoq).push(i); });
     var html = allCategories.concat([{ id: 'yoq', name: t('cat_other') }]).map(function(c) {
@@ -229,7 +229,8 @@ function spiskaItemCode(item) {
           '<span><b>' + nom + '</b><small>' + (kod ? L('Kod', 'Код') + ' <strong>' + h(kod) + '</strong>, ' : '') + fmt(i.unit_price) + '</small></span><em><b class="nson">' + fmt(i.quantity) + '</b><small>' + som(i.total_price) + '</small></em>' +
           (D.tahrir ? '<button class="qal" data-son="' + i.product_id + '" aria-label="' + tn('editQty') + ': ' + nom + '">' + ic('qa') + '</button>' : '') + '</div>';
       }).join('');
-      return q && '<h2 class="oyb">' + h(c.name) + '<small>' + K.dona(yig(gr[c.id], function(i) { return i.quantity; })) + '</small></h2><div class="gr">' + q + '</div>';
+      var rang = gr[c.id].length ? K.RANG[ri++ % K.RANG.length] : null;
+      return q && '<h2 class="oyb rng" style="color:' + rang[0] + ';background:' + rang[1] + '">' + h(c.name) + '<small>' + K.dona(yig(gr[c.id], function(i) { return i.quantity; })) + '</small></h2><div class="gr">' + q + '</div>';
     }).join('');
     el.querySelector('.ich').innerHTML = html || '<div class="gr bsh">' + (iz ? '<span class="bm">' + L("Bu spiskada bunday mahsulot yo'q", 'В этом списке такого товара нет') + '</span>' : '<button class="q yan" data-a="dqosh">' + L("Birinchi mahsulotni qo'shish", 'Добавить первый товар') + '</button>') + '</div>';
   }
@@ -506,68 +507,12 @@ async function confirmCloseSpiska(sid, btnEl, msg) {
     var grandTotal = productTotal + extraDebt;
     must(await db.rpc('close_spiska', { p_spiska_id: sid, p_expected_total: productTotal }));
 
-    showToast(t('spiska_closed_toast'));
-
-    // Telegram xabar — yangi format
     if (s) {
-      var custName = (s.customers && s.customers.full_name) || '—';
-      var custPhone = (s.customers && s.customers.phone) || '—';
-      var adminName = (currentAdmin && currentAdmin.full_name) || '—';
-      var items = s.items || [];
-      // Kategoriya bo'yicha guruhlangan xabar
-      var itemLines = '';
-      var hasCategories = allCategories.length > 0 && items.some(function(i){ return i.category_id; });
-      if (hasCategories) {
-        var tgGroups = {};
-        var tgNoCat = [];
-        allCategories.forEach(function(c) { tgGroups[c.id] = { cat: c, items: [] }; });
-        items.forEach(function(item) {
-          if (item.category_id && tgGroups[item.category_id]) tgGroups[item.category_id].items.push(item);
-          else tgNoCat.push(item);
-        });
-        var gi = 0;
-        allCategories.forEach(function(c) {
-          var g = tgGroups[c.id];
-          if (!g.items.length) return;
-          itemLines += '\n' + (g.cat.icon||'📦') + ' <b>' + tgEscape(g.cat.name) + ':</b>\n';
-          g.items.forEach(function(item) {
-            gi++;
-            itemLines += gi + '. ' + tgEscape(item.product_name) + ' — ' + item.quantity + ' × ' + fmt(item.unit_price) + " so'm = " + fmt(item.total_price) + " so'm\n";
-          });
-        });
-        if (tgNoCat.length) {
-          itemLines += '\n📋 <b>Boshqa:</b>\n';
-          tgNoCat.forEach(function(item) {
-            gi++;
-            itemLines += gi + '. ' + tgEscape(item.product_name) + ' — ' + item.quantity + ' × ' + fmt(item.unit_price) + " so'm = " + fmt(item.total_price) + " so'm\n";
-          });
-        }
-      } else {
-        itemLines = items.map(function(item, i) {
-          return (i+1) + '. ' + tgEscape(item.product_name) + ' — ' + item.quantity + ' × ' + fmt(item.unit_price) + " so'm = " + fmt(item.total_price) + " so'm";
-        }).join('\n');
-      }
+      var custName = (s.customers && s.customers.full_name) || '—', items = s.items || [];
+      // Cheki ochiladi, rasmi va matni botga o'zi ketadi
+      openSpiskaPreview(Object.assign({}, s, { status: 'closed', closed_at: new Date().toISOString() }), true);
 
-      var tgMsg =
-        '✅ <b>' + t('tg_closed') + '</b>\n\n' +
-        '👤 <b>' + t('tg_client') + ':</b> ' + tgEscape(custName) + '\n' +
-        '📞 <b>' + t('tg_phone') + ':</b> ' + tgEscape(custPhone) + '\n' +
-        '👨‍💼 <b>' + t('tg_admin') + ':</b> ' + tgEscape(adminName) + '\n' +
-        '📅 <b>' + t('tg_date') + ':</b> ' + fmtDate(new Date().toISOString()) + '\n\n' +
-        '📦 <b>' + t('tg_products') + ' (' + items.length + '):</b>\n' +
-        (itemLines || '—') + '\n' +
-        '🔢 <b>Jami dona:</b> ' + Math.round(items.reduce(function(sum,i){ return sum+(i.quantity||0); },0)) + ' dona\n' +
-        '💼 <b>' + t('tg_products_total') + ':</b> ' + fmt(productTotal) + ' ' + t('som') + '\n' +
-        (extraDebt > 0
-          ? '💸 <b>' + t('tg_extra_debt') + ':</b> +' + fmt(extraDebt) + ' ' + t('som') + '\n'
-          : extraDebt < 0
-          ? '🔵 <b>' + t('tg_extra_credit') + ':</b> -' + fmt(Math.abs(extraDebt)) + ' ' + t('som') + '\n'
-          : '') +
-        '\n💰 <b>' + t('tg_grand_total') + ': ' + fmt(grandTotal) + ' ' + t('som') + '</b>\n' +
-        '\n<i>Nina Spiska tizimi</i>';
-      sendTelegramMessage(tgMsg);
-
-      // AUDIT: spiska yopildi (telegram: false — sendTelegramMessage allaqachon yuboradi)
+      // AUDIT: spiska yopildi (telegram: false — chek oynasi allaqachon yuboradi)
       logAudit('spiska', 'update', custName, {
         entityId: sid,
         newValue: fmt(grandTotal) + " so'm",
