@@ -54,6 +54,13 @@ var ERR_TEXT = {
     too_many_attempts: "Juda ko'p urinish bo'ldi. Birozdan keyin qayta urinib ko'ring.",
     spiska_not_found: "Spiska topilmadi (o'chirilgan bo'lishi mumkin).",
     spiska_empty: "Spiskada mahsulot yo'q.",
+    bad_amount: "Summa noto'g'ri yozilgan.",
+    bad_rate: "Dollar kursi noto'g'ri yozilgan.",
+    bad_category: "Bunday turkum yo'q. Qaytadan tanlang.",
+    bad_name: "Nomi 2 dan 40 tagacha harf bo'lsin.",
+    name_taken: "Bunday turkum bor.",
+    bad_date: "Bu kunga yozib bo'lmaydi. Kunni tekshiring.",
+    not_found: "Yozuv topilmadi (o'chirilgan bo'lishi mumkin).",
     network: "Internet uzildi. Amal saqlangan-saqlanmaganini tekshirib, keyin qayta urinib ko'ring."
   },
   ru: {
@@ -65,6 +72,13 @@ var ERR_TEXT = {
     too_many_attempts: "Слишком много попыток. Попробуйте позже.",
     spiska_not_found: "Список не найден (возможно, удалён).",
     spiska_empty: "В списке нет товаров.",
+    bad_amount: "Сумма указана неверно.",
+    bad_rate: "Курс доллара указан неверно.",
+    bad_category: "Такой категории нет. Выберите заново.",
+    bad_name: "Название: от 2 до 40 букв.",
+    name_taken: "Такая категория уже есть.",
+    bad_date: "На этот день записать нельзя. Проверьте дату.",
+    not_found: "Запись не найдена (возможно, удалена).",
     network: "Нет связи. Проверьте, сохранилась ли операция, и повторите."
   }
 };
@@ -84,11 +98,8 @@ function newRequestId() {
 }
 // Bitta to'lov oynasi = bitta raqam: qayta bosilsa ham to'lov ikki marta yozilmaydi
 var payRequestId = null, debtRequestId = null;
-let currentFilter = '';
-let currentSpiskaSearch = '';
 let currentSpiskaId = null;
 let currentSpiskaData = null;
 let allProducts = [];
 let allCategories = [];
-let currentProductCatFilter = 'all';
 

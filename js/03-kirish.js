@@ -31,7 +31,6 @@ async function handleLogin() {
     currentAdmin = adminRes.data;
     localStorage.setItem(SESSION_KEY, token);
     localStorage.setItem('nina_admin', JSON.stringify(currentAdmin));
-    if (currentAdmin.theme) setTheme(currentAdmin.theme);
     showMainApp();
     return;
 
@@ -70,8 +69,7 @@ function showAccessRequestPanel(tgUser) {
   if (idEl) idEl.textContent = tgUser.id;
   if (nameEl) {
     var fullName = ((tgUser.first_name||'') + ' ' + (tgUser.last_name||'')).trim();
-    var uname = tgUser.username ? '@' + tgUser.username : '';
-    nameEl.textContent = [fullName, uname].filter(Boolean).join(' · ');
+      nameEl.textContent = [fullName, uname].filter(Boolean).join(' · ');
   }
 }
 
@@ -128,11 +126,6 @@ function showMainApp() {
   applyLang();
   initNumberFormatting();
 
-  // Til sozlamasini yangilash (settings radio)
-  var langRadios = document.querySelectorAll('input[name="lang"]');
-  var currentLang = getLang();
-  langRadios.forEach(function(r) { r.checked = (r.value === currentLang); });
-
   navigate('dashboard');
 
   // Tour — faqat birinchi kirganida
@@ -144,21 +137,14 @@ function showMainApp() {
 function updateAdminUI() {
   if (!currentAdmin) return;
   var name = currentAdmin.full_name || '—';
-  var uname = currentAdmin.username ? '@' + currentAdmin.username : '—';
   var ini = initials(name);
   var color = randomColor(name);
 
   // header
   var sName = document.getElementById('sidebar-name');
   var sAvatar = document.getElementById('sidebar-avatar');
-  var setName = document.getElementById('settings-admin-name');
-  var setUser = document.getElementById('settings-admin-username');
-  var setAvatar = document.getElementById('settings-avatar');
 
   if (sName) sName.textContent = name;
   if (sAvatar) { sAvatar.textContent = ini; sAvatar.style.background = color; }
-  if (setName) setName.textContent = name;
-  if (setUser) setUser.textContent = uname;
-  if (setAvatar) { setAvatar.textContent = ini; setAvatar.style.background = color; }
 }
 

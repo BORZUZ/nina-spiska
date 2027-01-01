@@ -1,6 +1,6 @@
 // Zaxira nusxa: bazadagi hamma ish ma'lumotlarini bitta faylga yuklab beradi (faqat bosh admin)
 var ZAXIRA_JADVALLAR = ['customers', 'customer_debts', 'payments', 'spiska', 'spiska_items', 'products', 'categories',
-  'warehouse_transactions', 'expenses', 'our_debts', 'debt_transactions', 'our_debt_payments', 'creditors', 'debt_history',
+  'warehouse_transactions', 'expenses', 'expense_categories', 'our_debts', 'debt_transactions', 'our_debt_payments', 'creditors', 'debt_history',
   'audit_log', 'admins_public'];
 
 async function zaxiraJadval(nom) {

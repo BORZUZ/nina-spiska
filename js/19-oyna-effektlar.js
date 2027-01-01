@@ -36,7 +36,6 @@ var _tgHaptic = null;
 
 function hapticLight()   { try { if (_tgHaptic) _tgHaptic.impactOccurred('light'); } catch(e) {} }
 function hapticMedium()  { try { if (_tgHaptic) _tgHaptic.impactOccurred('medium'); } catch(e) {} }
-function hapticRigid()   { try { if (_tgHaptic) _tgHaptic.impactOccurred('rigid'); } catch(e) {} }
 function hapticSuccess() { try { if (_tgHaptic) _tgHaptic.notificationOccurred('success'); } catch(e) {} }
 function hapticWarning() { try { if (_tgHaptic) _tgHaptic.notificationOccurred('warning'); } catch(e) {} }
 function hapticError()   { try { if (_tgHaptic) _tgHaptic.notificationOccurred('error'); } catch(e) {} }
@@ -51,21 +50,6 @@ function hapticSelect()  { try { if (_tgHaptic) _tgHaptic.selectionChanged(); } 
   var _ptrThreshold = 72;
   var _ptrEl = null;
   var _ptrHapticFired = false;
-
-  // Hozirgi aktiv sahifani yangilash funksiyasi
-  function _ptrReload() {
-    var activePage = document.querySelector('.page.active');
-    if (!activePage) return;
-    var id = activePage.id;
-    if (id === 'page-dashboard') loadDashboard();
-    else if (id === 'page-spiska') loadSpiskaList();
-    else if (id === 'page-customers') loadCustomers();
-    else if (id === 'page-products') loadProducts();
-    else if (id === 'page-history') loadHistory();
-    else if (id === 'page-stats') statsLoadCurrent();
-    else if (id === 'page-expenses') loadExpenses();
-    else if (id === 'page-our-debts') loadOurDebts();
-  }
 
   function _ptrInit() {
     _ptrEl = document.getElementById('ptr-indicator');
@@ -113,7 +97,7 @@ function hapticSelect()  { try { if (_tgHaptic) _tgHaptic.selectionChanged(); } 
         hapticSuccess();
         soundSheetOpen();
 
-        _ptrReload();
+        sahifaniYangila();
 
         // 1.6s dan keyin yopish
         setTimeout(function() {
@@ -141,15 +125,6 @@ function hapticSelect()  { try { if (_tgHaptic) _tgHaptic.selectionChanged(); } 
 
 
 var _audioCtx = null;
-var _soundEnabled = true;
-
-// localStorage dan ovoz holatini o'qish
-(function(){
-  try {
-    var saved = localStorage.getItem('ns_sound_enabled');
-    _soundEnabled = true; // doim yoqiq (yoqish/o'chirish olib tashlangan)
-  } catch(e) {}
-})();
 
 function _getAudioCtx() {
   if (!_audioCtx) {
@@ -163,7 +138,6 @@ function _getAudioCtx() {
 }
 
 function _playTone(opts) {
-  if (!_soundEnabled) return;
   var ctx = _getAudioCtx();
   if (!ctx) return;
   try {
@@ -218,25 +192,4 @@ function soundDelete() {
   _playTone({ freq:420, freqEnd:180, type:'sine', vol:0.13, dur:0.22 });
 }
 
-// Yangi element qo'shish — pop
-function soundAdd() {
-  _playTone({ freq:520, freqEnd:680, type:'sine', vol:0.13, dur:0.09 });
-}
-
-// Toggle switch
-function soundToggle() {
-  _playTone({ freq:560, freqEnd:480, type:'sine', vol:0.09, dur:0.06 });
-}
-
-// Ovozni yoqish/o'chirish
-function toggleSoundEnabled(val) {
-  _soundEnabled = true; val = true; // doim yoqiq
-  try { localStorage.setItem('ns_sound_enabled', val ? 'true' : 'false'); } catch(e) {}
-  // toggle holatini yangilash
-  var toggle = document.getElementById('sound-toggle');
-  if (toggle) toggle.checked = val;
-  if (val) soundSuccess();
-}
-
-window.toggleSoundEnabled = toggleSoundEnabled;
 

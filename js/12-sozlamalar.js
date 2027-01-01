@@ -1,48 +1,18 @@
-// ===================== HISTORY =====================
-async function loadHistory() {
-  var el = document.getElementById('history-list');
-  showLoading(el);
-  var res = await db.from('spiska').select('*, customers(full_name)')
-    .eq('status','closed').order('created_at',{ascending:false}).limit(100);
-  var list = res.data || [];
-  if (!list.length) {
-    el.innerHTML = renderEmpty(
-      '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>',
-      t('history_empty'), t('spiska_closed_banner')
-    );
-    return;
-  }
-  el.innerHTML = list.map(function(s) { return createSpiskaItem(s); }).join('');
-}
-
-// ===================== SETTINGS =====================
-function loadSettings() {
-  updateAdminUI();
-  var theme = getTheme();
-  var tToggle = document.getElementById('theme-toggle');
-  if (tToggle) tToggle.checked = theme === 'dark';
-  updateThemeUI(theme);
-  var lang = localStorage.getItem('nina_lang') || 'uz_latin';
-  document.querySelectorAll('input[name="lang"]').forEach(function(r) {
-    r.checked = r.value === lang;
-  });
-  // Audit tugmasi — faqat asosiy admin
-  var auditItem = document.getElementById('settings-audit-item');
-  if (auditItem && currentAdmin) {
-    var isMain = isMainAdmin();
-    var botItem = document.getElementById('settings-bot-item');
-    if (botItem) botItem.style.display = isMain ? 'flex' : 'none';
-    var zaxiraItem = document.getElementById('settings-backup-item');
-    if (zaxiraItem) zaxiraItem.style.display = isMain ? 'flex' : 'none';
-    auditItem.style.display = isMain ? 'flex' : 'none';
-    // Audit tugmasi tarjimasi
-    var aLbl = document.getElementById('s-audit-nav-label');
-    var aSub = document.getElementById('s-audit-nav-sub');
-    if (aLbl) aLbl.textContent = t('audit_menu_btn');
-    if (aSub) aSub.textContent = t('audit_menu_sub');
-  }
-  // Ovoz toggle holatini ko'rsatish
-  var sToggle = document.getElementById('sound-toggle');
-  if (sToggle) sToggle.checked = _soundEnabled;
-}
-
+// ===================== SOZLAMALAR =====================
+(function() {
+  var K = Korinish, ic = K.ic, h = htmlEscape, el = document.getElementById('bl-settings');
+  window.loadSettings = function() {
+    updateAdminUI();
+    var ega = isMainAdmin(), a = currentAdmin;
+    var q = function(b, rang, nom, izoh, f) { return '<button class="q" data-' + f + '><i class="ico ' + rang + '">' + ic(b) + '</i><span><b>' + nom + '</b><small>' + izoh + '</small></span>' + ic('on') + '</button>'; };
+    el.innerHTML = K.orqa() + '<div class="bt"><div><h1>' + L('Sozlamalar', 'Настройки') + '</h1></div></div><div class="ikki"><div class="kol"><div class="gr"><div class="q pr">' + K.av(a.full_name) + '<span><b>' + h(a.full_name || '—') + '</b><small>' + (ega ? L('Ega', 'Владелец') : L('Admin', 'Админ')) + (a.username ? ', @' + h(a.username) : '') + '</small></span></div></div>' +
+      '<h2>' + L('Hisobotlar', 'Отчёты') + '</h2><div class="gr">' + q('st', '', L('Statistika', 'Статистика'), L('Savdo, foyda, mijozlar, mahsulotlar', 'Продажи, прибыль, клиенты, товары'), 'n="stats"') + q('ham', 'sar', L('Xarajatlar', 'Расходы'), L('Yozish, nimaga ketgani', 'Записать, на что ушло'), 'n="expenses"') + q('ta', 'tl', L('Yopilgan spiskalar', 'Закрытые списки'), L("Oylar bo'yicha tarix", 'История по месяцам'), 'n="history"') +
+      (ega ? q('ko', 'sar', L('Amallar', 'Действия'), L('Kim, qachon, nima qildi', 'Кто, когда и что сделал'), 'n="audit"') : '') + '</div>' +
+      '<h2>' + L('Til', 'Язык') + '</h2>' + K.seg([['uz_latin', "O'zbekcha"], ['ru', 'Русский']], getLang() === 'ru' ? 'ru' : 'uz_latin', L('Til', 'Язык')) + '</div>' +
+      '<div class="kol"><h2>' + L('Boshqarish', 'Управление') + '</h2><div class="gr">' + q('tu', 'sar', L('Mahsulot turkumlari', 'Категории товаров'), allCategories.length ? L(allCategories.length + ' ta turkum', 'Всего: ' + allCategories.length) : L("Qo'shish, nomini o'zgartirish", 'Добавить, переименовать'), 'a="turkum"') +
+      q('ki', '', L("Adminlar ro'yxati", 'Список админов'), L("Ko'rish, to'xtatish", 'Посмотреть, отключить'), 'a="adminlar"') + q('mq', '', L('Yangi admin', 'Новый админ'), L("Yordamchi qo'shish", 'Добавить помощника'), 'a="admin"') + '</div>' +
+      (ega ? '<h2>' + L('Xavfsizlik', 'Безопасность') + '</h2><div class="gr">' + q('za', 'tl', L('Zaxira nusxa', 'Резервная копия'), '<span id="settings-backup-sub">' + L("Har kuni botga o'zi keladi. Hozir olish uchun bosing", 'Каждый день приходит в бот. Нажмите, чтобы скачать сейчас') + '</span>', 'a="zaxira"') + q('bo', '', L('Telegram bot', 'Telegram-бот'), L('Bot kalitini almashtirish', 'Заменить ключ бота'), 'a="bot"') + '</div>' : '') + '</div></div>';
+  };
+  el.addEventListener('click', function(e) { var b = e.target.closest('[data-f]'); if (b) changeLang(b.dataset.f); });
+  Object.assign(K.A, { turkum: openCategoryManageSheet, adminlar: openAdminListSheet, admin: function() { openAdminSheet(); }, zaxira: function() { zaxiraOl(); }, bot: function() { openBotSheet(); } });
+})();

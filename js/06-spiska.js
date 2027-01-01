@@ -5,23 +5,28 @@ async function openNewSpiskaSheet() {
   renderNewSpiskaCustomers(null);
   showSheet('new-spiska-sheet');
   try {
-    var both = await Promise.all([db.from('customer_debts').select('customer_id,balance'), fetchActiveCustomers()]);
-    var debts = {};
-    must(both[0]).data.forEach(function(d) { debts[d.customer_id] = Number(d.balance) || 0; });
-    renderNewSpiskaCustomers(debts);
+    var r = await Promise.all([db.from('customer_debts').select('customer_id,balance'), db.from('spiska').select('id,customer_id').eq('status', 'open'), fetchActiveCustomers()]);
+    var qarz = {}, ochiq = {};
+    must(r[0]).data.forEach(function(d) { qarz[d.customer_id] = Number(d.balance) || 0; });
+    must(r[1]).data.forEach(function(s) { ochiq[s.customer_id] = s.id; });
+    renderNewSpiskaCustomers(qarz, ochiq);
   } catch(e) { showToast(errText(e), 'error'); }
 }
-function renderNewSpiskaCustomers(debts) {
+// ochiq: ochiq spiskasi bor mijozlar. Ular bosilsa yangisi ochilmaydi, bori davom etadi
+function renderNewSpiskaCustomers(qarz, ochiq) {
   var el = document.getElementById('new-spiska-customers');
-  if (!allCustomersCache.length) { el.innerHTML = debts ? '<p>' + t('customer_empty_title') + '</p>' : '<div class="loading-spinner"><div class="spinner"></div></div>'; return; }
-  var html = allCustomersCache.map(function(c) {
-    var d = debts ? debts[c.id] || 0 : null;
-    return '<button data-id="' + c.id + '" onclick="createNewSpiska(\'' + c.id + '\')"><span>' + htmlEscape(c.full_name) + '</span>' +
-      '<small class="' + (d > 0 ? 'd' : '') + '">' + (d === null ? '' : d > 0 ? tn('debt', fmt(d)) : d < 0 ? tn('credit', fmt(-d)) : tn('noDebt')) + '</small></button>';
+  if (!allCustomersCache.length) { el.innerHTML = qarz ? '<p>' + t('customer_empty_title') + '</p>' : Korinish.kut; return; }
+  el.innerHTML = allCustomersCache.map(function(c) {
+    var d = qarz ? qarz[c.id] || 0 : null, o = ochiq && ochiq[c.id];
+    return '<button data-id="' + c.id + '"' + (o ? ' data-ochiq="' + o + '"' : '') + '>' + Korinish.av(c.full_name) + '<span>' + htmlEscape(c.full_name) + '</span>' +
+      (o ? '<small class="och">' + L("Ochig'i bor, davom etish", 'Есть открытый, продолжить') + '</small>'
+        : '<small class="' + (d > 0 ? 'd' : '') + '">' + (d === null ? '' : d > 0 ? tn('debt', fmt(d)) : d < 0 ? tn('credit', fmt(-d)) : tn('noDebt')) + '</small>') + '</button>';
   }).join('');
-  el.innerHTML = html;
 }
-
+document.getElementById('new-spiska-customers').addEventListener('click', function(e) {
+  var b = e.target.closest('button[data-id]'); if (!b) return;
+  if (b.dataset.ochiq) { hideSheet('new-spiska-sheet'); loadSpiskaDetail(b.dataset.ochiq); } else createNewSpiska(b.dataset.id);
+});
 var newSpiskaBusy = false;
 async function createNewSpiska(cid) {
   if (!cid || newSpiskaBusy) return;
@@ -54,46 +59,64 @@ async function createNewSpiska(cid) {
   finally { newSpiskaBusy = false; }
 }
 
-// ===================== SPISKA DETAIL =====================
-async function loadSpiskaDetail(spiskaId) {
-  currentSpiskaId = spiskaId;
-  document.querySelectorAll('.page').forEach(function(p) { p.classList.remove('active'); });
-  document.getElementById('page-spiska-detail').classList.add('active');
-  document.querySelectorAll('.nav-item').forEach(function(n) { n.classList.remove('active'); });
-  document.querySelectorAll('.sidebar-nav-item').forEach(function(n) { n.classList.remove('active'); });
-  document.getElementById('nav-spiska').classList.add('active');
-  var sNavSpiska = document.getElementById('snav-spiska');
-  if (sNavSpiska) sNavSpiska.classList.add('active');
-  document.getElementById('page-title').textContent = 'Spiska';
+// ===================== SPISKALAR RO'YXATI (tarix ham shu yerda) =====================
+(function() {
+  var K = Korinish, som = K.som, h = htmlEscape, el = document.getElementById('bl-spiska');
+  var S = { bor: false, filtr: '', izla: '', son: 30 };
+  var ism = function(s) { return (s.customers && s.customers.full_name) || '—'; };
+  K.spiskaFiltr = function(f) { S.filtr = f; S.izla = ''; S.son = 30; var i = document.getElementById('s-izla'); if (i) i.value = ''; if (S.bor) chiz(); };
 
-  // Shu spiskaning o'zi yangilanayotgan bo'lsa, ekran o'chib-yonmaydi
-  var el = document.getElementById('spiska-detail-content');
-  if (el.dataset.id !== spiskaId) el.innerHTML = '<div class="loading-spinner"><div class="spinner"></div></div>';
-  else showLoading(el);
+  window.loadSpiskaList = async function() {
+    if (!S.bor) el.innerHTML = K.kut; else chiz();
+    try {
+      var r = await Promise.all([
+        K.hammasi(function() { return db.from('spiska').select('*,customers(full_name),spiska_items(count)').order('created_at', { ascending: false }).order('id'); }),
+        db.from('spiska').select('id,spiska_items(quantity)').eq('status', 'open')
+      ]);
+      var soni = {};
+      must(r[1]).data.forEach(function(s) { soni[s.id] = s.spiska_items.reduce(function(a, i) { return a + Number(i.quantity); }, 0); });
+      r[0].forEach(function(s) { s.xil = s.spiska_items[0] ? s.spiska_items[0].count : 0; s.dona = soni[s.id] || 0; s.vaqt = spiskaVaqti(s); });
+      spiskaCache = r[0].sort(function(a, b) { return a.vaqt < b.vaqt ? 1 : -1; });
+      S.bor = true; chiz();
+    } catch(e) { if (S.bor) showToast(errText(e), 'error'); else el.innerHTML = K.xato(e); }
+  };
 
-  try {
-    var results = await Promise.all([
-      db.from('spiska').select('*, customers(*), admins(full_name)').eq('id', spiskaId).single(),
-      db.from('spiska_items').select('*').eq('spiska_id', spiskaId).order('created_at'),
-      allCategories.length ? null : loadCategories(),
-    ]);
-    if (currentSpiskaId !== spiskaId) return; // bu orada boshqa spiska ochilgan
-    var s = must(results[0]).data;
-    s.items = must(results[1]).data;
-    // Eski yozuvlarda category_id / product_code bo'sh bo'lishi mumkin — mahsulotdan to'ldiramiz
-    await enrichSpiskaItems(s.items);
-    // extra_debt maydonini olish (agar jadvalda bo'lsa)
-    s.extra_debt = s.extra_debt || 0;
-    if (currentSpiskaId !== spiskaId) return;
-    renderSpiskaDetail(s);
-    el.dataset.id = spiskaId;
-  } catch(e) {
-    if (currentSpiskaId !== spiskaId) return;
-    el.dataset.id = '';
-    el.innerHTML = '<div class="empty-state"><div class="empty-text">' + t("err_generic") + '</div></div>';
+  function chiz() {
+    var l = spiskaCache, o = l.filter(function(s) { return s.status === 'open'; }).length, y = L('Yangi spiska', 'Новый список');
+    if (!el.querySelector('.ich')) {
+      el.innerHTML = '<div class="tp"></div>' + K.izlash('s-izla', L('Mijoz ismi yoki oy', 'Имя клиента или месяц'), S.izla) + '<div class="sgj"></div><div class="ich"></div>';
+      document.getElementById('s-izla').oninput = function() { S.izla = this.value; S.son = 30; royxat(); };
+    }
+    el.querySelector('.tp').innerHTML = K.tepa(L('Spiskalar', 'Списки'), L(l.length + ' ta spiska', 'Всего: ' + l.length), 'yangi', 'pl', y);
+    el.querySelector('.sgj').innerHTML = K.seg([['', L('Hammasi', 'Все'), l.length], ['open', L('Ochiq', 'Открытые'), o], ['closed', L('Yopilgan', 'Закрытые'), l.length - o]], S.filtr, L('Saralash', 'Фильтр'));
+    royxat();
   }
-}
+  function royxat() {
+    var iz = qidiruvMatni(S.izla).trim(), oylik = {}, oy = '', html = '';
+    var l = spiskaCache.filter(function(s) { return (!S.filtr || s.status === S.filtr) && (!iz || qidiruvMatni(ism(s) + ' ' + K.sana(s.vaqt) + ' ' + K.oyNom(K.oyi(s.vaqt))).indexOf(iz) >= 0); });
+    var och = l.filter(function(s) { return s.status === 'open'; }), yop = l.filter(function(s) { return s.status !== 'open'; });
+    if (och.length) html += '<h2>' + L('Ochiq', 'Открытые') + '</h2><div class="gr">' + och.map(function(s) {
+      return '<button class="q" data-s="' + s.id + '">' + K.av(ism(s)) + '<span><b>' + h(ism(s)) + '</b><small>' + K.xil(s.xil) + ', ' + K.dona(s.dona) + '</small><small>' + som(s.total_amount) + ' ' + t('som') + '</small></span><span class="dav">' + L('Davom etish', 'Продолжить') + '</span></button>';
+    }).join('') + '</div>';
+    yop.forEach(function(s) { var k = K.oyi(s.vaqt), x = oylik[k] = oylik[k] || { n: 0, j: 0 }; x.n++; x.j += Number(s.total_amount); });
+    yop.slice(0, S.son).forEach(function(s) {
+      var k = K.oyi(s.vaqt);
+      if (k !== oy) { html += (oy ? '</div>' : '') + '<h2 class="oyb">' + K.oyNom(k) + '<small>' + L(oylik[k].n + ' ta', oylik[k].n + ' шт') + ', ' + K.mln(oylik[k].j) + '</small></h2><div class="gr">'; oy = k; }
+      html += '<button class="q" data-s="' + s.id + '">' + K.av(ism(s)) + '<span><b>' + h(ism(s)) + '</b><small>' + K.sana(s.vaqt) + ', ' + K.xil(s.xil) + '</small></span><em>' + som(s.total_amount) + '</em></button>';
+    });
+    if (oy) html += '</div>';
+    if (yop.length > S.son) html += '<div class="gr yq"><button class="q yan" data-yana="1">' + L('Yana ' + Math.min(30, yop.length - S.son) + " tasini ko'rsatish", 'Показать ещё ' + Math.min(30, yop.length - S.son)) + '</button></div>';
+    el.querySelector('.ich').innerHTML = html || '<div class="gr bsh"><span class="bm">' + (iz ? L('Bunday spiska topilmadi', 'Такой список не найден') : S.filtr === 'open' ? L("Hozir ochiq spiska yo'q", 'Сейчас нет открытых списков') : L("Hali spiska yo'q", 'Списков ещё нет')) + '</span></div>';
+  }
+  el.addEventListener('click', function(e) {
+    var b = e.target.closest('[data-f],[data-yana]'); if (!b) return;
+    if (b.dataset.yana) { S.son += 30; royxat(); } else { S.filtr = b.dataset.f; S.son = 30; chiz(); }
+  });
+  K.tilda.push(function() { el.innerHTML = ''; });
+  K.kozda.push(function() { if (S.bor && el.querySelector('.ich')) royxat(); });
+})();
 
+// ===================== SPISKA DETAIL =====================
 // Spiska qatorlarida category_id yoki product_code bo'sh bo'lsa (eski yozuvlar), mahsulotning
 // hozirgi ma'lumotidan to'ldiradi. FAQAT xotirada, ko'rsatish uchun — bazaga hech narsa yozilmaydi.
 // Har qanday xatoda indamay chiqib ketadi: spiska odatdagidek ochiladi.
@@ -134,12 +157,6 @@ function spiskaItemCode(item) {
   } catch(e) {}
   return '';
 }
-// Ilova ichidagi ro'yxat uchun (tema ranglariga mos)
-function spiskaCodeChip(item) {
-  var c = spiskaItemCode(item);
-  if (!c) return '';
-  return '<div style="margin:3px 0 1px"><span style="display:inline-block;font-family:JetBrains Mono,monospace;font-size:.7rem;font-weight:600;letter-spacing:.03em;color:var(--text-primary);background:var(--bg-tertiary);border:1px solid var(--border);border-radius:5px;padding:1px 6px">' + htmlEscape(c) + '</span></div>';
-}
 // Spiska ko'rish (screenshot) oynasi uchun — u doim och rangda
 function previewCodeChip(item) {
   var c = spiskaItemCode(item);
@@ -147,221 +164,96 @@ function previewCodeChip(item) {
   return '<span style="display:inline-block;margin-top:4px;font-family:monospace;font-size:11.5px;font-weight:600;letter-spacing:.03em;color:#0F172A;background:#F6F8FC;border:1px solid #E2E8F0;border-radius:5px;padding:1px 6px">' + htmlEscape(c) + '</span>';
 }
 
-function renderSpiskaItemRow(item, idx, isOpen) {
-  // Son oddiy yozuv: bilmasdan bosilsa o'zgarmaydi. Faqat qalamcha orqali, tasdiq bilan.
-  var buttons = isOpen
-    ? '<button class="ndel nq" onclick="editSpiskaItem(\'' + item.product_id + '\')" aria-label="' + tn('editQty') + '" title="' + tn('editQty') + '">' +
-        '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg></button>' +
-      '<button class="ndel" onclick="removeItem(\'' + item.id + '\')" aria-label="' + tn('remove') + '" title="' + tn('remove') + '">' +
-        '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14H5V6"/><path d="M9 6V3h6v3"/></svg></button>'
-    : '';
-  return '<div class="spiska-item-row nrow">' +
-    '<div class="spiska-item-num">' + idx + '</div>' +
-    '<div style="flex:1;min-width:0">' +
-      '<div class="spiska-item-name">' + htmlEscape(item.product_name) + '</div>' +
-      spiskaCodeChip(item) +
-      '<div class="spiska-item-detail">' + fmt(item.unit_price) + ' · ' + tn('sum') + ' ' + fmt(item.total_price) + '</div>' +
-    '</div>' +
-    '<b class="nson">' + fmt(item.quantity) + '</b>' + buttons +
-  '</div>';
-}
+// ---------- Bitta spiska sahifasi ----------
+(function() {
+  var K = Korinish, ic = K.ic, som = K.som, h = htmlEscape, $ = function(i) { return document.getElementById(i); };
+  var D = { id: null, tahrir: false, izla: '' }, el = $('spiska-detail-content');
+  var yig = function(l, f) { return l.reduce(function(a, x) { return a + (Number(f(x)) || 0); }, 0); };
 
-function renderSpiskaDetail(s) {
-  currentSpiskaData = s;
-  var el = document.getElementById('spiska-detail-content');
-  var isOpen = s.status === 'open';
-  var items = s.items || [];
-  var extraDebt = s.extra_debt || 0; // spiska ichidagi qo'shimcha qarz
-
-  // Mahsulotlar summasi
-  var productTotal = items.reduce(function(sum, i){ return sum + (i.total_price||0); }, 0);
-  // Umumiy jami = mahsulotlar + qo'shimcha qarz
-  var grandTotal = productTotal + extraDebt;
-
-  // Mahsulotlar jadval — kategoriya bo'yicha guruhlash
-  var itemsHtml = '';
-  if (items.length) {
-    // Kategoriya bo'yicha guruhlash
-    var hasCategories = allCategories.length > 0 && items.some(function(i){ return i.category_id; });
-    if (hasCategories) {
-      var groups = {};
-      var noCatItems = [];
-      var catOrder = [];
-      allCategories.forEach(function(c) { groups[c.id] = { cat: c, items: [] }; catOrder.push(c.id); });
-      items.forEach(function(item) {
-        if (item.category_id && groups[item.category_id]) groups[item.category_id].items.push(item);
-        else noCatItems.push(item);
-      });
-      var globalIdx = 0;
-      var catColors = ['var(--warning)','var(--accent)','var(--success)','var(--danger)','#7C3AED','#DB2777','#0891B2','#D97706'];
-      var colorIdx = 0;
-      itemsHtml = '<div class="spiska-items-table">';
-      catOrder.forEach(function(cid) {
-        var g = groups[cid];
-        if (!g.items.length) return;
-        var color = catColors[colorIdx % catColors.length];
-        colorIdx++;
-        itemsHtml += '<div style="border-left:2px solid ' + color + ';margin:4px 0 4px 4px;padding-left:8px;border-radius:0">';
-        itemsHtml += '<div style="font-size:.8rem;font-weight:700;color:var(--text-primary);padding:3px 0 2px;display:flex;align-items:center;gap:4px">' +
-          (g.cat.icon||'') + ' ' + htmlEscape(g.cat.name) + '</div>';
-        g.items.forEach(function(item) {
-          globalIdx++;
-          itemsHtml += renderSpiskaItemRow(item, globalIdx, isOpen);
-        });
-        itemsHtml += '</div>';
-      });
-      if (noCatItems.length) {
-        itemsHtml += '<div style="border-left:2px solid var(--text-muted);margin:4px 0 4px 4px;padding-left:8px;border-radius:0;opacity:.85">';
-        itemsHtml += '<div style="font-size:.8rem;font-weight:700;color:var(--text-primary);padding:3px 0 2px">' + t('cat_other') + '</div>';
-        noCatItems.forEach(function(item) {
-          globalIdx++;
-          itemsHtml += renderSpiskaItemRow(item, globalIdx, isOpen);
-        });
-        itemsHtml += '</div>';
-      }
-      itemsHtml += '</div>';
-    } else {
-      // Kategoriya yo'q — oddiy ro'yxat
-      itemsHtml = '<div class="spiska-items-table">' +
-        items.map(function(item, i) {
-          return renderSpiskaItemRow(item, i+1, isOpen);
-        }).join('') + '</div>';
+  window.loadSpiskaDetail = async function(id) {
+    currentSpiskaId = id;
+    K.och('spiska-detail', id);
+    // Shu spiskaning o'zi yangilanayotgan bo'lsa, ekran o'chib-yonmaydi
+    if (el.dataset.id !== id) { D = { id: id, tahrir: false, izla: '' }; el.dataset.id = ''; el.innerHTML = K.orqa() + K.kut; }
+    try {
+      var r = await Promise.all([
+        db.from('spiska').select('*, customers(*), admins(full_name)').eq('id', id).single(),
+        db.from('spiska_items').select('*').eq('spiska_id', id).order('created_at'),
+        allCategories.length ? null : loadCategories()
+      ]);
+      if (currentSpiskaId !== id) return; // bu orada boshqa spiska ochilgan
+      var s = must(r[0]).data;
+      s.items = must(r[1]).data;
+      // Eski yozuvlarda category_id / product_code bo'sh bo'lishi mumkin: mahsulotdan to'ldiramiz
+      await enrichSpiskaItems(s.items);
+      s.extra_debt = s.extra_debt || 0;
+      if (currentSpiskaId !== id) return;
+      currentSpiskaData = s;
+      if (s.status !== 'open') D.tahrir = false;
+      D.id = id; chiz();
+      el.dataset.id = id;
+    } catch(e) {
+      if (currentSpiskaId !== id) return;
+      // Eski holat ekranda qolsa, odam uni hozirgi deb o'ylaydi: shuning uchun faqat xato ko'rsatiladi
+      currentSpiskaData = null; el.dataset.id = '';
+      el.innerHTML = K.orqa() + K.xato(e); panel();
     }
-  } else {
-    itemsHtml = renderEmpty(
-      '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/></svg>',
-      t('spiska_add_item'), t('spiska_add_item')
-    );
+  };
+
+  function chiz() {
+    var s = currentSpiskaData, ochiq = s.status === 'open', l = s.items, q = +s.extra_debt || 0, c = s.customers || {};
+    var jami = yig(l, function(i) { return i.total_price; }), dona = yig(l, function(i) { return i.quantity; }), sm = '<small>' + t('som') + '</small>';
+    var tz = '<div class="tz"><button data-a="dmijoz">' + ic('ki') + L('Mijoz', 'Клиент') + '</button>' + K.tel(c.phone) +
+      (l.length ? '<button data-a="drasm">' + ic('ra') + L('Rasmi', 'Картинка') + '</button><button data-a="dnusxa">' + ic('nu') + L('Matnini olish', 'Копировать') + '</button>' : '') + '</div>';
+    el.innerHTML = K.orqa(ochiq && l.length ? 'dtahrir' : '', D.tahrir ? L('Tayyor', 'Готово') : L("O'zgartirish", 'Изменить')) +
+      '<div class="ikki sdi"><div class="kol"><div class="pul ' + (ochiq ? '' : 'ok') + '"><div class="u">' + (ochiq ? L('Ochiq spiska', 'Открытый список') : L('Yopilgan, qarzga yozilgan', 'Закрыт, записан в долг')) + K.koz() + '</div>' +
+      '<b class="sn">' + h(c.full_name || '—') + '</b><div class="s">' + som(jami + q) + sm + '</div><p>' + K.xil(l.length) + ', ' + K.dona(dona) + ', ' + K.sana(spiskaVaqti(s)) + '</p></div>' + tz +
+      (q ? '<div class="gr"><div class="q"><span>' + L('Mahsulotlar', 'Товары') + '</span><em>' + som(jami) + '</em></div><div class="q"><span>' + (q > 0 ? L('Oldingi qarzi', 'Прежний долг') : L('Mijozning haqqi', 'Переплата клиента')) + '</span><em class="' + (q > 0 ? 'qz' : 'hq') + '">' + (q > 0 ? '+' : '−') + som(Math.abs(q)) + '</em></div></div>' : '') +
+      '<div class="ost kmp"></div></div><div class="kol">' + (l.length > 10 ? K.izlash('d-izla', L('Shu spiskadan izlash', 'Поиск в этом списке'), D.izla) : '') + '<div class="ich"></div></div></div><div class="ost tel"></div>';
+    var ost = (ochiq ? '<div class="gr"><button class="q yan" data-a="dqarz">' + (q ? L("Oldingi qarzni o'zgartirish", 'Изменить прежний долг') : L("Oldingi qarzni ko'rsatish", 'Показать прежний долг')) + '</button></div>' : '') +
+      '<div class="gr xv"><button class="q" data-a="dochir">' + L("Spiskani o'chirish", 'Удалить список') + '</button></div>';
+    el.querySelectorAll('.ost').forEach(function(x) { x.innerHTML = (x.classList.contains('kmp') && ochiq ? '<div class="kt">' + tugmalar(l) + '</div>' : '') + ost; });
+    var i = $('d-izla'); if (i) i.oninput = function() { D.izla = this.value; royxat(); };
+    royxat(); panel();
   }
 
-  // Hisob bloki: mahsulot + qarz(yoki kredit) = jami
-  var calcHtml = '';
-  if (items.length || extraDebt !== 0) {
-    calcHtml =
-      '<div style="border:1px solid var(--border);border-radius:var(--radius-md);overflow:hidden;margin-top:4px;margin-bottom:4px">' +
-        // Mahsulotlar summasi
-        '<div style="display:flex;justify-content:space-between;padding:10px 14px;background:var(--bg-card)">' +
-          '<span style="font-size:.82rem;color:var(--text-muted)">📦 Mahsulotlar</span>' +
-          '<span style="font-weight:700;font-family:JetBrains Mono,monospace;font-size:.88rem">' + fmt(productTotal) + " so'm</span>" +
-        '</div>' +
-        // Qarz yoki kredit qatori (agar bor bo'lsa)
-        (extraDebt > 0
-          ? '<div style="display:flex;justify-content:space-between;padding:10px 14px;background:var(--danger-light);border-top:1px solid var(--border)">' +
-              '<span style="font-size:.82rem;color:var(--danger);display:flex;align-items:center;gap:4px">' +
-                '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>' +
-                ' Oldingi qarz (ko\'rsatish uchun)' +
-              '</span>' +
-              '<span style="font-weight:700;color:var(--danger);font-family:JetBrains Mono,monospace;font-size:.88rem">+' + fmt(extraDebt) + " so'm</span>" +
-            '</div>'
-          : extraDebt < 0
-          ? '<div style="display:flex;justify-content:space-between;padding:10px 14px;background:var(--accent-light);border-top:1px solid var(--border)">' +
-              '<span style="font-size:.82rem;color:var(--accent);display:flex;align-items:center;gap:4px">' +
-                '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M9.5 10.5 12 8l2.5 2.5"/><line x1="8" y1="16" x2="16" y2="16"/></svg>' +
-                ' 🔵 ' + t('spiska_extra_credit_row_label') +
-              '</span>' +
-              '<span style="font-weight:700;color:var(--accent);font-family:JetBrains Mono,monospace;font-size:.88rem">-' + fmt(Math.abs(extraDebt)) + " so'm</span>" +
-            '</div>'
-          : '') +
-        // JAMI
-        '<div class="spiska-total-row" style="border-radius:0;margin:0">' +
-          '<span class="spiska-total-label">' + t('spiska_grand_total') + '</span>' +
-          '<span class="spiska-total-value">' + fmt(grandTotal) + " so'm</span>" +
-        '</div>' +
-      '</div>';
+  function tugmalar(l) {
+    return D.tahrir ? '<button class="a1" data-a="dtahrir">' + ic('ok') + L('Tayyor', 'Готово') + '</button>'
+      : '<button class="a2" data-a="dqosh">' + ic('pl') + L('Mahsulot', 'Товар') + '</button><button class="a1" data-a="dyop"' + (l.length ? '' : ' disabled') + '>' + ic('ok') + L('Tekshirib yopish', 'Проверить и закрыть') + '</button>';
   }
 
-  // Tugmalar — VARIANT 3 (Pro):
-  // Yuqorida 2 ta asosiy tugma yon-yon: Mahsulot (ko'k) + Yakunlash (yashil)
-  // Pastda 2 ta yordamchi matn link: Qarz qo'shish (sariq) va O'chirish (sust)
-  var actionHtml = isOpen
-    ? '<div style="display:flex;flex-direction:column;margin-top:12px">' +
-        // ASOSIY 2 ta tugma — yon-yon
-        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">' +
-          // 1) Mahsulot qo'shish — ko'k, asosiy
-          '<button class="btn btn-full" onclick="openAddItemSheet()" style="height:50px;background:var(--accent);color:#fff;border:none;border-radius:var(--radius-md);font-size:.88rem;font-weight:700;box-shadow:0 1px 2px rgba(59,130,246,.15);gap:6px">' +
-            '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>' +
-            ' ' + t('spiska_add_item') +
-          '</button>' +
-          // 2) Yakunlash — yashil, asosiy maqsad
-          '<button class="btn btn-success btn-full" onclick="openSpiskaCheck(\'' + s.id + '\')"' + (items.length ? '' : ' disabled') + ' style="height:50px;font-size:.88rem;font-weight:700;border-radius:var(--radius-md);box-shadow:0 1px 2px rgba(16,185,129,.15);gap:6px">' +
-            '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' +
-            ' ' + t('spiska_close_btn') +
-          '</button>' +
-        '</div>' +
-        // YORDAMCHI 2 ta — pastda matn shaklida, sust
-        '<div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--border);padding-top:10px;margin-top:4px">' +
-          // Qarz qo'shish — sariq matn
-          '<button onclick="openSpiskaDebtSheet()" style="display:flex;align-items:center;gap:6px;background:transparent;border:none;color:var(--warning);cursor:pointer;font-family:inherit;font-size:.78rem;font-weight:600;padding:6px 8px;border-radius:var(--radius-sm)" onmouseover="this.style.background=\'var(--warning-light)\'" onmouseout="this.style.background=\'transparent\'">' +
-            '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>' +
-            (extraDebt > 0 ? ' ' + t('spiska_edit_debt', fmt(extraDebt)) : extraDebt < 0 ? ' ' + t('spiska_edit_credit', fmt(Math.abs(extraDebt))) : ' ' + t('spiska_add_debt')) +
-          '</button>' +
-          // O'chirish — eng sust, kurinar-kurinmas
-          '<button onclick="confirmDeleteSpiska(\'' + s.id + '\')" style="display:flex;align-items:center;gap:6px;background:transparent;border:none;color:var(--text-muted);cursor:pointer;font-family:inherit;font-size:.78rem;font-weight:500;padding:6px 8px;border-radius:var(--radius-sm);opacity:.65" onmouseover="this.style.opacity=1;this.style.color=\'var(--danger)\'" onmouseout="this.style.opacity=.65;this.style.color=\'var(--text-muted)\'">' +
-            '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>' +
-            ' ' + t('spiska_delete_btn') +
-          '</button>' +
-        '</div>' +
-      '</div>'
-    : '<div style="display:flex;flex-direction:column;gap:8px;margin-top:12px">' +
-        '<div class="info-banner">' +
-          '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>' +
-          ' ' + t('spiska_closed_banner') +
-        '</div>' +
-        (items.length
-          ? '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
-              '<button class="btn btn-full" onclick="openSpiskaPreview()" style="height:58px;background:var(--accent);color:#fff;border:none;flex-direction:column;gap:3px;border-radius:var(--radius-md)">' +
-                '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>' +
-                '<span style="font-size:.72rem;font-weight:700;line-height:1.2">Ko\'rish</span>' +
-                '<span style="font-size:.62rem;opacity:.8;font-weight:500">Screenshot → Telegram</span>' +
-              '</button>' +
-              '<button class="btn btn-full" onclick="copySpiskaText()" style="height:58px;background:var(--success);color:#fff;border:none;flex-direction:column;gap:3px;border-radius:var(--radius-md)">' +
-                '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>' +
-                '<span style="font-size:.72rem;font-weight:700;line-height:1.2">Matn nusxa</span>' +
-                '<span style="font-size:.62rem;opacity:.8;font-weight:500">Clipboard → Yuborish</span>' +
-              '</button>' +
-            '</div>'
-          : '') +
-        // O'chirish — sust matn shaklida (yopilgan holatda ham)
-        '<div style="display:flex;justify-content:flex-end;border-top:1px solid var(--border);padding-top:10px;margin-top:8px">' +
-          '<button onclick="confirmDeleteSpiska(\'' + s.id + '\')" style="display:flex;align-items:center;gap:6px;background:transparent;border:none;color:var(--text-muted);cursor:pointer;font-family:inherit;font-size:.78rem;font-weight:500;padding:6px 8px;border-radius:var(--radius-sm);opacity:.65" onmouseover="this.style.opacity=1;this.style.color=\'var(--danger)\'" onmouseout="this.style.opacity=.65;this.style.color=\'var(--text-muted)\'">' +
-            '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>' +
-            ' ' + t('spiska_delete_btn') +
-          '</button>' +
-        '</div>' +
-      '</div>';
+  // Turkumlar bo'yicha. Son oddiy yozuv: faqat "O'zgartirish" ichidagi qalamcha orqali, tasdiq bilan o'zgaradi
+  function royxat() {
+    var l = currentSpiskaData.items, n = 0, gr = { yoq: [] }, iz = qidiruvMatni(D.izla).trim();
+    allCategories.forEach(function(c) { gr[c.id] = []; });
+    l.forEach(function(i) { (gr[i.category_id] || gr.yoq).push(i); });
+    var html = allCategories.concat([{ id: 'yoq', name: t('cat_other') }]).map(function(c) {
+      var q = gr[c.id].map(function(i) {
+        n++; var kod = spiskaItemCode(i), nom = h(i.product_name);
+        if (iz && qidiruvMatni(i.product_name + ' ' + kod).indexOf(iz) < 0) return '';
+        return '<div class="q dq">' + (D.tahrir ? '<button class="mn" data-ol="' + i.id + '" aria-label="' + tn('remove') + ': ' + nom + '">' + ic('mn') + '</button>' : '<i>' + n + '</i>') +
+          '<span><b>' + nom + '</b><small>' + (kod ? L('Kod', 'Код') + ' <strong>' + h(kod) + '</strong>, ' : '') + fmt(i.unit_price) + '</small></span><em><b class="nson">' + fmt(i.quantity) + '</b><small>' + som(i.total_price) + '</small></em>' +
+          (D.tahrir ? '<button class="qal" data-son="' + i.product_id + '" aria-label="' + tn('editQty') + ': ' + nom + '">' + ic('qa') + '</button>' : '') + '</div>';
+      }).join('');
+      return q && '<h2 class="oyb">' + h(c.name) + '<small>' + K.dona(yig(gr[c.id], function(i) { return i.quantity; })) + '</small></h2><div class="gr">' + q + '</div>';
+    }).join('');
+    el.querySelector('.ich').innerHTML = html || '<div class="gr bsh">' + (iz ? '<span class="bm">' + L("Bu spiskada bunday mahsulot yo'q", 'В этом списке такого товара нет') + '</span>' : '<button class="q yan" data-a="dqosh">' + L("Birinchi mahsulotni qo'shish", 'Добавить первый товар') + '</button>') + '</div>';
+  }
 
-  var customerName = (s.customers && s.customers.full_name) || '—';
-  var customerPhone = (s.customers && s.customers.phone) || null;
+  // Telefonda: pastki menyu o'rnida shu spiskaning ikki asosiy tugmasi turadi
+  function panel() {
+    var s = currentSpiskaData, o = !!s && s.status === 'open' && s.id === D.id;
+    document.documentElement.classList.toggle('pbor', o); $('spiska-panel').innerHTML = o ? tugmalar(s.items) : '';
+  }
 
-  el.innerHTML =
-    '<button class="back-btn" onclick="navigate(\'spiska\')">' +
-      '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>' +
-      ' ' + t('spiska_back') +
-    '</button>' +
-    '<div class="card" style="margin-bottom:12px">' +
-      '<div class="card-row">' +
-        '<span class="card-row-label"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg> ' + t('spiska_customer') + '</span>' +
-        '<strong>' + customerName + '</strong>' +
-      '</div>' +
-      (customerPhone ? '<div class="card-row"><span class="card-row-label"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.89 12 19.79 19.79 0 0 1 1.92 3.32C1.88 2.18 2.73 1 3.92 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 8.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg> Telefon</span><span>' + customerPhone + '</span></div>' : '') +
-      '<div class="card-row">' +
-        '<span class="card-row-label"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg> ' + t('spiska_date') + '</span>' +
-        '<span>' + fmtDate(s.created_at) + '</span>' +
-      '</div>' +
-      '<div class="card-row" style="border:none">' +
-        '<span class="card-row-label"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg> ' + t('spiska_status') + '</span>' +
-        (isOpen ? '<span class="badge badge-open">' + t('badge_open') + '</span>' : '<span class="badge badge-closed">' + t('badge_closed') + '</span>') +
-      '</div>' +
-    '</div>' +
-    '<div class="section-label">' + t('spiska_items_label') + ' (' + items.length + ')' +
-      (items.length ? ' · <span style="color:var(--accent);font-weight:800">' + t('jami') + ' ' + Math.round(items.reduce(function(s,i){return s+(i.quantity||0);},0)) + ' dona</span>' : '') +
-    '</div>' +
-    itemsHtml +
-    calcHtml +
-    actionHtml;
-}
-
-// ===================== PDF / PRINT EKSPORT =====================
+  Object.assign(K.A, {
+    dtahrir: function() { D.tahrir = !D.tahrir; var y = scrollY; chiz(); scrollTo(0, y); },
+    dqosh: function() { D.tahrir = false; openAddItemSheet(); }, dyop: function() { openSpiskaCheck(D.id); }, dmijoz: function() { loadCustomerDetail(currentSpiskaData.customer_id); },
+    drasm: openSpiskaPreview, dnusxa: copySpiskaText, dqarz: openSpiskaDebtSheet, dochir: function() { confirmDeleteSpiska(D.id); }
+  });
+  el.addEventListener('click', function(e) { var b = e.target.closest('[data-ol],[data-son]'); if (b) b.dataset.ol ? removeItem(b.dataset.ol) : editSpiskaItem(b.dataset.son); });
+  K.kozda.push(function() { if (K.ochiqmi('spiska-detail') && currentSpiskaData) chiz(); });
+})();
 
 // ===================== SPISKA KO'RISH (SCREENSHOT UCHUN) =====================
 function openSpiskaPreview() {
@@ -482,7 +374,7 @@ function openSpiskaPreview() {
               (custPhone ? '<div style="font-size:12px;color:rgba(255,255,255,.7);margin-top:2px">' + custPhone + '</div>' : '') +
             '</div>' +
             '<div style="text-align:right;flex-shrink:0;margin-left:12px">' +
-              '<div style="font-size:11px;color:rgba(255,255,255,.5)">' + fmtDateShort(s.created_at) + '</div>' +
+              '<div style="font-size:11px;color:rgba(255,255,255,.5)">' + fmtDateShort(spiskaVaqti(s)) + '</div>' +
               '<div style="display:inline-flex;align-items:center;background:rgba(255,255,255,.15);border-radius:10px;padding:2px 7px;font-size:8px;font-weight:700;letter-spacing:.03em;margin-top:3px">NINA SPISKA</div>' +
             '</div>' +
           '</div>' +
@@ -553,21 +445,10 @@ function openSpiskaPreview() {
 
   document.getElementById('preview-back-btn').addEventListener('click', function() {
     var el = document.getElementById('spiska-preview-overlay');
-    if (el) el.parentNode.removeChild(el);
+    if (el) el.remove();
+    Korinish.tgOrqa();
   });
-
-  if (window.Telegram && window.Telegram.WebApp) {
-    try {
-      Telegram.WebApp.BackButton.show();
-      Telegram.WebApp.BackButton.onClick(function() {
-        var el = document.getElementById('spiska-preview-overlay');
-        if (el) {
-          el.parentNode.removeChild(el);
-          Telegram.WebApp.BackButton.hide();
-        }
-      });
-    } catch(e) {}
-  }
+  Korinish.tgOrqa();
 }
 
 // ===================== MATN NUSXALASH =====================
@@ -587,7 +468,7 @@ function copySpiskaText() {
   var lines = [];
 
   // Bosh qism
-  lines.push(custName + ' | ' + fmtDateShort(s.created_at));
+  lines.push(custName + ' | ' + fmtDateShort(spiskaVaqti(s)));
   lines.push('');
 
   // Kategoriya bo'yicha guruhlash

@@ -20,8 +20,9 @@ function yuklanmadi() {
 <link rel="preconnect" href="https://khxdzqrxrbrzvqntyjzw.supabase.co" crossorigin>
 <link media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <script defer src="vendor/supabase-2.121.0.js" onerror="yuklanmadi()"></script>
-<link rel="stylesheet" href="css/style.css?v=20270101-5">
-<link rel="stylesheet" href="css/tanlash.css?v=20270101-5">
+<link rel="stylesheet" href="css/style.css?v=20270101-6">
+<link rel="stylesheet" href="css/tanlash.css?v=20270101-6">
+<link rel="stylesheet" href="css/korinish.css?v=20270101-6">
 <script>
 // Oldin kirgan odamga kirish oynasi bir zum ham ko'rinmaydi
 if (localStorage.getItem('nina_admin') && localStorage.getItem('nina_session')) document.documentElement.classList.add('kirgan');
@@ -158,6 +159,10 @@ if (localStorage.getItem('nina_admin') && localStorage.getItem('nina_session')) 
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
         Statistika
       </button>
+      <button class="sidebar-nav-item" onclick="navigate('expenses')" id="snav-expenses">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h13v4M3 7v10a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2z"/><path d="M16 14h.01"/></svg>
+        Xarajatlar
+      </button>
       <div class="sidebar-footer">
         <button class="sidebar-nav-item" onclick="navigate('settings')" id="snav-settings">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
@@ -187,727 +192,40 @@ if (localStorage.getItem('nina_admin') && localStorage.getItem('nina_session')) 
           <span class="header-title" id="page-title">Bosh sahifa</span>
         </div>
         <div class="header-actions">
-          <button class="header-btn" onclick="toggleTheme()" id="theme-header-btn" title="Tema almashtirish" style="display:none">
-            <svg id="theme-icon-header" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
-          </button>
+          
         </div>
       </header>
 
       <!-- DASHBOARD -->
-      <div id="page-dashboard" class="page active">
-        <div class="page-content">
-          <div class="section-header">
-            <div>
-              <h2 class="section-title" id="pg-dash-title">Bosh sahifa</h2>
-              <div style="font-size:.78rem;color:var(--text-muted);margin-top:2px" id="today-date"></div>
-            </div>
-            <div style="display:flex;align-items:center;gap:8px">
-              <!-- Bildirishnoma qo'ng'irog'i — faqat asosiy admin ko'radi -->
-              <button id="bell-btn" onclick="openNotifSheet()" style="display:none;position:relative;width:40px;height:40px;border-radius:12px;background:var(--bg-card);border:1px solid var(--border);color:var(--text-secondary);cursor:pointer;align-items:center;justify-content:center;transition:all .15s" onmouseover="this.style.background=\'var(--bg-tertiary)\';this.style.color=\'var(--text-primary)\'" onmouseout="this.style.background=\'var(--bg-card)\';this.style.color=\'var(--text-secondary)\'">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
-                <span id="bell-badge" style="display:none;position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--danger);color:#fff;font-size:.65rem;font-weight:800;display:none;align-items:center;justify-content:center;border:2px solid var(--bg);font-family:JetBrains Mono,monospace">0</span>
-              </button>
-              <button class="btn btn-primary btn-sm" onclick="openNewSpiskaSheet()" id="pg-dash-newbtn">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                Yangi spiska
-              </button>
-            </div>
-          </div>
-
-          <div class="stats-grid">
-            <div class="stat-card">
-              <div class="stat-card-icon blue">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-              </div>
-              <div class="stat-label" id="sl-open">Ochiq</div>
-              <div class="stat-value" id="stat-open">—</div>
-              <div class="stat-trend" id="st-open">Faol spiskalar</div>
-            </div>
-            <div class="stat-card">
-              <div class="stat-card-icon green">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-              </div>
-              <div class="stat-label" id="sl-closed">Yopilgan</div>
-              <div class="stat-value" id="stat-closed">—</div>
-              <div class="stat-trend" id="st-closed">Yakunlangan</div>
-            </div>
-            <div class="stat-card">
-              <div class="stat-card-icon purple">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-              </div>
-              <div class="stat-label" id="sl-customers">Mijozlar</div>
-              <div class="stat-value" id="stat-customers">—</div>
-              <div class="stat-trend" id="st-customers">Jami mijozlar</div>
-            </div>
-            <div class="stat-card">
-              <div class="stat-card-icon amber">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/></svg>
-              </div>
-              <div class="stat-label" id="sl-products">Mahsulotlar</div>
-              <div class="stat-value" id="stat-products">—</div>
-              <div class="stat-trend" id="st-products">Aktiv mahsulot</div>
-            </div>
-          </div>
-
-          <!-- Jami dona stat karta -->
-          <div class="stat-card" style="margin-bottom:24px">
-            <div class="stat-card-icon" style="background:#F0FDF4;color:#16A34A">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
-            </div>
-            <div class="stat-label">Jami sotilgan</div>
-            <div class="stat-value" id="stat-total-items">—</div>
-            <div class="stat-trend">dona mahsulot</div>
-          </div>
-
-          <div class="section-label" id="pg-dash-recent">SO'NGGI SPISKALAR</div>
-          <div id="recent-spiska-list" class="list-container"></div>
-        </div>
-      </div>
+      <div id="page-dashboard" class="page active"><div class="bosh" id="bosh"></div></div>
 
       <!-- SPISKA LIST -->
-      <div id="page-spiska" class="page">
-        <div class="page-content">
-          <div class="section-header">
-            <h2 class="section-title" id="pg-spiska-title">Spiskalar</h2>
-            <button class="btn-fab" onclick="openNewSpiskaSheet()" style="width:44px;height:44px;border-radius:14px">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            </button>
-          </div>
-          <div class="filter-tabs">
-            <button class="filter-tab active" id="ft-spiska-all" onclick="filterSpiska(this,'')">Barchasi</button>
-            <button class="filter-tab" id="ft-spiska-open" onclick="filterSpiska(this,'open')">Ochiq</button>
-            <button class="filter-tab" id="ft-spiska-closed" onclick="filterSpiska(this,'closed')">Yopilgan</button>
-          </div>
-          <div class="search-wrap" style="margin-bottom:12px">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <input type="search" class="search-input" id="spiska-search" placeholder="Mijoz ismi bo'yicha qidirish..." oninput="searchSpiska(this.value)">
-          </div>
-          <div id="spiska-list" class="list-container"></div>
-        </div>
-      </div>
+      <div id="page-spiska" class="page"><div class="bl" id="bl-spiska"></div></div>
 
       <!-- SPISKA DETAIL -->
-      <div id="page-spiska-detail" class="page">
-        <div class="page-content">
-          <div id="spiska-detail-content"></div>
-        </div>
-      </div>
+      <div id="page-spiska-detail" class="page"><div class="bl" id="spiska-detail-content"></div></div>
 
       <!-- STATISTIKA -->
-      <div id="page-stats" class="page">
-        <div class="page-content">
-
-          <!-- Sub-bo'limlar tabs -->
-          <div class="stats-sub-tabs-wrap">
-            <button class="stats-sub-tab active" id="stab-overview" onclick="switchStatsSub('overview')">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="9" height="9" rx="2"/><rect x="13" y="2" width="9" height="9" rx="2"/><rect x="2" y="13" width="9" height="9" rx="2"/><rect x="13" y="13" width="9" height="9" rx="2"/></svg>
-              Umumiy
-            </button>
-            <button class="stats-sub-tab" id="stab-customers" onclick="switchStatsSub('customers')">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-              Mijozlar
-            </button>
-            <button class="stats-sub-tab" id="stab-products" onclick="switchStatsSub('products')">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
-              Mahsulotlar
-            </button>
-            <button class="stats-sub-tab" id="stab-spiska" onclick="switchStatsSub('spiska')">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><line x1="10" y1="9" x2="8" y2="9"/></svg>
-              Spiska
-            </button>
-            <button class="stats-sub-tab" id="stab-expenses" onclick="switchStatsSub('expenses')">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-              Xarajatlar
-            </button>
-            <button class="stats-sub-tab" id="stab-ourdebts" onclick="switchStatsSub('ourdebts')">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
-              Bizning qarz
-            </button>
-          </div>
-
-          <!-- Filter (har sub-bo'lim uchun umumiy) -->
-          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:16px" id="stats-filter-row">
-            <div class="filter-tabs" style="margin-bottom:0;flex-wrap:wrap">
-              <button class="filter-tab active" id="ft-stats-today"  onclick="statsSetPeriod(this,'today')" data-period="today">Bugun</button>
-              <button class="filter-tab"        id="ft-stats-week"   onclick="statsSetPeriod(this,'week')">7 kun</button>
-              <button class="filter-tab"        id="ft-stats-month"  onclick="statsSetPeriod(this,'month')">30 kun</button>
-              <button class="filter-tab"        id="ft-stats-all"    onclick="statsSetPeriod(this,'all')">Hammasi</button>
-              <button class="filter-tab"        id="ft-stats-custom" onclick="statsSetPeriod(this,'custom')">Custom</button>
-            </div>
-            <div id="stats-custom-dates" style="display:none;gap:6px;align-items:center;flex-wrap:wrap">
-              <input type="date" id="stats-date-from" style="font-size:.78rem;padding:5px 8px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--bg-input);color:var(--text-primary)" onchange="statsLoadCurrent()">
-              <span style="font-size:.75rem;color:var(--text-muted)">—</span>
-              <input type="date" id="stats-date-to"   style="font-size:.78rem;padding:5px 8px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--bg-input);color:var(--text-primary)" onchange="statsLoadCurrent()">
-            </div>
-          </div>
-
-          <!-- ====== OVERVIEW ====== -->
-          <div id="stats-section-overview">
-            <div class="stats-grid" style="margin-bottom:16px">
-              <div class="stat-card"><div class="stat-card-icon blue"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div><div class="stat-label" id="sl-ov-revenue">Jami daromad</div><div class="stat-value" id="ov-revenue" style="font-size:1.3rem">—</div><div class="stat-trend" id="st-ov-som">so'm</div></div>
-              <div class="stat-card"><div class="stat-card-icon green"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div><div class="stat-label" id="sl-ov-orders">Spiskalar</div><div class="stat-value" id="ov-orders">—</div><div class="stat-trend" id="ov-orders-t">yopilgan</div></div>
-              <div class="stat-card"><div class="stat-card-icon amber"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div><div class="stat-label" id="sl-ov-customers">Aktiv mijozlar</div><div class="stat-value" id="ov-customers">—</div><div class="stat-trend" id="st-ov-ordered">buyurtma bergan</div></div>
-              <div class="stat-card"><div class="stat-card-icon" style="background:var(--danger-light);color:var(--danger)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div><div class="stat-label" id="sl-ov-debt">Jami qarz</div><div class="stat-value" id="ov-debt" style="font-size:1.3rem;color:var(--danger)">—</div><div class="stat-trend" id="st-ov-unpaid">to'lanmagan</div></div>
-              <div class="stat-card" style="grid-column:1/-1;border:1.5px solid rgba(16,185,129,.25);background:var(--success-light)">
-                <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
-                  <div><div class="stat-card-icon" style="background:rgba(16,185,129,.15);color:var(--success);margin-bottom:10px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg></div><div class="stat-label" style="color:var(--success)" id="sl-ov-profit">SOF FOYDA</div><div class="stat-value" id="ov-net-profit" style="font-size:1.5rem;color:var(--success)">—</div></div>
-                  <div style="display:flex;flex-direction:column;gap:5px;min-width:140px">
-                    <div style="display:flex;justify-content:space-between;gap:12px"><span style="font-size:.75rem;color:var(--text-muted)" id="sl-ov-pr-rev">Daromad:</span><span style="font-size:.78rem;font-weight:700;font-family:'JetBrains Mono',monospace" id="ov-pr-rev">—</span></div>
-                    <div style="display:flex;justify-content:space-between;gap:12px"><span style="font-size:.75rem;color:var(--text-muted)" id="sl-ov-pr-cost">Tan narxi:</span><span style="font-size:.78rem;font-weight:700;color:var(--danger);font-family:'JetBrains Mono',monospace" id="ov-pr-cost">—</span></div>
-                    <div style="display:flex;justify-content:space-between;gap:12px"><span style="font-size:.75rem;color:var(--text-muted)" id="sl-ov-pr-exp">Xarajatlar:</span><span style="font-size:.78rem;font-weight:700;color:var(--danger);font-family:'JetBrains Mono',monospace" id="ov-pr-exp">—</span></div>
-                    <div style="height:1px;background:rgba(16,185,129,.2)"></div>
-                    <div style="display:flex;justify-content:space-between;gap:12px"><span style="font-size:.75rem;color:var(--success);font-weight:600" id="sl-ov-pr-pct">Foyda %:</span><span style="font-size:.82rem;font-weight:800;color:var(--success);font-family:'JetBrains Mono',monospace" id="ov-pr-pct">—</span></div>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <!-- Oylik grafik -->
-            <div class="chart-wrap">
-              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
-                <div class="chart-title" style="margin-bottom:0" id="sl-ov-monthly">Oylik statistika</div>
-                <div style="display:flex;gap:4px">
-                  <button id="chart-toggle-sum"  onclick="switchChartMode('sum')"  style="font-size:.68rem;font-weight:700;padding:4px 10px;border-radius:20px;border:none;cursor:pointer;background:var(--accent);color:#fff;transition:all .18s" data-t="som_btn">So'm</button>
-                  <button id="chart-toggle-dona" onclick="switchChartMode('dona')" style="font-size:.68rem;font-weight:700;padding:4px 10px;border-radius:20px;border:none;cursor:pointer;background:var(--bg-tertiary);color:var(--text-muted);transition:all .18s" data-t="dona_btn">Dona</button>
-                </div>
-              </div>
-              <div class="bar-chart" id="monthly-bar-chart"><div style="display:flex;align-items:center;justify-content:center;width:100%;color:var(--text-muted);font-size:.82rem">Yuklanmoqda...</div></div>
-            </div>
-          </div>
-
-          <!-- ====== MIJOZLAR ====== -->
-          <div id="stats-section-customers" style="display:none">
-            <div class="stats-grid" style="margin-bottom:16px">
-              <div class="stat-card"><div class="stat-card-icon blue"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div><div class="stat-label" id="sl-sc-total">Jami mijozlar</div><div class="stat-value" id="sc-total">—</div></div>
-              <div class="stat-card"><div class="stat-card-icon green"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div><div class="stat-label" id="sl-sc-active">Aktiv mijozlar</div><div class="stat-value" id="sc-active">—</div></div>
-              <div class="stat-card"><div class="stat-card-icon" style="background:var(--danger-light);color:var(--danger)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div><div class="stat-label" id="sl-sc-debtors">Qarzdor mijozlar</div><div class="stat-value" id="sc-debtors">—</div></div>
-              <div class="stat-card"><div class="stat-card-icon amber"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div><div class="stat-label" id="sl-sc-new">Davr yangi</div><div class="stat-value" id="sc-new">—</div></div>
-            </div>
-            <div class="chart-wrap">
-              <div class="chart-title" id="sl-sc-top5">TOP 5 mijoz (xarid bo'yicha)</div>
-              <div id="sc-top5-list"><div style="text-align:center;padding:16px;color:var(--text-muted);font-size:.82rem" id="sl-sc-loading1">Yuklanmoqda...</div></div>
-            </div>
-            <div class="chart-wrap" style="margin-top:12px">
-              <div class="chart-title" id="sl-sc-monthly">Yangi mijozlar (oylik)</div>
-              <div class="bar-chart" id="sc-bar-chart"><div style="display:flex;align-items:center;justify-content:center;width:100%;color:var(--text-muted);font-size:.82rem" id="sl-sc-loading2">Yuklanmoqda...</div></div>
-            </div>
-          </div>
-
-          <!-- ====== MAHSULOTLAR ====== -->
-          <div id="stats-section-products" style="display:none">
-            <div class="stats-grid" style="margin-bottom:16px">
-              <div class="stat-card"><div class="stat-card-icon green"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg></div><div class="stat-label" id="sl-sp-total">Jami mahsulotlar</div><div class="stat-value" id="sp-total">—</div></div>
-              <div class="stat-card"><div class="stat-card-icon blue"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div><div class="stat-label" id="sl-sp-sold-qty">Sotilgan (dona)</div><div class="stat-value" id="sp-sold-qty">—</div></div>
-              <div class="stat-card"><div class="stat-card-icon amber"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div><div class="stat-label" id="sl-sp-sold-sum">Sotilgan (summa)</div><div class="stat-value" id="sp-sold-sum" style="font-size:1.2rem">—</div></div>
-              <div class="stat-card"><div class="stat-card-icon" style="background:var(--danger-light);color:var(--danger)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></div><div class="stat-label" id="sl-sp-active">Aktiv turlar</div><div class="stat-value" id="sp-active">—</div></div>
-            </div>
-            <div class="chart-wrap">
-              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
-                <div class="chart-title" style="margin-bottom:0" id="sl-sp-top5">TOP 5 mahsulot</div>
-                <div style="display:flex;gap:4px">
-                  <button id="prod-toggle-dona" onclick="switchProductSort('dona')" style="font-size:.68rem;font-weight:700;padding:4px 10px;border-radius:20px;border:none;cursor:pointer;background:var(--success);color:#fff;transition:all .18s" data-t="dona_btn">Dona</button>
-                  <button id="prod-toggle-sum"  onclick="switchProductSort('sum')"  style="font-size:.68rem;font-weight:700;padding:4px 10px;border-radius:20px;border:none;cursor:pointer;background:var(--bg-tertiary);color:var(--text-muted);transition:all .18s" data-t="summa_btn">Summa</button>
-                </div>
-              </div>
-              <div id="top-products-list"><div style="text-align:center;padding:16px;color:var(--text-muted);font-size:.82rem">Yuklanmoqda...</div></div>
-            </div>
-            <div class="chart-wrap" style="margin-top:12px">
-              <div class="chart-title" id="sl-sp-least">Eng kam sotilgan</div>
-              <div id="sp-least-list"><div style="text-align:center;padding:16px;color:var(--text-muted);font-size:.82rem">Yuklanmoqda...</div></div>
-            </div>
-          </div>
-
-          <!-- ====== SPISKA ====== -->
-          <div id="stats-section-spiska" style="display:none">
-            <div class="stats-grid" style="margin-bottom:16px">
-              <div class="stat-card" style="grid-column:1/-1"><div class="stat-card-icon blue"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div><div class="stat-label" id="sl-ss-total">Jami berilgan qarz (so'm)</div><div class="stat-value" id="ss-total-sum" style="font-size:1.3rem">—</div><div class="stat-trend" id="ss-total-cnt">0 ta spiska</div></div>
-              <div class="stat-card"><div class="stat-card-icon" style="background:var(--warning-light);color:var(--warning)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div><div class="stat-label" id="sl-ss-open">Ochiq qarzlar</div><div class="stat-value" id="ss-open" style="color:var(--warning)">—</div></div>
-              <div class="stat-card"><div class="stat-card-icon green"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></div><div class="stat-label" id="sl-ss-closed">Yopilgan qarzlar</div><div class="stat-value" id="ss-closed" style="color:var(--success)">—</div></div>
-            </div>
-            <div class="chart-wrap">
-              <div class="chart-title" id="sl-ss-top5">TOP 5 qarzdor</div>
-              <div id="ss-top5-list"><div style="text-align:center;padding:16px;color:var(--text-muted);font-size:.82rem">Yuklanmoqda...</div></div>
-            </div>
-            <div class="chart-wrap" style="margin-top:12px">
-              <div class="chart-title" id="sl-ss-pie">Ochiq vs Yopilgan</div>
-              <div id="ss-pie-chart" style="padding:12px 0"></div>
-            </div>
-            <div class="chart-wrap" style="margin-top:12px">
-              <div class="chart-title" id="sl-ss-bar">Vaqt bo'yicha (oylik)</div>
-              <div class="bar-chart" id="ss-bar-chart"><div style="display:flex;align-items:center;justify-content:center;width:100%;color:var(--text-muted);font-size:.82rem">Yuklanmoqda...</div></div>
-            </div>
-          </div>
-
-          <!-- ====== XARAJATLAR ====== -->
-          <div id="stats-section-expenses" style="display:none">
-            <div class="stats-grid" style="margin-bottom:16px">
-              <div class="stat-card" style="grid-column:1/-1;border:1.5px solid rgba(239,68,68,.2);background:var(--danger-light)"><div class="stat-card-icon" style="background:rgba(239,68,68,.15);color:var(--danger)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div><div class="stat-label" style="color:var(--danger)" id="sl-se-total">Jami xarajat (so'm)</div><div class="stat-value" id="se-total-sum" style="font-size:1.4rem;color:var(--danger)">—</div><div class="stat-trend" id="se-total-usd" style="color:var(--danger);opacity:.8"></div></div>
-              <div class="stat-card"><div class="stat-card-icon amber"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg></div><div class="stat-label" id="sl-se-count">Xarajatlar soni</div><div class="stat-value" id="se-count">—</div></div>
-              <div class="stat-card"><div class="stat-card-icon" style="background:var(--danger-light);color:var(--danger)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div><div class="stat-label" id="sl-se-usd">USD xarajat</div><div class="stat-value" id="se-usd" style="font-size:1.2rem">—</div></div>
-            </div>
-            <div class="chart-wrap">
-              <div class="chart-title" id="sl-se-cat">Kategoriya bo'yicha</div>
-              <div id="se-cat-list"><div style="text-align:center;padding:16px;color:var(--text-muted);font-size:.82rem">Yuklanmoqda...</div></div>
-            </div>
-            <div class="chart-wrap" style="margin-top:12px">
-              <div class="chart-title" id="sl-se-monthly">Oylik xarajatlar</div>
-              <div class="bar-chart" id="se-bar-chart"><div style="display:flex;align-items:center;justify-content:center;width:100%;color:var(--text-muted);font-size:.82rem">Yuklanmoqda...</div></div>
-            </div>
-            <div class="chart-wrap" style="margin-top:12px">
-              <div class="chart-title" id="sl-se-top">Eng katta xarajatlar</div>
-              <div id="se-top-list"><div style="text-align:center;padding:16px;color:var(--text-muted);font-size:.82rem">Yuklanmoqda...</div></div>
-            </div>
-          </div>
-
-          <!-- ====== BIZNING QARZLAR ====== -->
-          <div id="stats-section-ourdebts" style="display:none">
-            <div class="stats-grid" style="margin-bottom:16px">
-              <div class="stat-card" style="grid-column:1/-1"><div class="stat-card-icon" style="background:var(--danger-light);color:var(--danger)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div><div class="stat-label" id="sl-od-total">Jami qarzimiz (so'm)</div><div class="stat-value" id="od-total-sum" style="font-size:1.3rem;color:var(--danger)">—</div><div class="stat-trend" id="od-total-usd">$ —</div></div>
-              <div class="stat-card"><div class="stat-card-icon green"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></div><div class="stat-label" id="sl-od-paid">To'langan (so'm)</div><div class="stat-value" id="od-paid" style="color:var(--success);font-size:1.2rem">—</div></div>
-              <div class="stat-card"><div class="stat-card-icon" style="background:var(--warning-light);color:var(--warning)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div><div class="stat-label" id="sl-od-remain">Qolgan qarz (so'm)</div><div class="stat-value" id="od-remain" style="color:var(--warning);font-size:1.2rem">—</div></div>
-            </div>
-            <!-- Progress bar -->
-            <div class="chart-wrap" style="margin-bottom:12px">
-              <div class="chart-title" id="sl-od-progress">To'lov holati</div>
-              <div style="margin:8px 0 4px;font-size:.78rem;color:var(--text-muted);display:flex;justify-content:space-between"><span id="sl-od-paid-label">To'langan</span><span id="od-progress-pct">0%</span></div>
-              <div style="height:12px;background:var(--bg-tertiary);border-radius:6px;overflow:hidden">
-                <div id="od-progress-bar" style="height:100%;width:0%;background:var(--success);border-radius:6px;transition:width .8s cubic-bezier(.22,1,.36,1)"></div>
-              </div>
-            </div>
-            <div class="chart-wrap">
-              <div class="chart-title" id="sl-od-top5">Kimga qarzdormiz (TOP 5)</div>
-              <div id="od-top5-list"><div style="text-align:center;padding:16px;color:var(--text-muted);font-size:.82rem">Yuklanmoqda...</div></div>
-            </div>
-            <div class="chart-wrap" style="margin-top:12px">
-              <div class="chart-title" id="sl-od-pie">To'langan vs Qolgan</div>
-              <div id="od-pie-chart" style="padding:12px 0"></div>
-            </div>
-          </div>
-
-          <!-- Top mijozlar (overview uchun) -->
-          <div id="stats-section-topcust" style="margin-top:0">
-            <div class="chart-wrap">
-              <div class="chart-title" id="pg-stats-top-title">TOP MIJOZLAR</div>
-              <div id="top-customers-list"><div style="text-align:center;padding:16px;color:var(--text-muted);font-size:.82rem">Yuklanmoqda...</div></div>
-            </div>
-          </div>
-
-        </div>
-      </div>
+      <div id="page-stats" class="page"><div class="bl" id="bl-stats"></div></div>
 
       <!-- MIJOZ DETAIL -->
-      <div id="page-customer-detail" class="page">
-        <div class="page-content">
-          <div id="customer-detail-content"></div>
-        </div>
-      </div>
+      <div id="page-customer-detail" class="page"><div class="bl" id="customer-detail-content"></div></div>
 
       <!-- CUSTOMERS -->
-      <div id="page-customers" class="page">
-        <div class="page-content">
-          <div class="section-header">
-            <h2 class="section-title" id="pg-cust-title">Mijozlar</h2>
-            <button class="btn-fab" onclick="openCustomerSheet()" style="width:44px;height:44px;border-radius:14px">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            </button>
-          </div>
-
-          <!-- Umumiy qarz banner -->
-          <div id="total-debt-banner" style="display:none;gap:10px;margin-bottom:12px">
-            <div id="total-debt-banner-owed" style="display:none;flex:1;background:var(--danger-light);border:1px solid rgba(239,68,68,.2);border-radius:var(--radius-md);padding:12px 14px">
-              <div style="font-size:.64rem;font-weight:700;color:var(--danger);text-transform:uppercase;letter-spacing:.05em">MIJOZLAR QARZI</div>
-              <div style="font-size:1.1rem;font-weight:800;color:var(--danger);font-family:'JetBrains Mono',monospace" id="total-debt-amount">0 so'm</div>
-            </div>
-            <div id="total-debt-banner-credit" style="display:none;flex:1;background:var(--accent-light);border:1px solid rgba(var(--accent-rgb),.2);border-radius:var(--radius-md);padding:12px 14px">
-              <div style="font-size:.64rem;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.05em">🔵 BIZNING QARZIMIZ</div>
-              <div style="font-size:1.1rem;font-weight:800;color:var(--accent);font-family:'JetBrains Mono',monospace" id="total-credit-amount">0 so'm</div>
-            </div>
-          </div>
-
-          <!-- Filter tablar -->
-          <div class="filter-tabs">
-            <button class="filter-tab active" id="ft-cust-all" onclick="filterCustomers(this,'all')">Barchasi</button>
-            <button class="filter-tab" onclick="filterCustomers(this,'debt')" id="ft-cust-debt">
-              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-              Qarzlilar
-            </button>
-            <button class="filter-tab" id="ft-cust-credit" onclick="filterCustomers(this,'credit')">🔵 Biz qarzmiz</button>
-            <button class="filter-tab" id="ft-cust-clean" onclick="filterCustomers(this,'clean')">✓ Tozalar</button>
-          </div>
-
-          <div class="search-wrap">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <input type="search" class="search-input" id="customer-search" placeholder="Mijoz qidirish..." oninput="searchCustomers(this.value)">
-          </div>
-          <div id="customers-list" class="list-container"></div>
-        </div>
-      </div>
+      <div id="page-customers" class="page"><div class="bl" id="bl-customers"></div></div>
 
       <!-- MAHSULOT ANALIZI -->
-      <div id="page-product-detail" class="page">
-        <div class="page-content">
-          <div id="product-detail-content"></div>
-        </div>
-      </div>
+      <div id="page-product-detail" class="page"><div class="bl" id="product-detail-content"></div></div>
 
       <!-- PRODUCTS -->
-      <div id="page-products" class="page">
-        <div class="page-content">
-          <div class="section-header">
-            <h2 class="section-title" id="pg-prod-title">Mahsulotlar</h2>
-            <button class="btn-fab" onclick="openProductSheet()" style="width:44px;height:44px;border-radius:14px">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            </button>
-          </div>
-          <div class="search-wrap">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <input type="search" class="search-input" id="product-search" placeholder="Mahsulot yoki kod..." oninput="searchProducts(this.value)">
-          </div>
-          <div id="product-cat-pills" class="cat-pills-wrap"></div>
-          <div id="products-list" class="list-container"></div>
-        </div>
-      </div>
+      <div id="page-products" class="page"><div class="bl" id="bl-products"></div></div>
 
-      <!-- HISTORY -->
-      <div id="page-history" class="page">
-        <div class="page-content">
-          <div class="section-header">
-            <h2 class="section-title" id="pg-hist-title">Tarix</h2>
-          </div>
-          <div id="history-list" class="list-container"></div>
-        </div>
-      </div>
 
       <!-- SETTINGS -->
-      <div id="page-settings" class="page">
-        <div class="page-content">
-
-          <!-- 1. ADMIN PROFIL — eng yuqorida -->
-          <div class="settings-section">
-            <div class="card">
-              <div style="display:flex;align-items:center;gap:14px;padding:4px 0">
-                <div style="width:52px;height:52px;border-radius:16px;background:var(--accent);display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.3rem;font-weight:700;flex-shrink:0" id="settings-avatar">A</div>
-                <div style="flex:1;min-width:0">
-                  <div style="font-weight:700;font-size:1.05rem" id="settings-admin-name">—</div>
-                  <div style="font-size:.8rem;color:var(--text-muted);margin-top:2px" id="settings-admin-username">—</div>
-                </div>
-                <span style="font-size:.68rem;font-weight:700;background:var(--accent-light);color:var(--accent);padding:3px 10px;border-radius:20px">Admin</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- 2. MOLIYA — Xarajatlar + Qarzlar bir joyda -->
-          <div class="settings-section">
-            <div class="settings-section-title" id="s-sec-finance">MOLIYA</div>
-            <div class="card">
-              <div class="settings-item" onclick="navigate('expenses')" style="cursor:pointer;display:none">
-                <div class="settings-item-left">
-                  <div class="settings-item-icon" style="background:#FEF2F2;color:#EF4444">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-                  </div>
-                  <div>
-                    <div class="settings-item-label" id="s-exp-nav-label">Xarajatlar</div>
-                    <div class="settings-item-sublabel" id="s-exp-nav-sub">Material, maosh, transport...</div>
-                  </div>
-                </div>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--text-muted)"><path d="m9 18 6-6-6-6"/></svg>
-              </div>
-              <div class="settings-item" onclick="navigate('our-debts')" style="cursor:pointer;display:none">
-                <div class="settings-item-left">
-                  <div class="settings-item-icon" style="background:#FFF7ED;color:#F97316">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12V22H4V12"/><path d="M22 7H2v5h20V7z"/><path d="M12 22V7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
-                  </div>
-                  <div>
-                    <div class="settings-item-label" id="s-debt-nav-label">Bizning qarzlarimiz</div>
-                    <div class="settings-item-sublabel" id="s-debt-nav-sub">Yetkazib beruvchi, do'st, bank...</div>
-                  </div>
-                </div>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--text-muted)"><path d="m9 18 6-6-6-6"/></svg>
-              </div>
-              <!-- AUDIT — faqat asosiy admin uchun (JS bilan ko'rsatiladi) -->
-              <div class="settings-item" id="settings-bot-item" onclick="openBotSheet()" style="cursor:pointer;border:none;display:none">
-                <div class="settings-item-left">
-                  <div class="settings-item-icon" style="background:var(--accent-light);color:var(--accent)">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
-                  </div>
-                  <div>
-                    <div class="settings-item-label">Telegram bot</div>
-                    <div class="settings-item-sublabel">Bot tokenini almashtirish</div>
-                  </div>
-                </div>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--text-muted)"><path d="m9 18 6-6-6-6"/></svg>
-              </div>
-              <div class="settings-item" id="settings-backup-item" onclick="zaxiraOl()" style="cursor:pointer;border:none;display:none">
-                <div class="settings-item-left">
-                  <div class="settings-item-icon" style="background:var(--accent-light);color:var(--accent)">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
-                  </div>
-                  <div>
-                    <div class="settings-item-label">Zaxira nusxa olish</div>
-                    <div class="settings-item-sublabel" id="settings-backup-sub">Hamma ma'lumot kompyuterga yuklanadi</div>
-                  </div>
-                </div>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--text-muted)"><path d="m9 18 6-6-6-6"/></svg>
-              </div>
-              <div class="settings-item" id="settings-audit-item" onclick="navigate('audit')" style="cursor:pointer;border:none;display:none">
-                <div class="settings-item-left">
-                  <div class="settings-item-icon" style="background:var(--accent-light);color:var(--accent)">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                  </div>
-                  <div>
-                    <div class="settings-item-label" id="s-audit-nav-label">Audit tarix</div>
-                    <div class="settings-item-sublabel" id="s-audit-nav-sub">Kim, qachon, nima qildi</div>
-                  </div>
-                </div>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--text-muted)"><path d="m9 18 6-6-6-6"/></svg>
-              </div>
-            </div>
-          </div>
-
-          <!-- 3. HISOBOTLAR — Statistika + Tarix -->
-          <div class="settings-section">
-            <div class="settings-section-title" id="s-sec-shortcuts">HISOBOTLAR</div>
-            <div class="card">
-              <div class="settings-item" onclick="navigate('stats')" style="cursor:pointer">
-                <div class="settings-item-left">
-                  <div class="settings-item-icon" style="background:var(--accent-light);color:var(--accent)">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-                  </div>
-                  <div>
-                    <div class="settings-item-label" id="s-stats-label">Statistika</div>
-                    <div class="settings-item-sublabel" id="s-stats-sub">Daromad, grafik, top mijozlar</div>
-                  </div>
-                </div>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--text-muted)"><path d="m9 18 6-6-6-6"/></svg>
-              </div>
-              <div class="settings-item" onclick="navigate('history')" style="cursor:pointer;border:none">
-                <div class="settings-item-left">
-                  <div class="settings-item-icon" style="background:var(--success-light);color:var(--success)">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
-                  </div>
-                  <div>
-                    <div class="settings-item-label" id="s-history-label">Tarix</div>
-                    <div class="settings-item-sublabel" id="s-history-sub">Yopilgan spiskalar</div>
-                  </div>
-                </div>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--text-muted)"><path d="m9 18 6-6-6-6"/></svg>
-              </div>
-            </div>
-          </div>
-
-          <!-- 3.5. KATEGORIYALAR BOSHQARUVI -->
-          <div class="settings-section">
-            <div class="settings-section-title">MAHSULOT KATEGORIYALARI</div>
-            <div class="card">
-              <div class="settings-item">
-                <div class="settings-item-left">
-                  <div class="settings-item-icon" style="background:#FEF3C7;color:#D97706">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
-                  </div>
-                  <div>
-                    <div class="settings-item-label" id="s-cat-label">Kategoriyalar</div>
-                    <div class="settings-item-sublabel" id="s-cat-sub">Qurilish, Elektr, Santexnika...</div>
-                  </div>
-                </div>
-                <button class="btn btn-ghost btn-sm" onclick="openCategoryManageSheet()">Boshqarish</button>
-              </div>
-            </div>
-          </div>
-
-          <!-- 4. ADMINLAR — bir kartada tugma va ro'yxat -->
-          <div class="settings-section">
-            <div class="settings-section-title" id="s-sec-admins">ADMINLAR BOSHQARUVI</div>
-            <div class="card">
-              <div class="settings-item">
-                <div class="settings-item-left">
-                  <div class="settings-item-icon" style="background:var(--accent-light);color:var(--accent)">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
-                  </div>
-                  <div>
-                    <div class="settings-item-label" id="s-addadmin-label">Yangi admin qo'shish</div>
-                    <div class="settings-item-sublabel" id="s-addadmin-sub">Yangi foydalanuvchi</div>
-                  </div>
-                </div>
-                <button class="btn btn-primary btn-sm" id="s-addadmin-btn" onclick="openAdminSheet()">Qo'shish</button>
-              </div>
-              <div class="settings-item" style="border:none">
-                <div class="settings-item-left">
-                  <div class="settings-item-icon" style="background:var(--bg-tertiary);color:var(--text-secondary)">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-                  </div>
-                  <div>
-                    <div class="settings-item-label" id="s-listadmin-label">Adminlar ro'yxati</div>
-                    <div class="settings-item-sublabel" id="s-listadmin-sub">Barcha adminlarni boshqarish</div>
-                  </div>
-                </div>
-                <button class="btn btn-ghost btn-sm" id="s-listadmin-btn" onclick="openAdminListSheet()">Ko'rish</button>
-              </div>
-            </div>
-          </div>
-
-          <!-- 5. OVOZ EFFEKTLARI (yashirilgan: ovoz doim yoqiq) -->
-          <div class="settings-section" style="display:none">
-            <div class="settings-section-title">OVOZ EFFEKTLARI</div>
-            <div class="card">
-              <div class="settings-item" style="border:none">
-                <div class="settings-item-left">
-                  <div class="settings-item-icon" style="background:#F0EEFF;color:#7C3AED">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
-                  </div>
-                  <div>
-                    <div class="settings-item-label">Ovoz effektlari</div>
-                    <div class="settings-item-sublabel">Tugmalar va harakatlar ovozi</div>
-                  </div>
-                </div>
-                <label class="toggle">
-                  <input type="checkbox" id="sound-toggle" onchange="toggleSoundEnabled(this.checked)" checked>
-                  <span class="toggle-slider"></span>
-                </label>
-              </div>
-            </div>
-          </div>
-
-          <!-- 6. ILOVANI SOZLASH — Dizayn + Til bir joyda -->
-          <div class="settings-section">
-            <div class="settings-section-title" id="s-sec-theme">ILOVA SOZLAMALARI</div>
-            <div class="card">
-              <div class="settings-item" style="display:none">
-                <div class="settings-item-left">
-                  <div class="settings-item-icon">
-                    <svg id="theme-settings-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
-                  </div>
-                  <div>
-                    <div class="settings-item-label" id="theme-label">Tungi rejim</div>
-                    <div class="settings-item-sublabel" id="s-theme-sub">Ilova ko'rinishi</div>
-                  </div>
-                </div>
-                <label class="toggle">
-                  <input type="checkbox" id="theme-toggle" onchange="changeTheme(this.checked)">
-                  <span class="toggle-slider"></span>
-                </label>
-              </div>
-              <!-- Til tanlash -->
-              <div style="padding:12px 0 4px;border-top:1px solid var(--border)">
-                <div style="font-size:.72rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px" id="s-sec-lang">TIL</div>
-                <div style="display:flex;gap:8px">
-                  <label style="flex:1;display:flex;align-items:center;gap:8px;padding:10px 12px;border:1.5px solid var(--border);border-radius:var(--radius-md);cursor:pointer;transition:border-color .18s" id="lang-opt-uz">
-                    <input type="radio" name="lang" value="uz_latin" onchange="changeLang(this.value)" style="flex-shrink:0">
-                    <span style="font-size:.85rem;font-weight:600">🇺🇿 O'zbek</span>
-                  </label>
-                  <label style="flex:1;display:flex;align-items:center;gap:8px;padding:10px 12px;border:1.5px solid var(--border);border-radius:var(--radius-md);cursor:pointer;transition:border-color .18s" id="lang-opt-ru">
-                    <input type="radio" name="lang" value="ru" onchange="changeLang(this.value)" style="flex-shrink:0">
-                    <span style="font-size:.85rem;font-weight:600">🇷🇺 Русский</span>
-                  </label>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div style="text-align:center;color:var(--text-muted);font-size:.72rem;margin-top:4px;padding-bottom:8px">Nina Spiska v2.1.0 — Premium</div>
-        </div>
-      </div>
+      <div id="page-settings" class="page"><div class="bl" id="bl-settings"></div></div>
 
       <!-- XARAJATLAR SAHIFASI -->
-      <div id="page-expenses" class="page">
-        <div class="page-content">
-
-          <!-- Header -->
-          <div class="section-header">
-            <button class="back-btn" onclick="navigate('settings')" style="margin:0">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
-              <span id="exp-back-label">Orqaga</span>
-            </button>
-            <button class="btn-fab" onclick="openExpenseSheet()" style="width:44px;height:44px;border-radius:14px" id="exp-add-fab">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            </button>
-          </div>
-
-          <!-- Period filter -->
-          <div class="filter-tabs" style="margin-bottom:16px">
-            <button class="filter-tab active" id="ft-exp-month" onclick="filterExpenses(this,'month')" data-t="ft_stats_month">Oy</button>
-            <button class="filter-tab" id="ft-exp-week"  onclick="filterExpenses(this,'week')"  data-t="ft_stats_week">Hafta</button>
-            <button class="filter-tab" id="ft-exp-all"   onclick="filterExpenses(this,'all')"   data-t="spiska_all">Hammasi</button>
-            <button class="filter-tab" id="ft-exp-custom" onclick="filterExpenses(this,'custom')" data-t="ft_stats_custom">Maxsus</button>
-          </div>
-          <!-- Custom sana -->
-          <div id="exp-custom-dates" style="display:none;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:12px">
-            <input type="date" id="exp-date-from" style="font-size:.78rem;padding:5px 8px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--bg-input);color:var(--text-primary)" onchange="loadExpenses()">
-            <span style="font-size:.75rem;color:var(--text-muted)">—</span>
-            <input type="date" id="exp-date-to" style="font-size:.78rem;padding:5px 8px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--bg-input);color:var(--text-primary)" onchange="loadExpenses()">
-          </div>
-
-          <!-- ── STAT KARTALAR ── -->
-          <div class="stats-grid" style="margin-bottom:16px">
-            <div class="stat-card" style="border:1.5px solid rgba(239,68,68,.2);background:var(--danger-light)">
-              <div class="stat-card-icon" style="background:rgba(239,68,68,.15);color:#EF4444">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-              </div>
-              <div class="stat-label" id="exp-stat-sum-label" style="color:#EF4444">Jami (so'm)</div>
-              <div class="stat-value" id="exp-stat-sum" style="font-size:1.3rem;color:#EF4444">—</div>
-              <div class="stat-trend" id="exp-stat-sum-period">so'm</div>
-            </div>
-            <div class="stat-card">
-              <div class="stat-card-icon" style="background:#EFF6FF;color:#2563EB">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
-              </div>
-              <div class="stat-label" id="exp-stat-usd-label">Jami ($)</div>
-              <div class="stat-value" id="exp-stat-usd" style="font-size:1.3rem;color:var(--accent)">—</div>
-              <div class="stat-trend">dollar</div>
-            </div>
-            <div class="stat-card">
-              <div class="stat-card-icon amber">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
-              </div>
-              <div class="stat-label" id="exp-stat-count-label">Yozuvlar soni</div>
-              <div class="stat-value" id="exp-stat-count" style="font-size:1.4rem">—</div>
-              <div class="stat-trend" id="exp-stat-count-sub">ta xarajat</div>
-            </div>
-            <div class="stat-card">
-              <div class="stat-card-icon" style="background:var(--success-light);color:var(--success)">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
-              </div>
-              <div class="stat-label" id="exp-stat-avg-label">O'rtacha</div>
-              <div class="stat-value" id="exp-stat-avg" style="font-size:1rem;color:var(--success)">—</div>
-              <div class="stat-trend">so'm/yozuv</div>
-            </div>
-          </div>
-
-          <!-- ── OYLIK GRAFIK ── -->
-          <div class="chart-wrap" style="margin-bottom:16px">
-            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
-              <div class="chart-title" style="margin:0" id="exp-chart-title">Oylik xarajatlar</div>
-            </div>
-            <div class="bar-chart" id="exp-monthly-chart" style="height:100px">
-              <div style="display:flex;align-items:center;justify-content:center;width:100%;color:var(--text-muted);font-size:.82rem">Yuklanmoqda...</div>
-            </div>
-          </div>
-
-          <!-- ── KATEGORIYA BREAKDOWN ── -->
-          <div class="chart-wrap" style="margin-bottom:16px">
-            <div class="chart-title" id="exp-cat-title">Kategoriya bo'yicha</div>
-            <div id="exp-cat-breakdown">
-              <div style="text-align:center;padding:16px;color:var(--text-muted);font-size:.82rem">Yuklanmoqda...</div>
-            </div>
-          </div>
-
-          <!-- ── SORT + QIDIRUV ── -->
-          <div style="display:flex;gap:8px;align-items:center;margin-bottom:12px">
-            <div class="search-wrap" style="flex:1;margin:0">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-              <input type="search" class="search-input" id="exp-search" placeholder="Kategoriya yoki izoh..." oninput="filterExpensesList(this.value)">
-            </div>
-            <select id="exp-sort" onchange="loadExpenses()" style="padding:9px 10px;border:1.5px solid var(--border);border-radius:var(--radius-md);background:var(--bg-input);color:var(--text-primary);font-size:.8rem;font-family:'DM Sans',sans-serif;cursor:pointer;outline:none">
-              <option value="newest" id="exp-sort-newest">Yangi</option>
-              <option value="oldest" id="exp-sort-oldest">Eski</option>
-              <option value="highest" id="exp-sort-highest">Katta ↓</option>
-              <option value="lowest" id="exp-sort-lowest">Kichik ↑</option>
-            </select>
-          </div>
-
-          <!-- ── XARAJATLAR RO'YXATI ── -->
-          <div class="section-label" id="exp-list-label">XARAJATLAR TARIXI</div>
-          <div id="expenses-list" class="list-container"></div>
-        </div>
-      </div>
+      <div id="page-expenses" class="page"><div class="bl" id="bl-expenses"></div></div>
 
       <!-- BIZNING QARZLARIMIZ SAHIFASI -->
       <div id="page-our-debts" class="page">
@@ -979,97 +297,11 @@ if (localStorage.getItem('nina_admin') && localStorage.getItem('nina_session')) 
       </div>
 
       <!-- AUDIT SAHIFASI — faqat asosiy admin uchun -->
-      <div id="page-audit" class="page">
-        <div class="page-content">
-          <!-- Header -->
-          <div class="section-header">
-            <button class="back-btn" onclick="navigate('settings')" style="margin:0">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
-              <span id="audit-back-label">Orqaga</span>
-            </button>
-            <div style="display:flex;align-items:center;gap:8px">
-              <span id="audit-page-title" style="font-size:1.1rem;font-weight:700;color:var(--text-primary)">Audit tarix</span>
-            </div>
-          </div>
-
-          <!-- Filtrlar -->
-          <div class="filter-tabs" style="margin-bottom:12px;overflow-x:auto;flex-wrap:nowrap">
-            <button class="filter-tab active" onclick="filterAudit(this,'all')" data-audit-filter="all" id="ft-audit-all">Barchasi</button>
-            <button class="filter-tab" onclick="filterAudit(this,'product')" data-audit-filter="product">Mahsulot</button>
-            <button class="filter-tab" onclick="filterAudit(this,'customer')" data-audit-filter="customer">Mijoz</button>
-            <button class="filter-tab" onclick="filterAudit(this,'debt')" data-audit-filter="debt">Qarz</button>
-            <button class="filter-tab" onclick="filterAudit(this,'our_debt')" data-audit-filter="our_debt">Bizning qarz</button>
-            <button class="filter-tab" onclick="filterAudit(this,'spiska')" data-audit-filter="spiska">Spiska</button>
-            <button class="filter-tab" onclick="filterAudit(this,'admin')" data-audit-filter="admin">Admin</button>
-          </div>
-
-          <!-- Statistika -->
-          <div class="stats-grid" style="margin-bottom:14px;grid-template-columns:repeat(2,1fr)">
-            <div class="stat-card">
-              <div class="stat-card-icon" style="background:var(--accent-light);color:var(--accent)">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-              </div>
-              <div class="stat-label" id="audit-stat-today-label">Bugungi harakatlar</div>
-              <div class="stat-value" id="audit-stat-today" style="font-size:1.4rem;color:var(--accent)">—</div>
-              <div class="stat-trend" id="audit-stat-today-sub">ta yozuv</div>
-            </div>
-            <div class="stat-card">
-              <div class="stat-card-icon" style="background:var(--warning-light);color:var(--warning)">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
-              </div>
-              <div class="stat-label" id="audit-stat-week-label">Bu hafta</div>
-              <div class="stat-value" id="audit-stat-week" style="font-size:1.4rem;color:var(--warning)">—</div>
-              <div class="stat-trend" id="audit-stat-week-sub">ta yozuv</div>
-            </div>
-          </div>
-
-          <!-- Ro'yxat -->
-          <div id="audit-list" style="display:flex;flex-direction:column;gap:8px"></div>
-        </div>
-      </div>
+      <div id="page-audit" class="page"><div class="bl" id="bl-audit"></div></div>
 
       <!-- BOTTOM NAV (mobile) -->
-      <nav id="bottom-nav">
-        <button class="nav-item active" onclick="navigate('dashboard')" id="nav-dashboard">
-          <div class="nav-icon-wrap">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
-          </div>
-          <span class="nav-label">Bosh</span>
-          <span class="nav-dot"></span>
-        </button>
-
-        <button class="nav-item" onclick="navigate('customers')" id="nav-customers">
-          <div class="nav-icon-wrap">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-          </div>
-          <span class="nav-label">Mijozlar</span>
-          <span class="nav-dot"></span>
-        </button>
-
-        <!-- MARKAZIY SPISKA TUGMASI -->
-        <button class="nav-item nav-spiska-center" onclick="navigate('spiska')" id="nav-spiska">
-          <div class="nav-spiska-fab">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-          </div>
-          <span class="nav-label" style="margin-top:2px;color:var(--accent);font-weight:700">Spiska</span>
-        </button>
-
-        <button class="nav-item" onclick="navigate('products')" id="nav-products">
-          <div class="nav-icon-wrap">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/></svg>
-          </div>
-          <span class="nav-label">Mahsulot</span>
-          <span class="nav-dot"></span>
-        </button>
-
-        <button class="nav-item" onclick="navigate('settings')" id="nav-settings">
-          <div class="nav-icon-wrap">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
-          </div>
-          <span class="nav-label">Sozlama</span>
-          <span class="nav-dot"></span>
-        </button>
-      </nav>
+      <nav class="pn" id="bottom-nav"></nav>
+      <div class="pb bl sh" id="spiska-panel"></div>
     </div><!-- /main-content -->
   </div><!-- /app-shell -->
 </div><!-- /main-app -->
@@ -1190,60 +422,22 @@ if (localStorage.getItem('nina_admin') && localStorage.getItem('nina_session')) 
 <div class="sheet-overlay" id="expense-sheet">
   <div class="sheet">
     <div class="sheet-handle"></div>
-    <div style="display:flex;align-items:center;gap:10px;margin-bottom:20px">
-      <div id="exp-sheet-icon" style="width:38px;height:38px;border-radius:11px;background:#FEF2F2;color:#EF4444;display:flex;align-items:center;justify-content:center;flex-shrink:0">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-      </div>
-      <h3 class="sheet-title" id="expense-sheet-title" style="margin:0">Xarajat qo'shish</h3>
-    </div>
-    <input type="hidden" id="expense-edit-id">
-
-    <!-- KATEGORIYA: hybrid (tanlash + o'zi yozish) -->
-    <div class="form-group">
-      <label class="form-label" id="exp-cat-label-form">KATEGORIYA *</label>
-      <!-- Tezkor tugmalar -->
-      <div id="exp-cat-chips" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px"></div>
-      <!-- O'zi yozish -->
-      <input type="text" class="form-input" id="expense-category-input" placeholder="Kategoriya nomi yoki yuqoridan tanlang..." oninput="onExpCatInput(this.value)" style="font-size:.88rem">
-    </div>
-
-    <div class="form-group">
-      <label class="form-label" id="exp-note-label-form">IZOH (NIMA UCHUN, KIMGA)</label>
-      <input type="text" class="form-input" id="expense-note" placeholder="Masalan: material sotib olindi...">
-    </div>
-
-    <div class="form-group">
-      <label class="form-label" id="exp-currency-label-form">VALYUTA</label>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-        <label style="display:flex;align-items:center;gap:8px;padding:10px 14px;border:1.5px solid var(--border);border-radius:var(--radius-md);cursor:pointer;transition:border-color .18s" id="exp-cur-sum-wrap">
-          <input type="radio" name="exp-currency" value="sum" checked onchange="toggleExpCurrency()">
-          <span style="font-weight:600">So'm (UZS)</span>
-        </label>
-        <label style="display:flex;align-items:center;gap:8px;padding:10px 14px;border:1.5px solid var(--border);border-radius:var(--radius-md);cursor:pointer;transition:border-color .18s" id="exp-cur-usd-wrap">
-          <input type="radio" name="exp-currency" value="usd" onchange="toggleExpCurrency()">
-          <span style="font-weight:600">Dollar ($)</span>
-        </label>
-      </div>
-    </div>
-
-    <div class="form-group">
-      <label class="form-label" id="exp-amount-label-form">SUMMA *</label>
-      <input type="number" class="form-input" id="expense-amount" placeholder="0" min="0" oninput="calcExpEquiv()">
-    </div>
-
-    <div id="exp-rate-group" class="form-group" style="display:none">
-      <label class="form-label" id="exp-rate-label-form">DOLLAR KURSI (so'm)</label>
-      <input type="number" class="form-input" id="expense-rate" placeholder="Masalan: 12800" min="0" oninput="calcExpEquiv()">
-      <div id="exp-equiv" style="margin-top:8px;padding:8px 12px;background:var(--accent-light);border-radius:var(--radius-sm);font-size:.82rem;color:var(--accent);font-weight:600;display:none"></div>
-    </div>
-
-    <!-- Tahrirlash tarixi (faqat edit rejimida ko'rinadi) -->
-    <div id="exp-edit-history" style="display:none;margin-bottom:12px;padding:10px 12px;background:var(--bg-tertiary);border-radius:var(--radius-md);font-size:.75rem;color:var(--text-muted)"></div>
-
-    <div style="display:flex;gap:8px;margin-top:4px">
-      <button class="btn btn-ghost btn-full" onclick="hideSheet('expense-sheet')" style="height:46px">Bekor</button>
-      <button class="btn btn-primary btn-full" id="expense-save-btn" onclick="saveExpense()" style="height:46px">Saqlash</button>
-    </div>
+    <h3 class="sheet-title" id="expense-sheet-title"></h3>
+    <div id="xarajat-ich"></div>
+  </div>
+</div>
+<div class="sheet-overlay" id="xturlar-sheet">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <h3 class="sheet-title" id="xturlar-nomi"></h3>
+    <div id="xarajat-turlar" class="ob"></div>
+  </div>
+</div>
+<div class="sheet-overlay" id="xtur-sheet">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <h3 class="sheet-title" id="xtur-nomi"></h3>
+    <div id="xtur-ich"></div>
   </div>
 </div>
 
@@ -1289,15 +483,16 @@ if (localStorage.getItem('nina_admin') && localStorage.getItem('nina_session')) 
 
     <!-- Amallar -->
     <div style="display:flex;gap:8px;margin-bottom:16px">
-      <button class="pay-quick-btn" id="debt-tab-add" onclick="switchDebtTab('add')" style="flex:1;padding:10px;text-align:center;background:var(--accent-light);color:var(--accent);border-color:var(--accent)">+ Qarz qo'shish</button>
-      <button class="pay-quick-btn" id="debt-tab-reduce" onclick="switchDebtTab('reduce')" style="flex:1;padding:10px;text-align:center">− Kamaytirish</button>
-      <button class="pay-quick-btn" id="debt-tab-zero" onclick="switchDebtTab('zero')" style="flex:1;padding:10px;text-align:center">✓ Nolga</button>
+      <button class="pay-quick-btn" id="debt-tab-add" onclick="switchDebtTab('add')">+ Qarz qo'shish</button>
+      <button class="pay-quick-btn" id="debt-tab-reduce" onclick="switchDebtTab('reduce')">− Kamaytirish</button>
+      <button class="pay-quick-btn" id="debt-tab-zero" onclick="switchDebtTab('zero')">✓ Nolga</button>
     </div>
 
     <div id="debt-action-form">
       <div class="form-group" id="debt-amount-group">
         <label class="form-label" id="debt-amount-label">QO'SHILAYOTGAN SUMMA (SO'M)</label>
         <input type="number" class="form-input" id="debt-amount-input" placeholder="0" min="0">
+        <p class="ntj" id="debt-natija"></p>
       </div>
       <div class="form-group">
         <label class="form-label">IZOH (IXTIYORIY)</label>
@@ -1399,7 +594,8 @@ if (localStorage.getItem('nina_admin') && localStorage.getItem('nina_session')) 
     <div class="form-group">
       <label class="form-label">TO'LOV SUMMASI (SO'M)</label>
       <input type="number" class="form-input" id="payment-amount" placeholder="0" min="0">
-      <div class="pay-amount-row" style="margin-top:8px" id="pay-quick-btns"></div>
+      <p class="ntj" id="payment-natija"></p>
+      <div style="margin-top:12px" id="pay-quick-btns"></div>
     </div>
     <div class="form-group">
       <label class="form-label">IZOH (IXTIYORIY)</label>
@@ -1482,16 +678,12 @@ if (localStorage.getItem('nina_admin') && localStorage.getItem('nina_session')) 
 </div>
 
 <!-- BILDIRISHNOMA SHEET -->
-<div class="sheet-overlay" id="notif-sheet">
-  <div class="sheet" style="max-height:80vh">
+<!-- BOSH SAHIFA OYNASI: qidiruv, qarzdorlar -->
+<div class="sheet-overlay" id="bosh-oyna">
+  <div class="sheet">
     <div class="sheet-handle"></div>
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
-      <h3 class="sheet-title" id="notif-sheet-title" style="margin:0">Bildirishnomalar</h3>
-      <button onclick="markAllNotifsRead()" id="notif-mark-all-btn" style="background:transparent;border:none;color:var(--accent);font-size:.78rem;font-weight:600;cursor:pointer;padding:4px 8px;border-radius:6px">Hammasini o'qildi</button>
-    </div>
-    <div id="notif-list" style="max-height:60vh;overflow-y:auto;padding:0 2px;display:flex;flex-direction:column;gap:6px;margin:-4px -2px">
-      <!-- ro'yxat shu yerga keladi -->
-    </div>
+    <h3 class="sheet-title" id="bosh-oyna-nom"></h3>
+    <div id="bosh-oyna-ich"></div>
   </div>
 </div>
 
@@ -1631,28 +823,27 @@ if (localStorage.getItem('nina_admin') && localStorage.getItem('nina_session')) 
 </div>
 
 <!-- ============== SCRIPTS ============== -->
-<script defer src="js/01-ulanish.js?v=20270101-5" onerror="yuklanmadi()"></script>
-<script defer src="js/02-yordamchi.js?v=20270101-5" onerror="yuklanmadi()"></script>
-<script defer src="js/03-kirish.js?v=20270101-5" onerror="yuklanmadi()"></script>
-<script defer src="js/04-navigatsiya.js?v=20270101-5" onerror="yuklanmadi()"></script>
-<script defer src="js/05-telegram-audit.js?v=20270101-5" onerror="yuklanmadi()"></script>
-<script defer src="js/06-spiska.js?v=20270101-5" onerror="yuklanmadi()"></script>
-<script defer src="js/07-mijozlar.js?v=20270101-5" onerror="yuklanmadi()"></script>
-<script defer src="js/08-adminlar.js?v=20270101-5" onerror="yuklanmadi()"></script>
-<script defer src="js/09-mijoz-sahifasi.js?v=20270101-5" onerror="yuklanmadi()"></script>
-<script defer src="js/10-statistika.js?v=20270101-5" onerror="yuklanmadi()"></script>
-<script defer src="js/11-mahsulotlar.js?v=20270101-5" onerror="yuklanmadi()"></script>
-<script defer src="js/12-sozlamalar.js?v=20270101-5" onerror="yuklanmadi()"></script>
-<script defer src="js/13-tarjimalar.js?v=20270101-5" onerror="yuklanmadi()"></script>
-<script defer src="js/14-yoriqnoma.js?v=20270101-5" onerror="yuklanmadi()"></script>
-<script defer src="js/15-ishga-tushirish.js?v=20270101-5" onerror="yuklanmadi()"></script>
-<script defer src="js/16-xarajatlar.js?v=20270101-5" onerror="yuklanmadi()"></script>
-<script defer src="js/17-audit-sahifasi.js?v=20270101-5" onerror="yuklanmadi()"></script>
-<script defer src="js/18-tolov-cheki.js?v=20270101-5" onerror="yuklanmadi()"></script>
-<script defer src="js/19-oyna-effektlar.js?v=20270101-5" onerror="yuklanmadi()"></script>
-<script defer src="js/21-boglanishlar.js?v=20270101-5" onerror="yuklanmadi()"></script>
-<script defer src="js/22-zaxira.js?v=20270101-5" onerror="yuklanmadi()"></script>
-<script defer src="js/23-tanlash.js?v=20270101-5" onerror="yuklanmadi()"></script>
+<script defer src="js/01-ulanish.js?v=20270101-6" onerror="yuklanmadi()"></script>
+<script defer src="js/02-yordamchi.js?v=20270101-6" onerror="yuklanmadi()"></script>
+<script defer src="js/03-kirish.js?v=20270101-6" onerror="yuklanmadi()"></script>
+<script defer src="js/04-navigatsiya.js?v=20270101-6" onerror="yuklanmadi()"></script>
+<script defer src="js/05-telegram-audit.js?v=20270101-6" onerror="yuklanmadi()"></script>
+<script defer src="js/06-spiska.js?v=20270101-6" onerror="yuklanmadi()"></script>
+<script defer src="js/07-mijozlar.js?v=20270101-6" onerror="yuklanmadi()"></script>
+<script defer src="js/08-adminlar.js?v=20270101-6" onerror="yuklanmadi()"></script>
+<script defer src="js/09-mijoz-sahifasi.js?v=20270101-6" onerror="yuklanmadi()"></script>
+<script defer src="js/10-statistika.js?v=20270101-6" onerror="yuklanmadi()"></script>
+<script defer src="js/11-mahsulotlar.js?v=20270101-6" onerror="yuklanmadi()"></script>
+<script defer src="js/12-sozlamalar.js?v=20270101-6" onerror="yuklanmadi()"></script>
+<script defer src="js/13-tarjimalar.js?v=20270101-6" onerror="yuklanmadi()"></script>
+<script defer src="js/14-yoriqnoma.js?v=20270101-6" onerror="yuklanmadi()"></script>
+<script defer src="js/15-ishga-tushirish.js?v=20270101-6" onerror="yuklanmadi()"></script>
+<script defer src="js/16-xarajatlar.js?v=20270101-6" onerror="yuklanmadi()"></script>
+<script defer src="js/17-audit-sahifasi.js?v=20270101-6" onerror="yuklanmadi()"></script>
+<script defer src="js/18-tolov-cheki.js?v=20270101-6" onerror="yuklanmadi()"></script>
+<script defer src="js/19-oyna-effektlar.js?v=20270101-6" onerror="yuklanmadi()"></script>
+<script defer src="js/22-zaxira.js?v=20270101-6" onerror="yuklanmadi()"></script>
+<script defer src="js/23-tanlash.js?v=20270101-6" onerror="yuklanmadi()"></script>
 
 <!-- ============ CUSTOM CONFIRM MODAL ============ -->
 <div id="custom-confirm-overlay">

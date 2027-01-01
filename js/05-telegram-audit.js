@@ -14,25 +14,6 @@ function tgEscape(str) {
   return (str || '—').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 }
 
-// XSS himoyasi — HTML ichiga matn qo'yishdan oldin "tozalaydi"
-function htmlEscape(s) {
-  return String(s == null ? '' : s)
-    .replace(/&/g,'&amp;')
-    .replace(/</g,'&lt;')
-    .replace(/>/g,'&gt;')
-    .replace(/"/g,'&quot;')
-    .replace(/'/g,'&#39;');
-}
-// onclick="..." ichidagi matn uchun (qo'shtirnoq xavfsiz qilish)
-function attrEscape(s) {
-  return String(s == null ? '' : s)
-    .replace(/\\/g,'\\\\')
-    .replace(/'/g,"\\'")
-    .replace(/"/g,'&quot;')
-    .replace(/</g,'&lt;')
-    .replace(/>/g,'&gt;');
-}
-
 // ===================== AUDIT LOG =====================
 // Har bir muhim harakatni audit_log jadvaliga yozadi va Telegram'ga xabar yuboradi
 // Parametrlar:
@@ -65,11 +46,6 @@ function logAudit(module, action, entityName, options) {
     // 2. Telegram xabar — faqat asosiy adminga
     if (options.telegram !== false) {
       sendTelegramMessage(buildAuditTelegramMsg(module, action, entityName, adminName, options), 'main');
-    }
-
-    // 3. Bell badge yangilash
-    if (typeof refreshBellBadge === 'function') {
-      refreshBellBadge();
     }
   })();
 }

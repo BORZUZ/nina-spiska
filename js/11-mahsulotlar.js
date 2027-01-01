@@ -10,152 +10,54 @@ async function fetchActiveProducts() {
   allProducts = must(both[0]).data;
 }
 
-async function loadProducts() {
-  var el = document.getElementById('products-list');
-  showLoading(el);
-  try { await fetchActiveProducts(); }
-  catch(e) { el.innerHTML = '<div class="empty-state"><div class="empty-text">' + errText(e) + '</div></div>'; return; }
-  currentProductCatFilter = 'all';
-  renderProductCatPills(document.getElementById('product-cat-pills'), allProducts, 'product');
-  renderProductsGrouped(allProducts, el);
-}
+// ===================== MAHSULOTLAR RO'YXATI =====================
+function mahsulotNarxi(p) { return Number(p.sell_price || p.price) || 0; }
+(function() {
+  var K = Korinish, h = htmlEscape, el = document.getElementById('bl-products');
+  var P = { bor: false, tur: 'all', izla: '', sot: {} };
 
-function renderProductCatPills(container, products, mode) {
-  if (!container || !allCategories.length) { if (container) container.innerHTML = ''; return; }
-  var counts = {};
-  products.forEach(function(p) { var cid = p.category_id || 'none'; counts[cid] = (counts[cid] || 0) + 1; });
-  var currentFilter = currentProductCatFilter;
-  var html = '<div class="cat-pill' + (currentFilter === 'all' ? ' active' : '') + '" onclick="filterByCat(\'all\',\'' + mode + '\')">' +
-    t('cat_all') + ' <span class="cat-pill-count">' + products.length + '</span></div>';
-  allCategories.forEach(function(c) {
-    if (!counts[c.id]) return;
-    html += '<div class="cat-pill' + (currentFilter === c.id ? ' active' : '') + '" onclick="filterByCat(\'' + c.id + '\',\'' + mode + '\')">' +
-      (c.icon || '📦') + ' ' + htmlEscape(c.name) + ' <span class="cat-pill-count">' + (counts[c.id] || 0) + '</span></div>';
-  });
-  if (counts['none']) {
-    html += '<div class="cat-pill' + (currentFilter === 'none' ? ' active' : '') + '" onclick="filterByCat(\'none\',\'' + mode + '\')">' +
-      t('cat_other') + ' <span class="cat-pill-count">' + counts['none'] + '</span></div>';
-  }
-  container.innerHTML = html;
-}
-
-function filterByCat(catId, mode) {
-  if (mode === 'product') {
-    currentProductCatFilter = catId;
-    var q = document.getElementById('product-search').value.trim();
-    if (q) { searchProducts(q); return; }
-    renderProductCatPills(document.getElementById('product-cat-pills'), allProducts, 'product');
-    var filtered = catId === 'all' ? allProducts : catId === 'none' ? allProducts.filter(function(p){ return !p.category_id; }) : allProducts.filter(function(p){ return p.category_id === catId; });
-    renderProductsGrouped(filtered, document.getElementById('products-list'));
-  }
-}
-
-function renderProductsGrouped(list, el) {
-  if (!list.length) {
-    el.innerHTML = renderEmpty(
-      '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/></svg>',
-      t('product_empty_title'), t('product_empty_sub')
-    );
-    return;
-  }
-  // Kategoriya bo'yicha guruhlash
-  if (allCategories.length && currentProductCatFilter === 'all') {
-    var groups = {};
-    var noCat = [];
-    allCategories.forEach(function(c) { groups[c.id] = { cat: c, items: [] }; });
-    list.forEach(function(p) {
-      if (p.category_id && groups[p.category_id]) groups[p.category_id].items.push(p);
-      else noCat.push(p);
-    });
-    var html = '';
-    allCategories.forEach(function(c) {
-      var g = groups[c.id];
-      if (!g.items.length) return;
-      html += '<div class="acc-header open" onclick="toggleProductAcc(this)">' +
-        '<div class="acc-header-left">' +
-          '<span class="acc-header-emoji">' + (c.icon || '📦') + '</span>' +
-          '<span class="acc-header-title">' + htmlEscape(c.name) + '</span>' +
-          '<span class="acc-header-count">' + g.items.length + '</span>' +
-        '</div>' +
-        '<svg class="acc-header-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>' +
-      '</div>';
-      html += '<div class="acc-body open">';
-      g.items.forEach(function(p) { html += renderProductItem(p); });
-      html += '</div>';
-    });
-    if (noCat.length) {
-      html += '<div class="acc-header open" onclick="toggleProductAcc(this)">' +
-        '<div class="acc-header-left">' +
-          '<span class="acc-header-emoji">📋</span>' +
-          '<span class="acc-header-title">' + t('cat_other') + '</span>' +
-          '<span class="acc-header-count">' + noCat.length + '</span>' +
-        '</div>' +
-        '<svg class="acc-header-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>' +
-      '</div>';
-      html += '<div class="acc-body open">';
-      noCat.forEach(function(p) { html += renderProductItem(p); });
-      html += '</div>';
+  window.loadProducts = async function() {
+    if (!P.bor) el.innerHTML = K.kut; else chiz();
+    try {
+      var r = await Promise.all([fetchActiveProducts(), db.rpc('rpc_product_sales_breakdown', { p_from: new Date(Date.now() - 90 * 864e5).toISOString(), p_to: null })]);
+      // Sotuv soni faqat "Ko'p sotilgan" uchun: kelmasa ham ro'yxat ishlayveradi. Nomi o'zgargan mahsulot bir necha qator bo'lib keladi
+      P.sot = {}; (r[1].data || []).forEach(function(x) { P.sot[x.product_id] = (P.sot[x.product_id] || 0) + Number(x.qty); });
+      P.bor = true; chiz();
+    } catch(e) { if (P.bor) showToast(errText(e), 'error'); else el.innerHTML = K.xato(e); }
+  };
+  function chiz() {
+    if (!el.querySelector('.ich')) {
+      el.innerHTML = '<div class="tp"></div>' + K.izlash('p-izla', L('Nomi yoki kodi', 'Название или код'), P.izla) + '<div class="cp" role="group" aria-label="' + L('Turkumlar', 'Категории') + '"></div><div class="ich"></div>';
+      document.getElementById('p-izla').oninput = function() { P.izla = this.value; royxat(); };
     }
-    el.innerHTML = html;
-  } else {
-    el.innerHTML = list.map(function(p) { return renderProductItem(p); }).join('');
+    el.querySelector('.tp').innerHTML = K.tepa(L('Mahsulotlar', 'Товары'), L(allProducts.length + " ta mahsulot, narxi so'm", 'Всего: ' + allProducts.length + ', цены в сумах'), 'mahsul', 'pl', L('Yangi mahsulot', 'Новый товар'));
+    var soni = {}; allProducts.forEach(function(p) { var k = p.category_id || 'yoq'; soni[k] = (soni[k] || 0) + 1; });
+    var l = [['all', L('Hammasi', 'Все')]].concat(allProducts.some(function(p) { return P.sot[p.id]; }) ? [['top', L("Ko'p sotilgan", 'Популярные')]] : [], allCategories.filter(function(c) { return soni[c.id]; }).map(function(c) { return [c.id, h(c.name), soni[c.id]]; }), soni.yoq ? [['yoq', t('cat_other'), soni.yoq]] : []);
+    if (!l.some(function(x) { return x[0] === P.tur; })) P.tur = 'all';
+    var cp = el.querySelector('.cp'), sx = cp.scrollLeft;
+    cp.innerHTML = l.map(function(x) { return '<button data-f="' + x[0] + '" aria-pressed="' + (P.tur === x[0]) + '">' + x[1] + (x[2] ? ' <small>' + x[2] + '</small>' : '') + '</button>'; }).join(''); cp.scrollLeft = sx;
+    royxat();
   }
-}
-
-function toggleProductAcc(el) {
-  var body = el.nextElementSibling;
-  el.classList.toggle('open');
-  body.classList.toggle('open');
-}
-
-function renderProductItem(p) {
-  var sellPrice = p.sell_price || p.price || 0;
-  var costPrice = p.cost_price || 0;
-  var margin = costPrice > 0 ? Math.round(((sellPrice - costPrice) / costPrice) * 100) : 0;
-  var safeName = htmlEscape(p.name);
-  var safeCode = htmlEscape(p.code);
-  var attrName = attrEscape(p.name);
-  var attrCode = attrEscape(p.code);
-  return '<div class="list-item" onclick="loadProductDetail(\'' + p.id + '\')">' +
-    '<div class="list-item-avatar amber">' +
-      '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/></svg>' +
-    '</div>' +
-    '<div class="list-item-info">' +
-      '<div class="list-item-title">' + safeName + '</div>' +
-      '<div style="display:flex;align-items:center;gap:5px;margin-top:3px">' +
-        '<span style="font-family:JetBrains Mono,monospace;background:var(--bg-tertiary);padding:1px 6px;border-radius:4px;font-size:.68rem">' + safeCode + '</span>' +
-        (margin > 0 ? '<span style="font-size:.68rem;font-weight:700;background:var(--success-light);color:var(--success);padding:1px 6px;border-radius:4px">+' + margin + '%</span>' : '') +
-      '</div>' +
-    '</div>' +
-    '<div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px">' +
-      '<div class="list-item-amount">' + fmt(sellPrice) + " so\'m</div>" +
-      '<div style="display:flex;gap:4px">' +
-        '<button class="btn-icon" style="width:30px;height:30px" onclick="event.stopPropagation();openProductSheet(\'' + p.id + '\',\'' + attrName + '\',\'' + attrCode + '\',' + costPrice + ',' + sellPrice + ',\'' + (p.category_id||'') + '\')">' +
-          '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>' +
-        '</button>' +
-        '<button class="btn-icon btn-icon-danger" style="width:30px;height:30px" onclick="event.stopPropagation();deleteProduct(\'' + p.id + '\')">' +
-          '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/></svg>' +
-        '</button>' +
-      '</div>' +
-    '</div>' +
-  '</div>';
-}
-
-var searchProducts = debounce(function(q) {
-  if (!q.trim()) { filterByCat(currentProductCatFilter, 'product'); return; }
-  var ql = q.trim().toLowerCase();
-  var list = allProducts.filter(function(p) {
-    return p.name.toLowerCase().indexOf(ql) >= 0 || String(p.code || '').toLowerCase().indexOf(ql) >= 0;
-  });
-  if (currentProductCatFilter !== 'all') {
-    list = list.filter(function(p) {
-      if (currentProductCatFilter === 'none') return !p.category_id;
-      return p.category_id === currentProductCatFilter;
-    });
+  function royxat() {
+    var iz = qidiruvMatni(P.izla).trim(), html, l;
+    var q = function(p) { return '<button class="q" data-m="' + p.id + '"><span><b>' + h(p.name) + '</b><small>' + L('Kod', 'Код') + ' <strong>' + h(p.code) + '</strong>' + (P.tur === 'top' && !iz ? ', ' + L(K.dona(P.sot[p.id]) + ' sotilgan', 'продано ' + K.dona(P.sot[p.id])) : '') + '</small></span><em>' + fmt(mahsulotNarxi(p)) + '</em></button>'; };
+    var gr = function(l) { return '<div class="gr">' + l.map(q).join('') + '</div>'; }, tur = function(k) { return function(p) { return (p.category_id || 'yoq') === k; }; };
+    var yoq = function(m) { return '<div class="gr bsh"><span class="bm">' + m + '</span></div>'; };
+    if (iz) {
+      // Kodi aynan shu bo'lgani birinchi turadi
+      var ball = function(p) { var k = qidiruvMatni(p.code); return k === iz ? 0 : k.indexOf(iz) === 0 ? 1 : 2; };
+      l = allProducts.filter(function(p) { return qidiruvMatni(p.name + ' ' + p.code).indexOf(iz) >= 0; }).sort(function(a, b) { return ball(a) - ball(b) || a.name.localeCompare(b.name); });
+      html = l.length ? '<h2>' + L('Topildi: ', 'Найдено: ') + l.length + '</h2>' + gr(l) : yoq(L('Bunday mahsulot topilmadi', 'Такой товар не найден'));
+    } else if (P.tur === 'top') html = '<h2>' + L('Oxirgi 90 kunda', 'За последние 90 дней') + '</h2>' + gr(allProducts.filter(function(p) { return P.sot[p.id]; }).sort(function(a, b) { return P.sot[b.id] - P.sot[a.id]; }).slice(0, 30));
+    else if (P.tur !== 'all') html = '<div class="bsh">' + gr(allProducts.filter(tur(P.tur))) + '</div>';
+    else html = allCategories.concat([{ id: 'yoq', name: t('cat_other') }]).map(function(c) { l = allProducts.filter(tur(c.id)); return l.length ? '<h2>' + h(c.name) + '</h2>' + gr(l) : ''; }).join('') || yoq(L("Hali mahsulot yo'q", 'Товаров ещё нет'));
+    el.querySelector('.ich').innerHTML = html; el.querySelector('.cp').hidden = !!iz;
   }
-  renderProductsGrouped(list, document.getElementById('products-list'));
-}, 100);
+  el.addEventListener('click', function(e) { var b = e.target.closest('[data-f]'); if (b) { P.tur = b.dataset.f; chiz(); } });
+  K.tilda.push(function() { el.innerHTML = ''; });
+})();
 
+// ===================== MAHSULOT QO'SHISH, TAHRIRLASH, O'CHIRISH =====================
 function calcProductMargin() {
   var cost = getRawNumber(document.getElementById('product-cost-input')) || 0;
   var sell = getRawNumber(document.getElementById('product-sell-input')) || 0;
@@ -281,7 +183,8 @@ async function saveProduct() {
     }
     hideSheet('product-sheet');
     loadProducts();
-  } catch(e) { showToast(e.message, 'error'); }
+    if (id && Korinish.ochiqmi('product-detail')) loadProductDetail(id);
+  } catch(e) { showToast(errText(e), 'error'); }
   finally { btnEnd(btn); }
 }
 
@@ -301,7 +204,7 @@ async function deleteProduct(id) {
     oldValue: fmt(oldData.sell_price || 0) + " so'm"
   });
 
-  loadProducts();
+  navigate('products');
 }
 
 // ===================== KATEGORIYA BOSHQARUVI =====================
@@ -470,115 +373,43 @@ async function deleteCategory(catId) {
   } catch(e) { showToast(e.message, 'error'); }
 }
 
-// ===================== MAHSULOT ANALIZI =====================
-async function loadProductDetail(productId) {
-  document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
-  document.getElementById('page-product-detail').classList.add('active');
-  document.getElementById('page-title').textContent = t('page_product_detail');
-  var el = document.getElementById('product-detail-content');
-  el.innerHTML = '<div class="loading-spinner"><div class="spinner"></div></div>';
-  try {
-    var results = await Promise.all([
-      db.from('products').select('*').eq('id', productId).single(),
-      db.from('spiska_items')
-        .select('*, spiska(status, created_at, customers(full_name))')
-        .eq('product_id', productId)
-        .order('created_at', {ascending:false}),
-    ]);
-    var p = results[0].data;
-    var items = results[1].data || [];
-    var soldItems = items.filter(function(i){ return i.spiska && i.spiska.status === 'closed'; });
-    var totalQty = soldItems.reduce(function(s,i){ return s+(i.quantity||0); }, 0);
-    var totalRevenue = soldItems.reduce(function(s,i){ return s+(i.total_price||0); }, 0);
-    var sellPrice = p.sell_price || p.price || 0;
-    var costPrice = p.cost_price || 0;
-    var totalCost = soldItems.reduce(function(s,i){ return s + (Number(i.cost_price != null ? i.cost_price : costPrice)||0) * (i.quantity||0); }, 0);
-    var totalProfit = totalRevenue - totalCost;
-    var marginPct = costPrice > 0 ? Math.round(((sellPrice-costPrice)/costPrice)*100) : 0;
-    renderProductDetail(p, soldItems, totalQty, totalRevenue, totalCost, totalProfit, marginPct);
-  } catch(e) {
-    el.innerHTML = '<div class="empty-state"><div class="empty-text">' + t("err_generic") + ': ' + e.message + '</div></div>';
+// ===================== BITTA MAHSULOT SAHIFASI =====================
+(function() {
+  var K = Korinish, h = htmlEscape, el = document.getElementById('product-detail-content'), P = null, soralgan = null;
+
+  window.loadProductDetail = async function(id) {
+    soralgan = id; K.och('product-detail', id);
+    if (!P || P.p.id !== id) { P = null; el.innerHTML = bosh() + K.kut; }
+    try {
+      var r = await Promise.all([
+        db.from('products').select('*').eq('id', id).single(),
+        K.hammasi(function() { return db.from('spiska_items').select('quantity,total_price,cost_price,spiska!inner(created_at,closed_at,customer_id,customers(full_name))').eq('product_id', id).eq('spiska.status', 'closed').order('id'); })
+      ]);
+      if (soralgan !== id) return;
+      P = { p: must(r[0]).data, l: r[1], foyda: false }; chiz();
+    } catch(e) { if (soralgan === id) { P = null; el.innerHTML = bosh() + K.xato(e); } }
+  };
+  function bosh() { return K.orqa(P && P.p.is_active !== false ? 'ptahrir' : '', L("O'zgartirish", 'Изменить')); }
+
+  function chiz() {
+    var p = P.p, u = mahsulotNarxi(p), tn0 = Number(p.cost_price) || 0, kim = {}, dona = 0, tush = 0, tan = 0, oy = K.oylar(6);
+    P.l.forEach(function(i) {
+      var s = i.spiska, v = spiskaVaqti(s), q = Number(i.quantity), x = kim[s.customer_id] = kim[s.customer_id] || { id: s.customer_id, n: (s.customers || {}).full_name || '—', q: 0, v: v }, o = oy.find(function(y) { return y.k === K.oyi(v); });
+      x.q += q; if (v > x.v) x.v = v; if (o) o.v += q;
+      dona += q; tush += Number(i.total_price); tan += q * Number(i.cost_price != null ? i.cost_price : tn0); // tannarx sotilgan paytdagi narxda
+    });
+    var eng = Math.max.apply(null, oy.map(function(o) { return o.v; })) || 1, kl = Object.keys(kim).map(function(k) { return kim[k]; }).sort(function(a, b) { return b.q - a.q; }), tur = allCategories.find(function(c) { return c.id === p.category_id; });
+    var qt = function(a, b, s) { return '<div class="q"><span>' + a + '</span><em class="' + (s || '') + '">' + b + '</em></div>'; }, ft = function(y) { return '<button class="q yan" data-foyda="1">' + y + '</button>'; };
+    el.innerHTML = bosh() + '<div class="mh"><p>' + L('Kod ', 'Код ') + h(p.code) + (tur ? ', ' + h(tur.name) : '') + (p.is_active === false ? ', ' + L("o'chirilgan", 'удалён') : '') + '</p><h1>' + h(p.name) + '</h1><div class="s">' + fmt(u) + '<small>' + t('som') + '</small></div></div>' +
+      '<div class="ikki"><div class="kol"><h2>' + L('Sotilgan, dona', 'Продано, шт') + '</h2><div class="gr"><div class="qa"><small>' + L('Jami', 'Всего') + '</small><b>' + K.dona(dona) + '</b></div><div class="ch">' + oy.map(function(o, i) { return '<div class="' + (i === 5 ? 'hz' : '') + '"><span>' + fmt(o.v) + '</span><u style="height:' + Math.round(o.v / eng * 72) + '%"></u>' + o.n + '</div>'; }).join('') + '</div></div>' +
+      '<h2>' + L('Tannarx va foyda', 'Себестоимость и прибыль') + '</h2><div class="gr">' + (P.foyda ? qt(L('Tannarxi', 'Себестоимость'), fmt(tn0)) + qt(L('Bittasidan foyda', 'Прибыль с 1 шт'), fmt(u - tn0) + (tn0 ? ' (' + Math.round((u - tn0) / tn0 * 100) + '%)' : ''), u < tn0 ? 'qz' : 'hq') + qt(L('Jami tushum', 'Вся выручка'), fmt(tush)) + qt(L('Jami foyda', 'Вся прибыль'), fmt(tush - tan), tush < tan ? 'qz' : 'hq') + ft(L('Yashirish', 'Скрыть')) : ft(L("Ko'rsatish", 'Показать'))) + '</div></div>' +
+      '<div class="kol"><h2>' + L('Kim olgan', 'Кто покупал') + '</h2><div class="gr">' + (kl.map(function(x) { return '<button class="q" data-c="' + x.id + '">' + K.av(x.n) + '<span><b>' + h(x.n) + '</b><small>' + L('Oxirgi marta ', 'Последний раз ') + K.sana(x.v) + '</small></span><em>' + K.dona(x.q) + '</em></button>'; }).join('') || '<span class="bm">' + L('Hali sotilmagan', 'Ещё не продавался') + '</span>') + '</div>' +
+      (p.is_active === false ? '' : '<div class="gr xv"><button class="q" data-a="pochir">' + L("Mahsulotni o'chirish", 'Удалить товар') + '</button></div>') + '</div></div>';
   }
-}
-
-function renderProductDetail(p, soldItems, totalQty, totalRevenue, totalCost, totalProfit, marginPct) {
-  var el = document.getElementById('product-detail-content');
-  var sellPrice = p.sell_price || p.price || 0;
-  var costPrice = p.cost_price || 0;
-
-  // Oylik grafik
-  var monthlyData = {};
-  soldItems.forEach(function(item) {
-    var d = new Date(item.created_at);
-    var key = d.getFullYear() + '-' + (d.getMonth()+1);
-    if (!monthlyData[key]) monthlyData[key] = { revenue:0, profit:0, label:d.toLocaleDateString('uz-UZ',{month:'short'}) };
-    monthlyData[key].revenue += item.total_price || 0;
-    monthlyData[key].profit += (item.total_price||0) - (costPrice*(item.quantity||0));
+  Object.assign(K.A, {
+    ptahrir: function() { var p = P.p; openProductSheet(p.id, p.name, p.code, p.cost_price, mahsulotNarxi(p), p.category_id || ''); },
+    pochir: function() { deleteProduct(P.p.id); }
   });
-  var months = Object.values(monthlyData).slice(-6);
-  var maxRev = Math.max.apply(null, months.map(function(m){ return m.revenue; })) || 1;
-  var barHtml = months.length
-    ? '<div style="display:flex;align-items:flex-end;gap:6px;height:80px;margin-top:8px">' +
-        months.map(function(m) {
-          var h = Math.max((m.revenue/maxRev)*100, m.revenue>0?8:0);
-          return '<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px">' +
-            '<div style="font-size:.55rem;color:var(--text-muted);font-weight:600">' + (m.revenue>0 ? fmt(Math.round(m.revenue/1000))+'K' : '') + '</div>' +
-            '<div style="width:100%;height:'+h+'%;background:var(--accent);border-radius:4px 4px 0 0;min-height:'+(m.revenue>0?'4px':'0')+'"></div>' +
-            '<div style="font-size:.6rem;color:var(--text-muted)">' + m.label + '</div>' +
-          '</div>';
-        }).join('') + '</div>'
-    : '<div style="text-align:center;padding:16px;color:var(--text-muted);font-size:.82rem">' + t('prod_detail_no_sales') + '</div>';
-
-  var recentHtml = soldItems.slice(0,8).map(function(item) {
-    var custName = (item.spiska&&item.spiska.customers&&item.spiska.customers.full_name)||'—';
-    var itemProfit = (item.total_price||0) - (costPrice*(item.quantity||0));
-    return '<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)">' +
-      '<div style="flex:1">' +
-        '<div style="font-size:.82rem;font-weight:600">' + custName + '</div>' +
-        '<div style="font-size:.72rem;color:var(--text-muted)">' + fmtDateShort(item.created_at) + ' · ' + item.quantity + ' ' + t('pieces') + '</div>' +
-      '</div>' +
-      '<div style="text-align:right">' +
-        '<div style="font-size:.82rem;font-weight:700;color:var(--accent);font-family:JetBrains Mono,monospace">' + fmt(item.total_price) + " so\'m</div>" +
-        (costPrice>0 ? '<div style="font-size:.7rem;color:var(--success);font-weight:600">+' + fmt(itemProfit) + " so\'m</div>" : '') +
-      '</div>' +
-    '</div>';
-  }).join('');
-
-  el.innerHTML =
-    '<button class="back-btn" onclick="navigate(\'products\')">' +
-      '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg> ' + t('spiska_back') +
-    '</button>' +
-    '<div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">' +
-      '<div class="list-item-avatar amber" style="width:52px;height:52px;border-radius:14px">' +
-        '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/></svg>' +
-      '</div>' +
-      '<div style="flex:1">' +
-        '<div style="font-size:1.1rem;font-weight:800">' + htmlEscape(p.name) + '</div>' +
-        '<span style="font-family:JetBrains Mono,monospace;background:var(--bg-tertiary);padding:1px 6px;border-radius:4px;font-size:.72rem">' + htmlEscape(p.code) + '</span>' +
-      '</div>' +
-      '<button class="btn-icon" onclick="openProductSheet(\'' + p.id + '\',\'' + attrEscape(p.name) + '\',\'' + attrEscape(p.code) + '\',' + costPrice + ',' + sellPrice + ',\'' + (p.category_id||'') + '\')">' +
-        '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>' +
-      '</button>' +
-    '</div>' +
-    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px">' +
-      '<div style="background:var(--danger-light);border-radius:var(--radius-md);padding:14px">' +
-        '<div style="font-size:.62rem;font-weight:700;color:var(--danger);text-transform:uppercase;margin-bottom:4px">' + t('prod_detail_cost_price') + '</div>' +
-        '<div style="font-size:1.05rem;font-weight:800;color:var(--danger);font-family:JetBrains Mono,monospace">' + fmt(costPrice) + " so\'m</div>" +
-      '</div>' +
-      '<div style="background:var(--accent-light);border-radius:var(--radius-md);padding:14px">' +
-        '<div style="font-size:.62rem;font-weight:700;color:var(--accent);text-transform:uppercase;margin-bottom:4px">' + t('prod_detail_sell_price') + '</div>' +
-        '<div style="font-size:1.05rem;font-weight:800;color:var(--accent);font-family:JetBrains Mono,monospace">' + fmt(sellPrice) + " so\'m</div>" +
-        '<div style="font-size:.68rem;color:var(--text-muted)">+' + marginPct + '% ' + t('prod_detail_markup').replace('%','').trim() + '</div>' +
-      '</div>' +
-    '</div>' +
-    '<div class="stats-grid" style="grid-template-columns:repeat(2,1fr);margin-bottom:16px">' +
-      '<div class="stat-card" style="padding:14px"><div class="stat-label">' + t('prod_detail_sold') + '</div><div class="stat-value" style="font-size:1.4rem">' + Math.round(totalQty) + '</div><div class="stat-trend">' + t('pieces') + '</div></div>' +
-      '<div class="stat-card" style="padding:14px"><div class="stat-label">' + t('prod_detail_revenue') + '</div><div class="stat-value" style="font-size:.9rem;color:var(--accent)">' + fmt(totalRevenue) + '</div><div class="stat-trend">' + t('som') + '</div></div>' +
-      '<div class="stat-card" style="padding:14px"><div class="stat-label">' + t('prod_detail_cost_total') + '</div><div class="stat-value" style="font-size:.9rem;color:var(--danger)">' + fmt(totalCost) + '</div><div class="stat-trend">' + t('som') + '</div></div>' +
-      '<div class="stat-card" style="padding:14px"><div class="stat-label">' + t('prod_detail_profit') + '</div><div class="stat-value" style="font-size:.9rem;color:var(--success)">' + fmt(totalProfit) + '</div><div class="stat-trend">' + t('som') + '</div></div>' +
-    '</div>' +
-    '<div class="chart-wrap"><div class="chart-title">' + t('prod_detail_monthly') + '</div>' + barHtml + '</div>' +
-    '<div class="section-label">' + t('prod_detail_recent') + '</div>' +
-    '<div class="card">' + (recentHtml || '<div style="text-align:center;padding:16px;color:var(--text-muted);font-size:.82rem">' + t('prod_detail_no_sales') + '</div>') + '</div>';
-}
-
+  el.addEventListener('click', function(e) { if (P && e.target.closest('[data-foyda]')) { P.foyda = !P.foyda; chiz(); } });
+  K.tilda.push(function() { P = null; });
+})();

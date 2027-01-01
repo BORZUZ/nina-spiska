@@ -20,10 +20,6 @@ function renderEmpty(iconSvg, title, text) {
   '</div>';
 }
 
-// ===================== EXCEL EKSPORT =====================
-
-
-
 // ===================== KEYBOARD SHORTCUTS =====================
 document.addEventListener('keydown', function(e) {
   if (e.key === 'Escape') {
@@ -49,7 +45,13 @@ function applyTgSafeArea() {
 
 // ===================== INIT =====================
 document.addEventListener('DOMContentLoaded', function() {
-  setTheme(getTheme());
+  // Har bir oynaning burchagida yopish tugmasi
+  document.querySelectorAll('.sheet-overlay > .sheet').forEach(function(s) {
+    var b = document.createElement('button');
+    b.className = 'yop'; b.type = 'button'; b.textContent = '✕'; b.setAttribute('aria-label', L('Yopish', 'Закрыть'));
+    b.onclick = function() { hideSheet(s.parentNode.id); };
+    s.insertBefore(b, s.firstChild);
+  });
   applyLang();
 
   // Telegram WebApp
@@ -63,22 +65,11 @@ document.addEventListener('DOMContentLoaded', function() {
     } catch(e) {}
     // Telegram header rangini sozlash
     try {
-      var isDark = getTheme() === 'dark';
-      tg.setHeaderColor(isDark ? '#0F172A' : '#FFFFFF');
-      tg.setBackgroundColor(isDark ? '#020617' : '#F8FAFC');
+      tg.setHeaderColor('#F2F2F7');
+      tg.setBackgroundColor('#F2F2F7');
     } catch(e) {}
     // Back button
-    tg.BackButton.onClick(function() {
-      var detailPage = document.getElementById('page-spiska-detail');
-      var custDetail = document.getElementById('page-customer-detail');
-      if (detailPage && detailPage.classList.contains('active')) {
-        navigate('spiska');
-      } else if (custDetail && custDetail.classList.contains('active')) {
-        navigate('customers');
-      } else {
-        tg.BackButton.hide();
-      }
-    });
+    tg.BackButton.onClick(Korinish.tgOrqaBosildi);
     var tgUser = tg.initDataUnsafe && tg.initDataUnsafe.user;
     if (tgUser && tgUser.id) {
       document.getElementById('manual-telegram-id').value = tgUser.id;

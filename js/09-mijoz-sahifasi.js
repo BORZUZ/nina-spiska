@@ -1,214 +1,90 @@
-// ===================== MIJOZ DETAIL =====================
-async function loadCustomerDetail(customerId) {
-  document.querySelectorAll('.page').forEach(function(p) { p.classList.remove('active'); });
-  document.getElementById('page-customer-detail').classList.add('active');
-  document.getElementById('page-title').textContent = t('page_customer_detail');
+// ===================== BITTA MIJOZ SAHIFASI =====================
+(function() {
+  var K = Korinish, ic = K.ic, som = K.som, h = htmlEscape, el = document.getElementById('customer-detail-content'), M = null, soralgan = null;
 
-  var el = document.getElementById('customer-detail-content');
-  el.innerHTML = '<div class="loading-spinner"><div class="spinner"></div></div>';
+  window.loadCustomerDetail = async function(id) {
+    soralgan = id; K.och('customer-detail', id);
+    if (!M || M.c.id !== id) { M = null; el.innerHTML = bosh() + K.kut; }
+    try {
+      var r = await Promise.all([
+        db.from('customers').select('*').eq('id', id).single(),
+        db.from('spiska').select('*,spiska_items(product_id,product_name,quantity)').eq('customer_id', id).order('created_at', { ascending: false }),
+        db.from('customer_debts').select('balance').eq('customer_id', id).maybeSingle(),
+        db.from('payments').select('*').eq('customer_id', id).order('created_at', { ascending: false }),
+        // Jami xarid mahsulotlar yig'indisidan olinadi: ba'zi eski spiskalarning total_amount ichida qarz ham bor
+        db.rpc('rpc_customer_total_spent', { p_customer_id: id })
+      ]);
+      if (soralgan !== id) return;
+      r.forEach(must);
+      M = { c: r[0].data, s: r[1].data, b: Number(r[2].data && r[2].data.balance) || 0, t: r[3].data, jami: Number(r[4].data) || 0, tab: M ? M.tab : 's', hamma: false };
+      M.s.forEach(function(s) { s.vaqt = spiskaVaqti(s); });
+      chiz();
+    } catch(e) { if (soralgan === id) { M = null; el.innerHTML = bosh() + K.xato(e); } }
+  };
+  function bosh() { return K.orqa(M ? 'mtahrir' : '', L("O'zgartirish", 'Изменить')); }
 
-  try {
-    var results = await Promise.all([
-      db.from('customers').select('*').eq('id', customerId).single(),
-      db.from('spiska').select('*').eq('customer_id', customerId).order('created_at', {ascending:false}),
-      db.from('customer_debts').select('*').eq('customer_id', customerId).maybeSingle(),
-      db.from('payments').select('*').eq('customer_id', customerId).order('created_at', {ascending:false}).limit(10),
-      // MUHIM: haqiqiy "jami xarid" spiska.total_amount emas, balki
-      // spiska_items yig'indisidan RPC orqali olinadi — chunki ba'zi eski
-      // yozuvlarda total_amount ichiga extra_debt ham qo'shib yuborilgan edi.
-      db.rpc('rpc_customer_total_spent', { p_customer_id: customerId }),
-    ]);
-    var c = results[0].data;
-    var spiskalar = results[1].data || [];
-    var debt = (results[2].data && results[2].data.balance) || 0;
-    var payments = results[3].data || [];
-    var correctTotalSpent = Number(results[4].data) || 0;
-
-    renderCustomerDetail(c, spiskalar, debt, payments, correctTotalSpent);
-  } catch(e) {
-    el.innerHTML = '<div class="empty-state"><div class="empty-text">' + t("err_generic") + ': ' + e.message + '</div></div>';
+  function chiz() {
+    var c = M.c, b = M.b, ochiq = M.s.find(function(s) { return s.status === 'open'; }), top = {}, ot = M.t.find(function(x) { return x.amount > 0; }), sm = '<small>' + t('som') + '</small>';
+    M.s.forEach(function(s) { if (s.status === 'closed') s.spiska_items.forEach(function(i) { var x = top[i.product_id] = top[i.product_id] || { id: i.product_id, n: i.product_name, q: 0 }; x.q += Number(i.quantity); }); });
+    var tl = Object.keys(top).map(function(k) { return top[k]; }).sort(function(x, y) { return y.q - x.q; }).slice(0, 5), l = M.tab === 's' ? M.s : M.t, kor = M.hamma ? l : l.slice(0, 5);
+    el.innerHTML = bosh() + '<div class="kim">' + K.av(c.full_name) + '<h1>' + h(c.full_name) + '</h1><p>' + h(c.phone || L('Telefoni yozilmagan', 'Телефон не указан')) + '</p>' + (c.note ? '<p>' + h(c.note) + '</p>' : '') + '</div>' +
+      '<div class="tz"><button data-a="mspiska">' + ic(ochiq ? 'sp' : 'pl') + (ochiq ? L('Davom etish', 'Продолжить') : L('Yangi spiska', 'Новый список')) + '</button><button data-a="mtolov">' + ic('to') + L("To'lov", 'Оплата') + '</button>' + K.tel(c.phone) + '<button data-a="mqarz">' + ic('hi') + L('Qarzni tuzatish', 'Исправить долг') + '</button></div>' +
+      '<div class="ikki"><div class="kol"><div class="pul ' + (b > 0 ? '' : 'ok') + '"><div class="u">' + (b > 0 ? L('Mijozning qarzi', 'Долг клиента') : b < 0 ? L('Mijozning haqqi (biz qarzmiz)', 'Переплата (мы должны)') : L('Hisob', 'Баланс')) + K.koz() + '</div>' +
+      '<div class="s">' + (b ? som(Math.abs(b)) + sm : L("Qarzi yo'q", 'Долга нет')) + '</div>' + (ot ? '<p>' + L("Oxirgi to'lov ", 'Последняя оплата ') + K.sana(ot.created_at) + '</p>' : '') + '</div>' +
+      '<div class="ik"><div><small>' + L('Jami xarid', 'Всего куплено') + '</small><b>' + K.mln(M.jami) + '</b>' + sm + '</div><div><small>' + L('Spiskalar', 'Списки') + '</small><b>' + M.s.length + '</b><small>' + (ochiq ? L('1 tasi ochiq', '1 открыт') : L('hammasi yopilgan', 'все закрыты')) + '</small></div></div>' +
+      (tl.length ? '<h2>' + L("Ko'p oladigan mahsulotlari", 'Чаще всего берёт') + '</h2><div class="gr">' + tl.map(function(x) { return '<button class="q" data-m="' + x.id + '"><span><b>' + h(x.n) + '</b></span><em>' + K.dona(x.q) + '</em></button>'; }).join('') + '</div>' : '') + '</div>' +
+      '<div class="kol">' + K.seg([['s', L('Spiskalar', 'Списки'), M.s.length], ['t', L("To'lovlar", 'Оплаты'), M.t.length]], M.tab, L('Tarix', 'История')) + '<div class="gr">' + (kor.map(function(x, i) {
+        if (M.tab === 's') return '<button class="q" data-s="' + x.id + '"><span><b>' + K.sana(x.vaqt) + '</b><small>' + K.xil(x.spiska_items.length) + (x.status === 'open' ? ', <strong>' + L('ochiq', 'открыт') + '</strong>' : '') + '</small></span><em>' + som(x.total_amount) + '</em></button>';
+        var a = Number(x.amount); // manfiy summa: qo'lda qarz qo'shilgan
+        return '<button class="q" data-chek="' + i + '"><span><b>' + K.sana(x.created_at) + '</b><small>' + (a < 0 ? L("Qarz qo'shildi", 'Долг добавлен') : L("To'lov", 'Оплата')) + (x.note ? ', ' + h(x.note) : '') + '</small></span><em class="' + (a < 0 ? 'qz' : 'hq') + '">' + (a < 0 ? '−' : '+') + som(Math.abs(a)) + '</em></button>';
+      }).join('') || '<span class="bm">' + L("Hali yozuv yo'q", 'Записей ещё нет') + '</span>') + (l.length > kor.length ? '<button class="q yan" data-hamma="1">' + L('Yana ' + (l.length - kor.length) + " tasini ko'rsatish", 'Показать ещё ' + (l.length - kor.length)) + '</button>' : '') + '</div>' +
+      '<div class="gr xv"><button class="q" data-a="mochir">' + L("Mijozni o'chirish", 'Удалить клиента') + '</button></div></div></div>';
   }
-}
 
-function renderCustomerDetail(c, spiskalar, debt, payments, correctTotalSpent) {
-  var el = document.getElementById('customer-detail-content');
-  var color = randomColor(c.full_name);
-  var ini = initials(c.full_name);
+  Object.assign(K.A, {
+    mtahrir: function() { openCustomerSheet(M.c.id, M.c.full_name, M.c.phone || '', M.c.note || ''); },
+    mtolov: function() { openPaymentSheet(M.c.id, M.c.full_name, M.b); },
+    mqarz: function() { openDebtManageSheet(M.c.id, M.c.full_name, M.b); },
+    mochir: function() { deleteCustomer(M.c.id); },
+    mspiska: async function() {
+      var o = M.s.find(function(s) { return s.status === 'open'; }), c = M.c; if (o) { loadSpiskaDetail(o.id); return; }
+      if (await showConfirm(L('Yangi spiska', 'Новый список'), L(c.full_name + ' uchun yangi spiska ochilsinmi?', 'Открыть новый список: ' + c.full_name + '?'), L('Ochish', 'Открыть'), false)) createNewSpiska(c.id);
+    }
+  });
+  el.addEventListener('click', function(e) {
+    var b = e.target.closest('[data-f],[data-hamma],[data-chek]'); if (!b || !M) return;
+    if (b.dataset.chek) { var x = M.t[+b.dataset.chek]; openReceiptSheet(x.id, Number(x.amount), x.created_at, M.c.full_name, M.c.phone || '', x.note || '', x.balance_after == null ? null : x.balance_after); return; }
+    if (b.dataset.f) { M.tab = b.dataset.f; M.hamma = false; } else M.hamma = true;
+    chiz();
+  });
+  K.tilda.push(function() { M = null; });
+  K.kozda.push(function() { if (M && K.ochiqmi('customer-detail')) chiz(); });
+})();
 
-  var totalOrders = spiskalar.length;
-  var closedOrders = spiskalar.filter(function(s){ return s.status === 'closed'; }).length;
-  // MUHIM: totalSpent endi loadCustomerDetail'dan RPC orqali kelgan aniq
-  // qiymat (spiska.total_amount emas — ba'zi eski yozuvlarda extra_debt
-  // qo'shib yuborilgan bo'lishi mumkin edi).
-  var totalSpent = Number(correctTotalSpent) || 0;
-
-  // Qarz bloki — 3 holat:
-  //  debt > 0  -> mijoz bizga qarzdor (qizil, to'lov qabul qilish tugmasi)
-  //  debt < 0  -> biz mijozga qarzdormiz / ortiqcha to'lov (ko'k, hisobni
-  //               boshqarish tugmasi — masalan naqd qaytarib berilganda)
-  //  debt === 0 -> hisob toza (yashil)
-  var debtHtml = debt > 0
-    ? '<div class="customer-debt-card">' +
-        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">' +
-          '<div style="font-size:.75rem;font-weight:700;color:var(--danger);text-transform:uppercase;letter-spacing:.05em">' + t('customer_debt_title') + '</div>' +
-          '<button class="btn btn-primary btn-sm" style="height:44px;padding:0 16px" onclick="openPaymentSheet(\'' + c.id + '\',\'' + c.full_name.replace(/'/g,"\\'") + '\',' + debt + ')">' +
-            '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>' +
-            ' ' + t('customer_pay_btn') +
-          '</button>' +
-        '</div>' +
-        '<div style="font-size:1.6rem;font-weight:800;color:var(--danger);font-family:JetBrains Mono,monospace">' + fmt(debt) + " so'm</div>" +
-      '</div>'
-    : debt < 0
-    ? '<div class="customer-debt-card credit">' +
-        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">' +
-          '<div style="font-size:.75rem;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.05em">🔵 ' + t('customer_credit_full') + '</div>' +
-          '<button class="btn btn-primary btn-sm" onclick="openDebtManageSheet(\'' + c.id + '\',\'' + c.full_name.replace(/'/g,"\\'") + '\',' + debt + ')">' +
-            '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>' +
-            ' Boshqarish' +
-          '</button>' +
-        '</div>' +
-        '<div style="font-size:1.6rem;font-weight:800;color:var(--accent);font-family:JetBrains Mono,monospace">' + fmt(Math.abs(debt)) + " so'm</div>" +
-        '<div style="font-size:.72rem;color:var(--accent);opacity:.85;margin-top:2px">' + t('customer_credit_sub') + '</div>' +
-      '</div>'
-    : '<div class="customer-debt-card paid">' +
-        '<div style="display:flex;align-items:center;gap:8px">' +
-          '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="color:var(--success)"><polyline points="20 6 9 17 4 12"/></svg>' +
-          '<span style="font-weight:700;color:var(--success)">' + t('customer_no_debt') + '</span>' +
-        '</div>' +
-      '</div>';
-
-  // Spiskalar ro'yxati
-  var spiskalarHtml = spiskalar.length
-    ? spiskalar.slice(0, 5).map(function(s) {
-        return '<div class="list-item" onclick="loadSpiskaDetail(\'' + s.id + '\')" style="margin-bottom:6px">' +
-          '<div class="list-item-avatar ' + (s.status==='open'?'':'green') + '">' +
-            (s.status==='open'
-              ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg>'
-              : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>') +
-          '</div>' +
-          '<div class="list-item-info">' +
-            '<div class="list-item-title">' + fmtDateShort(s.created_at) + '</div>' +
-            '<div class="list-item-subtitle">' + (s.status==='open' ? t('badge_open') : t('badge_closed')) + '</div>' +
-          '</div>' +
-          '<div class="list-item-amount">' + fmt(s.total_amount) + " so'm</div>" +
-        '</div>';
-      }).join('')
-    : '<div style="text-align:center;padding:16px;color:var(--text-muted);font-size:.82rem">' + t('spiska_empty_title') + '</div>';
-
-  // To'lovlar tarixi
-  var paymentsHtml = payments.length
-    ? payments.map(function(p) {
-        var pAmount = Number(p.amount) || 0;
-        var pDate   = p.created_at;
-        var pNote   = p.note || '';
-        var pId     = p.id;
-        var isDebtAdd = pAmount < 0; // manfiy summa = qo'lda "qarz qo'shildi" yozuvi, haqiqiy to'lov emas
-        // balance_after — eski (bu ustun qo'shilishidan oldingi) yozuvlarda bo'lmasligi mumkin
-        var hasBalAfter = (p.balance_after !== null && p.balance_after !== undefined);
-        var balAfterArg = hasBalAfter ? p.balance_after : 'null';
-        // Cheka uzatish uchun ma'lumotlar (attribute escape qilingan)
-        var attrName = attrEscape(c.full_name);
-        var attrPhone = attrEscape(c.phone || '');
-        var attrNote = attrEscape(pNote);
-        var rowColor = isDebtAdd ? 'var(--warning)' : 'var(--success)';
-        var rowLabel = isDebtAdd
-          ? (t('receipt_status_debt') + ': ' + fmt(Math.abs(pAmount)) + " so'm")
-          : ('+ ' + fmt(pAmount) + " so'm");
-        return '<div onclick="openReceiptSheet(\'' + pId + '\',' + pAmount + ',\'' + pDate + '\',\'' + attrName + '\',\'' + attrPhone + '\',\'' + attrNote + '\',' + balAfterArg + ')" style="display:flex;justify-content:space-between;align-items:center;padding:10px 8px;border-bottom:1px solid var(--border);cursor:pointer;border-radius:8px;transition:background .15s" onmouseover="this.style.background=\'var(--bg-tertiary)\'" onmouseout="this.style.background=\'transparent\'">' +
-          '<div>' +
-            '<div style="font-size:.85rem;font-weight:600;color:' + rowColor + '">' + rowLabel + '</div>' +
-            '<div style="font-size:.72rem;color:var(--text-muted)">' + fmtDate(pDate) + (pNote ? ' · ' + htmlEscape(pNote) : '') + '</div>' +
-          '</div>' +
-          '<div style="display:flex;align-items:center;gap:8px">' +
-            '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--text-muted);opacity:.6"><polyline points="9 18 15 12 9 6"/></svg>' +
-          '</div>' +
-        '</div>';
-      }).join('')
-    : '<div style="text-align:center;padding:12px;color:var(--text-muted);font-size:.82rem">' + t('cust_detail_no_payments') + '</div>';
-
-  el.innerHTML =
-    '<button class="back-btn" onclick="navigate(\'customers\')">' +
-      '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>' +
-      ' ' + t('spiska_back') +
-    '</button>' +
-
-    // Avatar + ism
-    '<div style="display:flex;align-items:center;gap:14px;margin-bottom:16px">' +
-      '<div style="width:56px;height:56px;border-radius:18px;background:' + color + '20;color:' + color + ';display:flex;align-items:center;justify-content:center;font-size:1.2rem;font-weight:800;flex-shrink:0">' + ini + '</div>' +
-      '<div>' +
-        '<div style="font-size:1.2rem;font-weight:800;letter-spacing:-.02em">' + c.full_name + '</div>' +
-        '<div style="font-size:.82rem;color:var(--text-muted)">' + (c.phone || '—') + '</div>' +
-      '</div>' +
-      '<button class="btn-icon" style="margin-left:auto" onclick="openCustomerSheet(\'' + c.id + '\',\'' + c.full_name.replace(/'/g,"\\'") + '\',\'' + (c.phone||'') + '\',\'' + (c.note||'') + '\')">' +
-        '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>' +
-      '</button>' +
-    '</div>' +
-
-    // Statistika
-    '<div class="stats-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:16px">' +
-      '<div class="stat-card" style="padding:12px">' +
-        '<div class="stat-label">' + t('spiska_all') + '</div>' +
-        '<div class="stat-value" style="font-size:1.4rem">' + totalOrders + '</div>' +
-        '<div class="stat-trend">' + t('page_spiska_detail') + '</div>' +
-      '</div>' +
-      '<div class="stat-card" style="padding:12px">' +
-        '<div class="stat-label">' + t('spiska_closed') + '</div>' +
-        '<div class="stat-value" style="font-size:1.4rem">' + closedOrders + '</div>' +
-        '<div class="stat-trend">' + t('nav_spiska') + '</div>' +
-      '</div>' +
-      '<div class="stat-card" style="padding:12px">' +
-        '<div class="stat-label">' + t('stats_revenue') + '</div>' +
-        '<div class="stat-value" style="font-size:.9rem;color:var(--accent)">' + fmt(totalSpent) + '</div>' +
-        '<div class="stat-trend">' + t('som') + '</div>' +
-      '</div>' +
-    '</div>' +
-
-    // Qarz
-    debtHtml +
-
-    // Spiskalar
-    '<div class="section-label">' + t('dash_recent') + '</div>' +
-    '<div style="margin-bottom:16px">' + spiskalarHtml + '</div>' +
-
-    // To'lovlar
-    '<div class="section-label">' + t('cust_detail_payments') + ' ' + t('sidebar_history') + '</div>' +
-    '<div class="card">' + paymentsHtml + '</div>' +
-
-    // O'chirish ro'yxatda emas, shu yerda: adashib bosilmasin
-    '<button class="btn btn-ghost btn-full" style="margin-top:24px;height:46px;color:var(--danger)" onclick="deleteCustomer(\'' + c.id + '\')">' + t('customer_delete_btn') + '</button>';
-}
-
-// ===================== QARZ TO'LOV =====================
+// ===================== TO'LOV OLISH =====================
+var tolovQarzi = 0;
 function openPaymentSheet(customerId, customerName, currentDebt) {
+  var b = tolovQarzi = Number(currentDebt) || 0;
   payRequestId = newRequestId();
   document.getElementById('payment-customer-id').value = customerId;
-  document.getElementById('payment-sheet-title').textContent = customerName + ': ' + t('customer_pay_btn');
+  document.getElementById('payment-sheet-title').textContent = L("To'lov olish", 'Принять оплату');
   document.getElementById('payment-amount').value = '';
   document.getElementById('payment-note').value = '';
-
-  // Qarz info
-  document.getElementById('payment-debt-info').innerHTML =
-    '<div class="customer-debt-card">' +
-      '<div style="font-size:.72rem;font-weight:700;color:var(--danger);margin-bottom:4px">' + t('debt_amount_zero_label') + '</div>' +
-      '<div style="font-size:1.4rem;font-weight:800;color:var(--danger);font-family:JetBrains Mono,monospace">' + fmt(currentDebt) + " so'm</div>" +
-    '</div>';
-
-  // Tezkor tugmalar
-  var quickAmounts = [
-    Math.round(currentDebt * 0.25),
-    Math.round(currentDebt * 0.5),
-    currentDebt
-  ].filter(function(a){ return a > 0; });
-
-  document.getElementById('pay-quick-btns').innerHTML =
-    quickAmounts.map(function(a) {
-      return '<button class="pay-quick-btn" onclick="var _pi=document.getElementById(\'payment-amount\');_pi.value=' + a + ';_pi.dataset.rawValue=\'' + a + '\'">' +
-        (a === currentDebt ? t('pay_all') : fmt(a) + " so'm") +
-      '</button>';
-    }).join('');
-
+  document.getElementById('payment-debt-info').innerHTML = oynaMijoz(customerName, b);
+  document.getElementById('pay-quick-btns').innerHTML = b > 0 ? [[L('Hammasi', 'Весь долг'), b], [L('Yarmi', 'Половина'), Math.round(b / 2)]].map(function(x) { return '<button type="button" class="tzt" data-v="' + x[1] + '">' + x[0] + '<small>' + fmt(x[1]) + '</small></button>'; }).join('') : '';
+  tolovNatija();
   showSheet('payment-sheet');
 }
+function tolovNatija() {
+  var s = getRawNumber(document.getElementById('payment-amount'));
+  natijaYoz('payment-natija', s, tolovQarzi - s, L("To'lovdan keyin", 'После оплаты'));
+  document.querySelectorAll('#pay-quick-btns button').forEach(function(b) { b.setAttribute('aria-pressed', Number(b.dataset.v) === s); });
+}
+document.getElementById('payment-sheet').addEventListener('input', tolovNatija);
+document.getElementById('pay-quick-btns').addEventListener('click', function(e) {
+  var b = e.target.closest('.tzt'), i = document.getElementById('payment-amount'); if (!b) return;
+  i.value = b.dataset.v; i.dispatchEvent(new Event('input', { bubbles: true }));
+});
 
 async function savePayment() {
   var customerId = document.getElementById('payment-customer-id').value;
@@ -243,8 +119,8 @@ async function savePayment() {
       "<i>Nina Spiska tizimi</i>"
     );
 
-    // Sahifani yangilash
-    loadCustomerDetail(customerId);
+    // Qaysi sahifadan to'lov olingan bo'lsa, o'sha sahifa yangilanadi
+    sahifaniYangila();
 
     // AUDIT
     logAudit('debt', 'payment', custName, {

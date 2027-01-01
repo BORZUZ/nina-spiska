@@ -62,5 +62,5 @@
 /* Mijoz tanlash */
 .nc{display:grid;gap:8px}.nc button{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:58px;padding:8px 16px;border:0;border-radius:14px;background:var(--bg-tertiary);font:600 1rem 'DM Sans',sans-serif;text-align:left;color:var(--text-primary);cursor:pointer}
 .nc small{font-weight:600;color:#6b6b73;font-size:.82rem;text-align:right}.nc .d{color:#c4261c}
-.nrow{display:flex;align-items:center;gap:6px}.nson{font-size:1.15rem;margin-right:4px}.nq{background:var(--bg-tertiary)!important;color:#3c3c43!important}
-.ndel{width:42px;height:42px;border:0;border-radius:12px;background:var(--danger-light);color:#c4261c;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.nson{font-size:1.15rem;margin-right:4px}
+

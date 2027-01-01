@@ -8,34 +8,20 @@ function tourIsMobile() { return window.innerWidth < 768; }
 
 // Aktiv steplar ro'yxati — device ga qarab
 function tourGetSteps() {
-  if (tourIsMobile()) {
-    return [
-      { id: 'page-dashboard',  selector: '.stats-grid',   pos: 'bottom' },
-      { id: 'pg-dash-newbtn',                             pos: 'bottom' },
-      { id: 'nav-spiska',                                 pos: 'top'    },
-      { id: 'nav-customers',                              pos: 'top'    },
-      { id: 'nav-products',                               pos: 'top'    },
-      { id: 'nav-spiska',      selector: '.nav-spiska-fab', pos: 'top'  },
-      { id: 'nav-settings',                               pos: 'top'    },
-    ];
-  } else {
-    return [
-      { id: 'sidebar',                                    pos: 'right'  },
-      { id: 'page-dashboard',  selector: '.stats-grid',   pos: 'bottom' },
-      { id: 'snav-spiska',                                pos: 'right'  },
-      { id: 'snav-stats',                                 pos: 'right'  },
-      { id: 'snav-settings',                              pos: 'right'  },
-    ];
-  }
+  return tourIsMobile() ? [
+    { id: 'bosh', selector: '.pul', pos: 'bottom' }, { id: 'nav-yangi', pos: 'top' }, { id: 'nav-spiska', pos: 'top' },
+    { id: 'nav-customers', pos: 'top' }, { id: 'nav-products', pos: 'top' }, { id: 'bosh-sozla', pos: 'bottom' }
+  ] : [
+    { id: 'sidebar', pos: 'right' }, { id: 'bosh', selector: '.pul', pos: 'bottom' }, { id: 'snav-spiska', pos: 'right' },
+    { id: 'snav-stats', pos: 'right' }, { id: 'snav-settings', pos: 'right' }
+  ];
 }
 
 // Til + device ga qarab to'g'ri steplar
 function tourGetLangSteps() {
   var d = LANGS[getLang()] || LANGS['uz_latin'];
   var isMobile = tourIsMobile();
-  return isMobile
-    ? (d.tour_steps_mobile || d.tour_steps)
-    : (d.tour_steps_desktop || d.tour_steps);
+  return isMobile ? d.tour_steps_mobile : d.tour_steps_desktop;
 }
 
 function tourStart() {

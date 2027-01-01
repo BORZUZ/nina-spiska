@@ -1,41 +1,5 @@
-// ===================== THEME =====================
-function getTheme() { return 'light'; } // tungi rejim olib tashlangan: doim kunduz
-function setTheme(t) {
-  t = 'light'; // bazadan 'dark' kelsa ham, doim kunduz
-  localStorage.setItem('nina_theme', t);
-  document.documentElement.setAttribute('data-theme', t);
-  updateThemeUI(t);
-}
-function updateThemeUI(t) {
-  var isDark = t === 'dark';
-  // header icon
-  var hIcon = document.getElementById('theme-icon-header');
-  if (hIcon) {
-    hIcon.innerHTML = isDark
-      ? '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>'
-      : '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>';
-  }
-  // settings icons
-  var sIcon = document.getElementById('theme-settings-icon');
-  if (sIcon) sIcon.innerHTML = hIcon ? hIcon.innerHTML : '';
-  var tLabel = document.getElementById('theme-label');
-  if (tLabel) tLabel.textContent = isDark ? 'Tun rejimi' : 'Kunduz rejimi';
-  var tToggle = document.getElementById('theme-toggle');
-  if (tToggle) tToggle.checked = isDark;
-}
-function toggleTheme() {
-  var current = getTheme();
-  var next = current === 'dark' ? 'light' : 'dark';
-  setTheme(next);
-  if (currentAdmin) db.rpc('update_my_prefs', { p_admin_id: currentAdmin.id, p_theme: next, p_language: null });
-}
-function changeTheme(isDark) {
-  soundToggle();
-  var theme = isDark ? 'dark' : 'light';
-  setTheme(theme);
-  if (currentAdmin) db.rpc('update_my_prefs', { p_admin_id: currentAdmin.id, p_theme: theme, p_language: null });
-}
-document.documentElement.setAttribute('data-theme', getTheme());
+// Ko'rinish doim kunduzgi: tungi rejim olib tashlangan
+document.documentElement.setAttribute('data-theme', 'light');
 
 // ===================== UTILS =====================
 function fmt(n) {
@@ -133,13 +97,14 @@ function randomColor(str) {
   return colors[idx % colors.length];
 }
 
-function debounce(fn, delay) {
-  var timer;
-  return function() {
-    var args = arguments;
-    clearTimeout(timer);
-    timer = setTimeout(function() { fn.apply(null, args); }, delay || 300);
-  };
+// XSS himoyasi — HTML ichiga matn qo'yishdan oldin "tozalaydi"
+function htmlEscape(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g,'&amp;')
+    .replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;')
+    .replace(/'/g,'&#39;');
 }
 
 // ===================== TOAST =====================
