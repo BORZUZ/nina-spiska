@@ -640,6 +640,27 @@ body{
 }
 .login-btn-main:active{transform:scale(.97);opacity:.9;}
 .login-btn-main:disabled{opacity:.55;cursor:not-allowed;transform:none;}
+a.login-btn-main{text-decoration:none}
+#login-page button,#login-page a{font-family:inherit}
+.kr-kut{text-align:center;margin-bottom:18px;color:var(--text-primary)}
+.kr-kut .spinner{margin:0 auto 14px}
+.kr-kut>b{font-size:1.06rem}
+.kr-kut p{color:var(--text-muted);font-size:.9rem;line-height:1.45;margin-top:6px}
+.kr-raqam{font-size:4rem;font-weight:800;letter-spacing:.04em;line-height:1.15;color:var(--accent);font-variant-numeric:tabular-nums}
+.kr-izoh{display:block;width:100%;text-align:center;background:none;border:0;color:var(--text-muted);font:500 .82rem 'DM Sans',sans-serif;padding:14px;margin-top:4px}
+button.kr-izoh{cursor:pointer}
+#parol-havola{margin-top:22px;opacity:.75}
+#admin-list-content h2{font-size:1rem;margin:18px 4px 8px}
+.adq{display:flex;align-items:center;gap:12px;padding:12px 14px;flex-wrap:wrap}
+.adq+.adq{border-top:1px solid var(--border)}
+.adq>span{flex:1;min-width:120px}
+.adq b,.adq small{display:block;overflow-wrap:anywhere}
+.adq small{color:var(--text-muted);margin-top:2px}
+.adq .btn,.adh .btn{min-height:44px}
+.adt{display:flex;gap:8px;width:100%}.adt .btn{flex:1}
+.qzl{color:var(--danger)}
+.adi{color:var(--text-muted);font-size:.9rem;line-height:1.45;margin:0 4px 10px}
+.adh{display:flex;align-items:center;gap:10px}.adh span{flex:1;font-weight:600;overflow-wrap:anywhere}
 .login-version{
   text-align:center;
   font-size:.7rem;
