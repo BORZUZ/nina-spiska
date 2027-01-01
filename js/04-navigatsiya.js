@@ -52,7 +52,7 @@ function L(uz, ru) { return getLang() === 'ru' ? ru : uz; }
     [/^(?:Karta orqali|Картой)(?=,|$)/, 'Karta orqali', 'Картой'], [/^(?:Karta|Карта)(?=,|$)/, 'Karta', 'Карта'], [/^(?:Payme orqali|Через Payme)(?=,|$)/, 'Payme orqali', 'Через Payme'], [/^(?:Click orqali|Через Click)(?=,|$)/, 'Click orqali', 'Через Click']];
   var izoh = function (s) { s = String(s || ''); for (var i = 0; i < IZOH.length; i++) { var m = s.match(IZOH[i][0]); if (m) { var son = m[1] || m[2] || ''; return s.replace(m[0], function () { return L(IZOH[i][1], IZOH[i][2]).replace('#', function () { return son; }); }); } } return s; };
   // Dastur bilan kelgan xarajat turkumlari. Foydalanuvchi o'zi ochgan turkum o'zi yozgan nomda turadi
-  var TURKUM = { Material: 'Материал', Maosh: 'Зарплата', Transport: 'Транспорт', Ijara: 'Аренда', Kommunal: 'Коммунальные', Ovqat: 'Питание', "Ta'mirlash": 'Ремонт', Soliq: 'Налоги', Boshqa: 'Другое' };
+  var TURKUM = { Material: 'Материалы', Maosh: 'Зарплата', Transport: 'Транспорт', Ijara: 'Аренда', Kommunal: 'Коммунальные', Ovqat: 'Питание', "Ta'mirlash": 'Ремонт', Soliq: 'Налоги', Boshqa: 'Другое' };
   var turkum = function (n) { return L(n, TURKUM[n] || n); };
   var xil = function (n) { return n + L(' xil', ' ' + kop(n, 'вид', 'вида', 'видов')); }, dona = function (n) { return fmt(n) + L(' dona', ' шт'); };
   var tel = function (p) { return p ? '<a href="tel:' + h(p.replace(/[^\d+]/g, '')) + '">' + ic('tel') + L("Qo'ng'iroq", 'Позвонить') + '</a>' : ''; };
