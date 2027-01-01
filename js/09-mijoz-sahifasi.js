@@ -62,7 +62,24 @@
 })();
 
 // ===================== TO'LOV OLISH =====================
-var tolovQarzi = 0;
+var tolovQarzi = 0, tolovUsuli = '';
+// To'lov turi: bosilmasa naqd. Tanlangani izoh boshiga yoziladi, chekda va botda ko'rinadi
+function usulChiz() {
+  document.getElementById('payment-usul').innerHTML = '<label class="form-label">' + L("TO'LOV TURI", 'СПОСОБ ОПЛАТЫ') + '</label><div class="usl">' + [['Karta', L('Karta', 'Карта')], ['Payme', 'Payme'], ['Click', 'Click']].map(function(x) {
+    return '<button type="button" class="tzt" data-u="' + x[0] + '" aria-pressed="' + (tolovUsuli === x[0]) + '">' + x[1] + '</button>'; }).join('') +
+    '</div><p class="ntj" aria-live="polite">' + (tolovUsuli ? L('Chekda: ', 'В чеке: ') + usulNomi() : L('Bosilmasa, naqd deb yoziladi', 'Если не выбрать, запишется «Наличные»')) + '</p>';
+}
+function usulNomi() { return { Karta: L('Karta orqali', 'Картой'), Payme: L('Payme orqali', 'Через Payme'), Click: L('Click orqali', 'Через Click') }[tolovUsuli] || L('Naqd', 'Наличные'); }
+function tolovIzohi(yozilgan) {
+  // Turi tugma bilan emas, qo'lda yozilgan bo'lsa ("karta 8600"), oldiga "Naqd" qo'shilmaydi
+  if (!tolovUsuli && /naqd|karta|plastik|payme|clic|perevod|o['‘’ʻ`]?tkaz|налич|карт|пластик|пейми|пайми|клик|перевод/i.test(yozilgan)) return yozilgan;
+  return usulNomi() + (yozilgan ? ', ' + yozilgan : '');
+}
+document.getElementById('payment-usul').addEventListener('click', function(e) {
+  var b = e.target.closest('[data-u]'); if (!b) return;
+  tolovUsuli = tolovUsuli === b.dataset.u ? '' : b.dataset.u; usulChiz();
+  var y = document.querySelector('#payment-usul [data-u="' + b.dataset.u + '"]'); if (y) y.focus({ preventScroll: true });
+});
 function openPaymentSheet(customerId, customerName, currentDebt) {
   var b = tolovQarzi = Number(currentDebt) || 0;
   payRequestId = newRequestId();
@@ -72,6 +89,8 @@ function openPaymentSheet(customerId, customerName, currentDebt) {
   document.getElementById('payment-note').value = '';
   document.getElementById('payment-debt-info').innerHTML = oynaMijoz(customerName, b);
   document.getElementById('pay-quick-btns').innerHTML = b > 0 ? [[L('Hammasi', 'Весь долг'), b], [L('Yarmi', 'Половина'), Math.round(b / 2)]].map(function(x) { return '<button type="button" class="tzt" data-v="' + x[1] + '">' + x[0] + '<small>' + fmt(x[1]) + '</small></button>'; }).join('') : '';
+  tolovUsuli = ''; usulChiz();
+  document.getElementById('payment-note').placeholder = L("Qo'shimcha yozuv", 'Дополнительно');
   tolovNatija();
   showSheet('payment-sheet');
 }
@@ -89,7 +108,7 @@ document.getElementById('pay-quick-btns').addEventListener('click', function(e) 
 async function savePayment() {
   var customerId = document.getElementById('payment-customer-id').value;
   var amount = getRawNumber(document.getElementById('payment-amount'));
-  var note = document.getElementById('payment-note').value.trim();
+  var note = tolovIzohi(document.getElementById('payment-note').value.trim());
 
   if (!amount || amount <= 0) { showToast(t('payment_amount_err'), 'error'); return; }
 

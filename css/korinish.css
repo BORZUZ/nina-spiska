@@ -183,3 +183,5 @@ button,input,select,textarea{font-family:inherit}
 .chk .chk-b:not(.bosh) button{flex:none;min-height:42px;padding:0 15px;border-radius:21px;background:#fff;color:#15151a;font-weight:700;font-size:.92rem}
 .bl .oyb.rng{border-radius:14px;padding:10px 14px}.bl .oyb.rng small{color:inherit;opacity:1;font-weight:700}
 .chk:focus{outline:0}
+/* To'lov turi */
+.usl{display:flex;gap:10px}.usl .tzt{min-height:50px}
