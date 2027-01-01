@@ -193,13 +193,16 @@ async function saveDebtChange() {
 
   var btn = btnStart('debt-save-btn', t('saving'));
   if (!btn) return;
+  var kalit = '', raqam = debtRequestId, boshlandi = false;
   try {
     // Qarz va tarix yozuvi bazada BITTA amalda saqlanadi
     var kind = currentDebtTab === 'add' ? 'add' : (currentDebtTab === 'zero' ? 'zero' : 'reduce');
+    kalit = customerId + '|' + kind + '|' + amount; raqam = uzilganRaqam(kalit) || raqam; boshlandi = true;
     var dRes = must(await db.rpc('record_payment', {
       p_customer_id: customerId, p_kind: kind, p_amount: kind === 'zero' ? null : amount,
-      p_note: note || actionText, p_request_id: debtRequestId
+      p_note: note || actionText, p_request_id: raqam
     }));
+    delete uzilganlar[kalit]; boshlandi = false;
     debtRequestId = newRequestId();
     var currentBalance = Number(dRes.data.old_balance) || 0;
     var newBalance = Number(dRes.data.new_balance) || 0;
@@ -225,6 +228,6 @@ async function saveDebtChange() {
     logAudit('debt', 'update', custName, { entityId: customerId, oldValue: fmt(currentBalance) + " so'm", newValue: fmt(newBalance) + " so'm", meta: { note: note || null }, telegram: false });
     loadCustomers();
     if (Korinish.ochiqmi('customer-detail')) loadCustomerDetail(customerId);
-  } catch(e) { showToast(t('err_generic') + ': ' + errText(e), 'error'); }
+  } catch(e) { if (boshlandi) uzildi(e, kalit, raqam); showToast(t('err_generic') + ': ' + errText(e), 'error'); }
   finally { btnEnd(btn); }
 }

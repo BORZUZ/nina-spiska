@@ -105,6 +105,16 @@ document.getElementById('pay-quick-btns').addEventListener('click', function(e) 
   i.value = b.dataset.v; i.dispatchEvent(new Event('input', { bubbles: true }));
 });
 
+// Internet javob kelmay uzilsa, amal yozilgan-yozilmagani noma'lum. O'sha summa qayta kiritilsa, oyna yopib
+// ochilgan bo'lsa ham eski raqami ishlatiladi: yozilgan bo'lsa baza uni ikkinchi marta hisoblamaydi
+var uzilganlar = {};
+function uzilganRaqam(k) { var u = uzilganlar[k]; return u && Date.now() - u.v < 15 * 6e4 ? u.id : null; }
+function uzildi(e, k, id) {
+  if (!/Failed to fetch|NetworkError|Load failed/i.test((e && e.message) || '')) return;
+  uzilganlar[k] = { id: id, v: Date.now() };
+  sahifaniYangila(); // orqadagi sahifada bazadagi haqiqiy qarz tursin
+}
+
 async function savePayment() {
   var customerId = document.getElementById('payment-customer-id').value;
   var amount = getRawNumber(document.getElementById('payment-amount'));
@@ -114,12 +124,23 @@ async function savePayment() {
 
   var btn = btnStart('payment-save-btn', t('saving'));
   if (!btn) return;
+  var kalit = customerId + '|payment|' + amount, raqam = uzilganRaqam(kalit) || payRequestId, boshlandi = false;
   try {
+    // Shu mijozdan shu summa bir kun ichida yozilgan bo'lsa, so'raladi: bitta to'lov ikki marta kiritilmasin
+    if (!uzilganRaqam(kalit)) {
+      var old = await db.from('payments').select('created_at').eq('customer_id', customerId).eq('amount', amount).gte('created_at', new Date(Date.now() - 864e5).toISOString()).order('created_at', { ascending: false }).limit(1);
+      if (old.data && old.data.length) {
+        var vq = old.data[0].created_at, pl = fmt(amount) + ' ' + t('som'), qachon = Korinish.sana(vq) + ', ' + Korinish.tosh(vq).toISOString().slice(11, 16);
+        if (!await showConfirm(L("Bu to'lov allaqachon yozilgan", 'Такая оплата уже записана'), L('Shu mijozdan ' + pl + ' olingan: ' + qachon + '. Bu boshqa, yangi to\'lovmi?', 'От этого клиента уже принято ' + pl + ': ' + qachon + '. Это другая, новая оплата?'), L('Ha, yangi to\'lov', 'Да, новая'), false)) return;
+      }
+    }
+    boshlandi = true;
     // Qarzni kamaytirish va to'lovni yozish bazada BITTA amalda bajariladi
     var yozildi = must(await db.rpc('record_payment', {
       p_customer_id: customerId, p_kind: 'payment', p_amount: amount,
-      p_note: note || null, p_request_id: payRequestId
+      p_note: note || null, p_request_id: raqam
     })).data;
+    delete uzilganlar[kalit]; boshlandi = false;
     payRequestId = newRequestId();
 
     hideSheet('payment-sheet');
@@ -140,6 +161,7 @@ async function savePayment() {
       telegram: false
     });
   } catch(e) {
+    if (boshlandi) uzildi(e, kalit, raqam);
     showToast(errText(e), 'error');
   } finally { btnEnd(btn); }
 }
