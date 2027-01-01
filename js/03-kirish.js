@@ -69,7 +69,8 @@ function showAccessRequestPanel(tgUser) {
   if (idEl) idEl.textContent = tgUser.id;
   if (nameEl) {
     var fullName = ((tgUser.first_name||'') + ' ' + (tgUser.last_name||'')).trim();
-      nameEl.textContent = [fullName, uname].filter(Boolean).join(' · ');
+    var uname = tgUser.username ? '@' + tgUser.username : '';
+    nameEl.textContent = [fullName, uname].filter(Boolean).join(' · ');
   }
 }
 
