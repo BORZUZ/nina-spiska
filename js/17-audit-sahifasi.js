@@ -1,4 +1,4 @@
-// ===================== AMALLAR: qo'ng'iroq va audit bitta joyda (faqat bosh admin) =====================
+// ===================== AMALLAR: qo'ng'iroq va audit bitta joyda =====================
 function isMainAdmin() {
   return !!(currentAdmin && currentAdmin.is_owner);
 }
@@ -29,7 +29,6 @@ function isMainAdmin() {
     return String(v);
   }
   window.loadAudit = async function() {
-    if (!isMainAdmin()) { navigate('dashboard'); return; }
     if (!U.l) el.innerHTML = K.orqa() + K.kut;
     try { U.l = must(await db.from('audit_log').select('*').order('created_at', { ascending: false }).limit(500)).data; chiz(); }
     catch(e) { if (U.l) showToast(errText(e), 'error'); else el.innerHTML = K.orqa() + K.xato(e); }

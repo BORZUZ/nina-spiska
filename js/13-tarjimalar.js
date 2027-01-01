@@ -1,11 +1,8 @@
 // ===================== I18N — TO'LIQ TARJIMA TIZIMI =====================
 var LANGS = {
   uz_latin: {
-    login_title: 'Admin hisobingizga kiring',
+    login_title: 'Savdo va hisob-kitob',
     login_tg_label: 'TELEGRAM ID',
-    login_tg_hint: "/myid buyrug'i orqali oling",
-    login_tg_placeholder: 'Masalan: 123456789',
-    login_pass_label: 'PAROL',
     login_pass_placeholder: 'Parolni kiriting',
     login_btn: 'Kirish',
     login_err_empty: 'Telegram ID va parol kiriting',
@@ -62,12 +59,7 @@ var LANGS = {
     cat_delete_title: "Kategoriyani o'chirish", cat_delete_msg: "Kategoriya o'chiriladi. Mahsulotlar «Boshqa» guruhga o'tadi. Davom etasizmi?",
     btn_edit: 'Tahrirlash', btn_delete: "O'chirish",
     settings_add_admin: "Admin qo'shish", settings_list_admins: "Adminlar ro'yxati",
-    admin_sheet_title: "Yangi Admin Qo'shish", admin_sheet_edit: 'Adminni Tahrirlash',
-    admin_fullname_label: "TO'LIQ ISM *", admin_fullname_ph: 'Ism Familiya',
-    admin_username_label: 'USERNAME', admin_username_ph: 'username (@ siz)',
-    admin_tg_label: 'TELEGRAM ID *', admin_tg_hint: "/myid buyrug'i orqali oling",
-    admin_pass_label: 'PAROL *', admin_pass_ph: 'Kamida 6 belgi',
-    admin_save_btn: 'Saqlash', admin_list_title: "Adminlar Ro'yxati",
+    admin_list_title: 'Adminlar',
     toast_error_retry: "Qayta urinib ko'ring", loading: 'Yuklanmoqda...', saving: 'Saqlanmoqda...',
     som: "so'm", pieces: 'dona',
     // PDF
@@ -153,8 +145,6 @@ var LANGS = {
     confirm_delete_btn: "O'chirish",
     err_telegram_failed: '⚠️ Telegram xabar yuborilmadi (internet?)',
     err_telegram_partial: '⚠️ {0}/{1} Telegram xabar yetmadi',
-    admin_deactivated: "Admin o'chirildi",
-    admin_activated: 'Admin faollashtirildi ✅',
     err_amount_exceeds_debt: "qolgan qarzdan ({0}) ko'p bo'lishi mumkin emas!",
     confirm_remove_item_title: "Mahsulotni o'chirish",
     confirm_remove_item_msg: "Bu mahsulot spiskadan o'chiriladi. Davom etasizmi?",
@@ -219,13 +209,6 @@ var LANGS = {
     delete_customer_credit_warn_msg: "Biz bu mijozga {0} qarzmiz. Mijozni o'chirsangiz, bu qarz yopiladi (yozib tashlanadi) va buni orqaga qaytarib bo'lmaydi. Davom etasizmi?",
     delete_customer_writeoff_btn: 'Ha, nolga tushirib davom etish',
     delete_customer_writeoff_note: "Mijoz o'chirilganda balans yozib tashlandi (write-off)",
-    access_req_title: "Siz hali admin sifatida ro'yxatdan o'tmagansiz",
-    access_req_sub: "Quyidagi ID Telegram'ning o'zidan avtomatik olindi — bu aniq, xatosiz raqam:",
-    access_req_btn: "So'rov yuborish",
-    access_req_already: 'Allaqachon adminsiz va parolingiz bormi?',
-    access_req_manual_link: 'Parol bilan kirish',
-    access_req_sent: 'So\'rov yuborildi!',
-    access_req_failed: "Yuborilmadi, qayta urinib ko'ring",
     spiska_debt_hint_debt: "💡 Bu mijozning <strong>oldingi qarzi</strong> — bu spiskaga qo'shiladi va jami summa avtomatik hisoblanadi",
     spiska_debt_hint_credit: "🔵 Bu mijozning <strong>mavjud krediti</strong> (biz unga qarzmiz) — shu summani ushbu buyurtmadan ayirib ko'rsatishingiz mumkin, jami to'lov shuncha kamayadi",
     spiska_debt_amount_label_debt: "QARZ SUMMASI (SO'M)",
@@ -267,10 +250,8 @@ var LANGS = {
   },
 
   ru: {
-    login_title: 'Войдите в аккаунт администратора',
-    login_tg_label: 'TELEGRAM ID', login_tg_hint: 'Получите через команду /myid',
-    login_tg_placeholder: 'Например: 123456789',
-    login_pass_label: 'ПАРОЛЬ', login_pass_placeholder: 'Введите пароль',
+    login_title: 'Продажи и учёт',
+    login_tg_label: 'TELEGRAM ID', login_pass_placeholder: 'Введите пароль',
     login_btn: 'Войти', login_err_empty: 'Введите Telegram ID и пароль',
     login_err_wrong: 'Неверный пароль или администратор не найден',
     login_err_notfound: 'Администратор не найден или неактивен',
@@ -323,12 +304,7 @@ var LANGS = {
     cat_delete_title: 'Удалить категорию', cat_delete_msg: 'Категория будет удалена. Товары переместятся в «Другое». Продолжить?',
     btn_edit: 'Редактировать', btn_delete: 'Удалить',
     settings_add_admin: 'Добавить администратора', settings_list_admins: 'Список администраторов',
-    admin_sheet_title: 'Добавить администратора', admin_sheet_edit: 'Редактировать администратора',
-    admin_fullname_label: 'ПОЛНОЕ ИМЯ *', admin_fullname_ph: 'Имя Фамилия',
-    admin_username_label: 'USERNAME', admin_username_ph: 'username (без @)',
-    admin_tg_label: 'TELEGRAM ID *', admin_tg_hint: 'Получите через команду /myid',
-    admin_pass_label: 'ПАРОЛЬ *', admin_pass_ph: 'Минимум 6 символов',
-    admin_save_btn: 'Сохранить', admin_list_title: 'Список администраторов',
+    admin_list_title: 'Админы',
     toast_error_retry: 'Попробуйте снова', loading: 'Загрузка...', saving: 'Сохранение...',
     som: 'сум', pieces: 'шт.',
     tg_closed: 'СПИСОК ЗАВЕРШЁН',
@@ -412,8 +388,6 @@ var LANGS = {
     confirm_delete_btn: 'Удалить',
     err_telegram_failed: '⚠️ Telegram сообщение не отправлено (интернет?)',
     err_telegram_partial: '⚠️ {0}/{1} Telegram сообщений не дошли',
-    admin_deactivated: 'Администратор отключён',
-    admin_activated: 'Администратор активирован ✅',
     err_amount_exceeds_debt: 'не может превышать остаток долга ({0})!',
     confirm_remove_item_title: 'Удалить товар',
     confirm_remove_item_msg: 'Этот товар будет удалён из списка. Продолжить?',
@@ -478,13 +452,6 @@ var LANGS = {
     delete_customer_credit_warn_msg: 'Мы должны этому клиенту {0}. Если вы удалите клиента, этот долг будет закрыт (списан), и это действие нельзя отменить. Продолжить?',
     delete_customer_writeoff_btn: 'Да, списать и продолжить',
     delete_customer_writeoff_note: 'Баланс списан при удалении клиента',
-    access_req_title: 'Вы ещё не зарегистрированы как администратор',
-    access_req_sub: 'ID ниже получен автоматически от самого Telegram — это точный номер без ошибок:',
-    access_req_btn: 'Отправить запрос',
-    access_req_already: 'Уже администратор и есть пароль?',
-    access_req_manual_link: 'Войти с паролем',
-    access_req_sent: 'Запрос отправлен!',
-    access_req_failed: 'Не отправлено, попробуйте снова',
     spiska_debt_hint_debt: '💡 Это <strong>предыдущий долг</strong> клиента — добавляется в список, итог рассчитывается автоматически',
     spiska_debt_hint_credit: '🔵 Это <strong>текущий кредит</strong> клиента (мы должны ему) — можно вычесть эту сумму из данного заказа, итоговая оплата уменьшится на неё',
     spiska_debt_amount_label_debt: 'СУММА ДОЛГА (СУМ)',
@@ -577,33 +544,13 @@ function applyLang() {
   // === LOGIN ===
   var ls = document.querySelector('.login-subtitle');
   if (ls) ls.textContent = d.login_title;
-  var tgg = document.getElementById('telegram-id-group');
-  if (tgg) {
-    var tgLabel = tgg.querySelector('.form-label');
-    var tgHint = tgg.querySelector('.form-hint');
-    var tgInput = tgg.querySelector('input');
-    if (tgLabel) tgLabel.textContent = d.login_tg_label;
-    if (tgHint) tgHint.textContent = d.login_tg_hint;
-    if (tgInput) tgInput.placeholder = d.login_tg_placeholder;
-  }
-  var passGroups = document.querySelectorAll('#login-page .form-group');
-  if (passGroups[1]) {
-    var pl = passGroups[1].querySelector('.form-label');
-    var pi = passGroups[1].querySelector('input');
-    if (pl) pl.textContent = d.login_pass_label;
-    if (pi) pi.placeholder = d.login_pass_placeholder;
-  }
+  var ti = document.getElementById('manual-telegram-id'), pi = document.getElementById('login-password');
+  if (ti) ti.placeholder = d.login_tg_label;
+  if (pi) pi.placeholder = d.login_pass_placeholder;
+  var ph = document.getElementById('parol-havola');
+  if (ph) ph.textContent = L('Ega uchun: parol bilan kirish', 'Для владельца: войти с паролем');
   var lb = document.getElementById('login-btn');
   if (lb) lb.textContent = d.login_btn;
-
-  // Kirish so'rovi paneli
-  sid('access-request-title', d.access_req_title);
-  sid('access-request-sub',   d.access_req_sub);
-  sid('access-request-btn-label', d.access_req_btn);
-  var arAlready = document.getElementById('access-request-already');
-  if (arAlready) {
-    arAlready.innerHTML = d.access_req_already + ' <a href="#" onclick="showManualLoginForm();return false;" style="color:var(--accent);font-weight:600;text-decoration:none">' + d.access_req_manual_link + '</a>';
-  }
 
   // === SIDEBAR ===
   var sls = document.querySelectorAll('.sidebar-section-label');
@@ -675,16 +622,6 @@ function applyLang() {
   var sdNote = document.getElementById('spiska-debt-note');
   if (sdNote) sdNote.placeholder = d.spiska_debt_note_ph;
 
-  // === ADMIN SHEET ===
-  applySheetLabel('admin-sheet', 0, d.admin_fullname_label);
-  applySheetLabel('admin-sheet', 1, d.admin_username_label);
-  applySheetLabel('admin-sheet', 2, d.admin_tg_label);
-  applySheetLabel('admin-sheet', 3, d.admin_pass_label);
-  var afn = document.getElementById('admin-fullname-input'); if (afn) afn.placeholder = d.admin_fullname_ph;
-  var aun = document.getElementById('admin-username-input'); if (aun) aun.placeholder = d.admin_username_ph;
-  var apw = document.getElementById('admin-password-input'); if (apw) apw.placeholder = d.admin_pass_ph;
-  var ash = document.querySelector('#admin-sheet .form-hint'); if (ash) ash.textContent = d.admin_tg_hint;
-  applySheetBtnText('admin-sheet', '.btn-primary', d.admin_save_btn);
   var altTitle = document.querySelector('#admin-list-sheet .sheet-title');
   if (altTitle) altTitle.textContent = d.admin_list_title;
 

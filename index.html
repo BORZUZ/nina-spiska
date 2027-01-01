@@ -20,9 +20,9 @@ function yuklanmadi() {
 <link rel="preconnect" href="https://khxdzqrxrbrzvqntyjzw.supabase.co" crossorigin>
 <link media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <script defer src="vendor/supabase-2.121.0.js" onerror="yuklanmadi()"></script>
-<link rel="stylesheet" href="css/style.css?v=20270101-10">
-<link rel="stylesheet" href="css/tanlash.css?v=20270101-10">
-<link rel="stylesheet" href="css/korinish.css?v=20270101-10">
+<link rel="stylesheet" href="css/style.css?v=20270101-12">
+<link rel="stylesheet" href="css/tanlash.css?v=20270101-12">
+<link rel="stylesheet" href="css/korinish.css?v=20270101-12">
 <script>
 // Oldin kirgan odamga kirish oynasi bir zum ham ko'rinmaydi
 if (localStorage.getItem('nina_admin') && localStorage.getItem('nina_session')) document.documentElement.classList.add('kirgan');
@@ -54,7 +54,19 @@ if (localStorage.getItem('nina_admin') && localStorage.getItem('nina_session')) 
         </svg>
       </div>
       <h1 class="login-title">Nina Spiska</h1>
-      <p class="login-subtitle">Admin hisobingizga kiring</p>
+      <p class="login-subtitle">Savdo va hisob-kitob</p>
+    </div>
+
+    <!-- Parolsiz kirish: js/03-kirish.js chizadi -->
+    <div id="kirish-blok"></div>
+
+    <!-- Zaxira yo'l: bot ishlamay qolsa, ega parol bilan kiradi -->
+    <button class="kr-izoh" id="parol-havola" onclick="showManualLoginForm()">Ega uchun: parol bilan kirish</button>
+    <div id="parol-blok" class="hidden">
+    <!-- Xato -->
+    <div id="login-error" class="login-error hidden">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+      <span id="login-error-text"></span>
     </div>
 
     <!-- Telegram ID -->
@@ -65,7 +77,6 @@ if (localStorage.getItem('nina_admin') && localStorage.getItem('nina_session')) 
         </span>
         <input type="number" id="manual-telegram-id" placeholder="Telegram ID (masalan: 123456789)">
       </div>
-      <div class="login-field-hint">/myid buyrug'i orqali oling</div>
     </div>
 
     <!-- Parol -->
@@ -78,12 +89,6 @@ if (localStorage.getItem('nina_admin') && localStorage.getItem('nina_session')) 
       </div>
     </div>
 
-    <!-- Xato -->
-    <div id="login-error" class="login-error hidden">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
-      <span id="login-error-text"></span>
-    </div>
-
     <!-- Kirish tugmasi -->
     <div class="login-btn-wrap" id="login-btn-wrap">
       <button class="login-btn-main" id="login-btn" onclick="handleLogin()">
@@ -91,24 +96,6 @@ if (localStorage.getItem('nina_admin') && localStorage.getItem('nina_session')) 
         Kirish
       </button>
     </div>
-
-    <!-- YANGI: Avtomatik aniqlangan ID tizimda yo'q bo'lsa ko'rinadigan panel -->
-    <div id="access-request-panel" class="hidden" style="text-align:center">
-      <div style="width:56px;height:56px;border-radius:16px;background:var(--accent-light);color:var(--accent);display:flex;align-items:center;justify-content:center;margin:0 auto 16px">
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
-      </div>
-      <div style="font-size:1rem;font-weight:700;margin-bottom:6px" id="access-request-title">Siz hali admin sifatida ro'yxatdan o'tmagansiz</div>
-      <div style="font-size:.84rem;color:var(--text-muted);margin-bottom:16px" id="access-request-sub">Quyidagi ID Telegram'ning o'zidan avtomatik olindi — bu aniq, xatosiz raqam:</div>
-      <div style="background:var(--bg-secondary);border-radius:var(--radius-lg);padding:16px;margin-bottom:16px;box-shadow:var(--shadow-sm)">
-        <div style="font-size:.68rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px">TELEGRAM ID</div>
-        <div id="access-request-id" style="font-size:1.6rem;font-weight:800;font-family:'JetBrains Mono',monospace;color:var(--accent)">—</div>
-        <div id="access-request-name" style="font-size:.8rem;color:var(--text-muted);margin-top:4px"></div>
-      </div>
-      <button class="login-btn-main" id="access-request-btn" onclick="sendAdminAccessRequest()">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
-        <span id="access-request-btn-label">So'rov yuborish</span>
-      </button>
-      <div style="font-size:.72rem;color:var(--text-muted);margin-top:14px" id="access-request-already">Allaqachon adminsiz va parolingiz bormi? <a href="#" onclick="showManualLoginForm();return false;" style="color:var(--accent);font-weight:600;text-decoration:none">Parol bilan kirish</a></div>
     </div>
 
     <div class="login-version">Nina Spiska v2.1.0 · Premium</div>
@@ -503,64 +490,13 @@ if (localStorage.getItem('nina_admin') && localStorage.getItem('nina_session')) 
   </div>
 </div>
 
-<!-- YANGI ADMIN SHEET -->
-<div class="sheet-overlay" id="admin-sheet">
-  <div class="sheet">
-    <div class="sheet-handle"></div>
-    <h3 class="sheet-title" id="admin-sheet-title">Yangi Admin Qo'shish</h3>
-    <input type="hidden" id="admin-edit-id">
-    <div class="form-group">
-      <label class="form-label">TO'LIQ ISM *</label>
-      <input type="text" class="form-input" id="admin-fullname-input" placeholder="Ism Familiya">
-    </div>
-    <div class="form-group">
-      <label class="form-label">USERNAME</label>
-      <input type="text" class="form-input" id="admin-username-input" placeholder="username (@ siz)">
-    </div>
-    <div class="form-group">
-      <label class="form-label">TELEGRAM ID *</label>
-      <input type="number" class="form-input" id="admin-telegram-id-input" placeholder="123456789">
-      <div class="form-hint">/myid buyrug'i orqali oling</div>
-    </div>
-    <div class="form-group">
-      <label class="form-label">PAROL *</label>
-      <input type="password" class="form-input" id="admin-password-input" placeholder="Kamida 6 belgi">
-    </div>
-    <div class="form-group" style="border-top:1px solid var(--border);padding-top:16px">
-      <label class="form-label" style="color:var(--danger)">EGA PAROLI (TASDIQLASH UCHUN) *</label>
-      <input type="password" class="form-input" id="admin-owner-password-input" placeholder="O'zingizning (ega) parolingiz">
-      <div class="form-hint">Xavfsizlik uchun: admin qo'shish/tahrirlash faqat ega paroli bilan tasdiqlanadi</div>
-    </div>
-    <button class="btn btn-primary btn-full" onclick="saveAdmin()" style="height:48px">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-      Saqlash
-    </button>
-  </div>
-</div>
-
 <!-- ADMINLAR RO'YXATI SHEET -->
 <div class="sheet-overlay" id="admin-list-sheet">
   <div class="sheet">
     <div class="sheet-handle"></div>
-    <h3 class="sheet-title">Adminlar Ro'yxati</h3>
+    <h3 class="sheet-title">Adminlar</h3>
     <div id="admin-list-content">
       <div class="loading-spinner"><div class="spinner"></div></div>
-    </div>
-  </div>
-</div>
-
-<!-- EGA PAROLINI TASDIQLASH SHEET (qayta ishlatiladigan) -->
-<div class="sheet-overlay" id="owner-confirm-sheet">
-  <div class="sheet">
-    <div class="sheet-handle"></div>
-    <h3 class="sheet-title" id="owner-confirm-title">Tasdiqlash</h3>
-    <div class="form-group">
-      <label class="form-label" style="color:var(--danger)">EGA PAROLI *</label>
-      <input type="password" class="form-input" id="owner-confirm-password" placeholder="Parolingizni kiriting">
-    </div>
-    <div style="display:flex;gap:8px">
-      <button class="btn btn-ghost btn-full" onclick="ownerConfirmCancel()" style="height:46px">Bekor</button>
-      <button class="btn btn-primary btn-full" id="owner-confirm-btn" onclick="ownerConfirmSubmit()" style="height:46px">Tasdiqlash</button>
     </div>
   </div>
 </div>
@@ -764,28 +700,28 @@ if (localStorage.getItem('nina_admin') && localStorage.getItem('nina_session')) 
 </div>
 
 <!-- ============== SCRIPTS ============== -->
-<script defer src="js/01-ulanish.js?v=20270101-10" onerror="yuklanmadi()"></script>
-<script defer src="js/02-yordamchi.js?v=20270101-10" onerror="yuklanmadi()"></script>
-<script defer src="js/03-kirish.js?v=20270101-10" onerror="yuklanmadi()"></script>
-<script defer src="js/04-navigatsiya.js?v=20270101-10" onerror="yuklanmadi()"></script>
-<script defer src="js/05-telegram-audit.js?v=20270101-10" onerror="yuklanmadi()"></script>
-<script defer src="js/06-spiska.js?v=20270101-10" onerror="yuklanmadi()"></script>
-<script defer src="js/07-mijozlar.js?v=20270101-10" onerror="yuklanmadi()"></script>
-<script defer src="js/08-adminlar.js?v=20270101-10" onerror="yuklanmadi()"></script>
-<script defer src="js/09-mijoz-sahifasi.js?v=20270101-10" onerror="yuklanmadi()"></script>
-<script defer src="js/10-statistika.js?v=20270101-10" onerror="yuklanmadi()"></script>
-<script defer src="js/11-mahsulotlar.js?v=20270101-10" onerror="yuklanmadi()"></script>
-<script defer src="js/12-sozlamalar.js?v=20270101-10" onerror="yuklanmadi()"></script>
-<script defer src="js/13-tarjimalar.js?v=20270101-10" onerror="yuklanmadi()"></script>
-<script defer src="js/14-yoriqnoma.js?v=20270101-10" onerror="yuklanmadi()"></script>
-<script defer src="js/15-ishga-tushirish.js?v=20270101-10" onerror="yuklanmadi()"></script>
-<script defer src="js/16-xarajatlar.js?v=20270101-10" onerror="yuklanmadi()"></script>
-<script defer src="js/17-audit-sahifasi.js?v=20270101-10" onerror="yuklanmadi()"></script>
-<script defer src="js/18-tolov-cheki.js?v=20270101-10" onerror="yuklanmadi()"></script>
-<script defer src="js/19-oyna-effektlar.js?v=20270101-10" onerror="yuklanmadi()"></script>
-<script defer src="js/22-zaxira.js?v=20270101-10" onerror="yuklanmadi()"></script>
-<script defer src="js/23-tanlash.js?v=20270101-10" onerror="yuklanmadi()"></script>
-<script defer src="js/24-chek.js?v=20270101-10" onerror="yuklanmadi()"></script>
+<script defer src="js/01-ulanish.js?v=20270101-12" onerror="yuklanmadi()"></script>
+<script defer src="js/02-yordamchi.js?v=20270101-12" onerror="yuklanmadi()"></script>
+<script defer src="js/03-kirish.js?v=20270101-12" onerror="yuklanmadi()"></script>
+<script defer src="js/04-navigatsiya.js?v=20270101-12" onerror="yuklanmadi()"></script>
+<script defer src="js/05-telegram-audit.js?v=20270101-12" onerror="yuklanmadi()"></script>
+<script defer src="js/06-spiska.js?v=20270101-12" onerror="yuklanmadi()"></script>
+<script defer src="js/07-mijozlar.js?v=20270101-12" onerror="yuklanmadi()"></script>
+<script defer src="js/08-adminlar.js?v=20270101-12" onerror="yuklanmadi()"></script>
+<script defer src="js/09-mijoz-sahifasi.js?v=20270101-12" onerror="yuklanmadi()"></script>
+<script defer src="js/10-statistika.js?v=20270101-12" onerror="yuklanmadi()"></script>
+<script defer src="js/11-mahsulotlar.js?v=20270101-12" onerror="yuklanmadi()"></script>
+<script defer src="js/12-sozlamalar.js?v=20270101-12" onerror="yuklanmadi()"></script>
+<script defer src="js/13-tarjimalar.js?v=20270101-12" onerror="yuklanmadi()"></script>
+<script defer src="js/14-yoriqnoma.js?v=20270101-12" onerror="yuklanmadi()"></script>
+<script defer src="js/15-ishga-tushirish.js?v=20270101-12" onerror="yuklanmadi()"></script>
+<script defer src="js/16-xarajatlar.js?v=20270101-12" onerror="yuklanmadi()"></script>
+<script defer src="js/17-audit-sahifasi.js?v=20270101-12" onerror="yuklanmadi()"></script>
+<script defer src="js/18-tolov-cheki.js?v=20270101-12" onerror="yuklanmadi()"></script>
+<script defer src="js/19-oyna-effektlar.js?v=20270101-12" onerror="yuklanmadi()"></script>
+<script defer src="js/22-zaxira.js?v=20270101-12" onerror="yuklanmadi()"></script>
+<script defer src="js/23-tanlash.js?v=20270101-12" onerror="yuklanmadi()"></script>
+<script defer src="js/24-chek.js?v=20270101-12" onerror="yuklanmadi()"></script>
 
 <!-- ============ CUSTOM CONFIRM MODAL ============ -->
 <div id="custom-confirm-overlay">

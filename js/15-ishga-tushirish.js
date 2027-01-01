@@ -71,27 +71,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // Back button
     tg.BackButton.onClick(Korinish.tgOrqaBosildi);
     var tgUser = tg.initDataUnsafe && tg.initDataUnsafe.user;
-    if (tgUser && tgUser.id) {
-      document.getElementById('manual-telegram-id').value = tgUser.id;
-      document.getElementById('telegram-id-group').style.display = 'none';
-      window._detectedTgUser = tgUser;
-
-      // MUHIM: Telegram orqali avtomatik aniqlangan ID'ni bazadagi
-      // adminlar bilan tekshiramiz. Agar bu ID hali ro'yxatdan
-      // o'tmagan bo'lsa — parol so'rash o'rniga, aniq (xatosiz)
-      // ID'ni ko'rsatib, asosiy adminga "kirish so'rovi" yuborish
-      // imkonini beramiz. Shu orqali ID hech qachon qo'lda
-      // kiritilmaydi/yozilmaydi — xato ehtimoli butunlay yo'qoladi.
-      // Agar allaqachon saqlangan sessiya bo'lsa (currentAdmin), bu
-      // tekshiruv shart emas — showMainApp() darhol ishga tushadi.
-      if (!currentAdmin && db) {
-        db.rpc('admin_exists', { p_telegram_id: tgUser.id })
-          .then(function(res) {
-            if (!res.error && res.data === false) showAccessRequestPanel(tgUser);
-          })
-          .catch(function() { /* Xato bo'lsa — oddiy parol formasi ko'rinishida qoladi */ });
-      }
-    }
+    if (tgUser && tgUser.id) document.getElementById('manual-telegram-id').value = tgUser.id;
   }
 
   // Enter key on login
@@ -103,9 +83,8 @@ document.addEventListener('DOMContentLoaded', function() {
   var loginBtn = document.getElementById('login-btn');
   if (loginBtn) loginBtn.addEventListener('click', handleLogin);
 
-  if (currentAdmin) {
-    showMainApp();
-  }
+  if (currentAdmin) showMainApp();
+  else Kirish.ochil();
 });
 
 
